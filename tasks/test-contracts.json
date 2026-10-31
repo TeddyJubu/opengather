@@ -140,64 +140,165 @@
       "feature_id": "FND-004",
       "task_id": "P0-T02",
       "phase": "P0",
-      "status": "planned",
+      "status": "passed",
       "acceptance": "Tests run committed migrations against disposable PostgreSQL, not SQLite or only mocked repositories.",
       "required_layers": [
         "unit",
         "integration",
         "authorization"
       ],
-      "implemented_test_paths": [],
-      "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "implemented_test_paths": [
+        "packages/db/src/migrate.unit.test.ts",
+        "tests/migrations.int.test.ts",
+        "tests/system.int.test.ts"
+      ],
+      "execution_evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-10-31T17:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.4.0 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; actionlint 1.7.12; Chromium 156",
+          "summary": "FND-004 contract tests passed via verify:task P0-T02.",
+          "artifact_path": "artifacts/verify/P0-T02.json",
+          "command": "pnpm verify:task -- P0-T02",
+          "exit_code": 0,
+          "commit": "Working tree on top of ba0bd9f (P0-T01); committed together with this evidence."
+        }
+      ],
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "packages/db/src/migrate.unit.test.ts"
+        ],
+        "integration": [
+          "tests/migrations.int.test.ts",
+          "tests/system.int.test.ts"
+        ],
+        "authorization": [
+          "packages/db/src/migrate.unit.test.ts"
+        ]
+      }
     },
     {
       "id": "AT-FND-005",
       "feature_id": "FND-005",
       "task_id": "P0-T02",
       "phase": "P0",
-      "status": "planned",
+      "status": "blocked",
       "acceptance": "A pull request runs formatting, lint, strict type checking, unit and integration tests, build, dependency review, and the applicable browser suite.",
       "required_layers": [
         "unit",
         "integration",
         "authorization"
       ],
-      "implemented_test_paths": [],
-      "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "implemented_test_paths": [
+        "tests/ci-workflow.unit.test.ts",
+        "tests/ci-workflow.int.test.ts"
+      ],
+      "execution_evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-10-31T17:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.4.0 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; actionlint 1.7.12; Chromium 156",
+          "summary": "FND-005 (local workflow checks only) contract tests passed via verify:task P0-T02.",
+          "artifact_path": "artifacts/verify/P0-T02.json",
+          "command": "pnpm verify:task -- P0-T02",
+          "exit_code": 0,
+          "commit": "Working tree on top of ba0bd9f (P0-T01); committed together with this evidence."
+        }
+      ],
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "tests/ci-workflow.unit.test.ts"
+        ],
+        "integration": [
+          "tests/ci-workflow.int.test.ts"
+        ],
+        "authorization": [
+          "tests/ci-workflow.unit.test.ts"
+        ]
+      },
+      "blocked_reason": "Local workflow tests pass; the required hosted pull-request run needs a GitHub repository (owner decision)."
     },
     {
       "id": "AT-FND-006",
       "feature_id": "FND-006",
       "task_id": "P0-T02",
       "phase": "P0",
-      "status": "planned",
+      "status": "passed",
       "acceptance": "Enumerate guest links, authentication, private venues, contact imports, media, messages, money, and staff privileges before implementing their workflows.",
       "required_layers": [
         "unit",
         "integration",
         "authorization"
       ],
-      "implemented_test_paths": [],
-      "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "implemented_test_paths": [
+        "tests/threat-model.unit.test.ts"
+      ],
+      "execution_evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-10-31T17:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.4.0 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; actionlint 1.7.12; Chromium 156",
+          "summary": "FND-006 contract tests passed via verify:task P0-T02.",
+          "artifact_path": "artifacts/verify/P0-T02.json",
+          "command": "pnpm verify:task -- P0-T02",
+          "exit_code": 0,
+          "commit": "Working tree on top of ba0bd9f (P0-T01); committed together with this evidence."
+        }
+      ],
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "tests/threat-model.unit.test.ts"
+        ],
+        "integration": {
+          "waived": "The threat model is a document with no runtime integration; the unit test cross-checks it against features.json and TEST_PLAN.md."
+        },
+        "authorization": {
+          "waived": "No access-controlled behavior exists in this deliverable; each area's authorization controls are verified by the owning features' own contracts (SEC-01..SEC-06, PAY-*, TKT-*)."
+        }
+      }
     },
     {
       "id": "AT-FND-007",
       "feature_id": "FND-007",
       "task_id": "P0-T02",
       "phase": "P0",
-      "status": "planned",
+      "status": "passed",
       "acceptance": "Every feature maps to a task and tests; a done task requires command results and evidence, not a narrative success claim.",
       "required_layers": [
         "unit",
         "integration",
         "authorization"
       ],
-      "implemented_test_paths": [],
-      "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "implemented_test_paths": [
+        "tests/tracker.int.test.ts"
+      ],
+      "execution_evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-10-31T17:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.4.0 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; actionlint 1.7.12; Chromium 156",
+          "summary": "FND-007 contract tests passed via verify:task P0-T02.",
+          "artifact_path": "artifacts/verify/P0-T02.json",
+          "command": "pnpm verify:task -- P0-T02",
+          "exit_code": 0,
+          "commit": "Working tree on top of ba0bd9f (P0-T01); committed together with this evidence."
+        }
+      ],
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": {
+          "waived": "Tracker rules live in the stdlib-only validator and verify-task script; they are exercised end to end against corrupted fixtures in tests/tracker.int.test.ts."
+        },
+        "integration": [
+          "tests/tracker.int.test.ts"
+        ],
+        "authorization": {
+          "waived": "No runtime actor or permission is involved; the done-requires-passed-review gate is covered by the integration test."
+        }
+      }
     },
     {
       "id": "AT-FND-008",

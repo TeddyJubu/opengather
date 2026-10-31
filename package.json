@@ -26,9 +26,12 @@
     "test:integration": "pnpm infra:up && vitest run --project integration",
     "test:e2e": "pnpm infra:up && playwright test --project e2e",
     "test:a11y": "pnpm infra:up && playwright test --project a11y",
-    "audit:deps": "pnpm audit --prod",
-    "quality:check": "pnpm lint && pnpm typecheck && pnpm test:unit && pnpm test:integration && pnpm build && pnpm test:e2e && pnpm test:a11y && pnpm audit:deps",
-    "verify:task": "node scripts/verify-task.mjs"
+    "audit:deps": "pnpm audit --prod && pnpm audit --audit-level high",
+    "quality:check": "pnpm format:check && pnpm spec:check && pnpm lint && pnpm typecheck && pnpm test:unit && pnpm test:integration && pnpm build && pnpm test:e2e && pnpm test:a11y && pnpm audit:deps",
+    "verify:task": "node scripts/verify-task.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "spec:check": "python3 scripts/validate_spec.py"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
@@ -39,8 +42,11 @@
     "@opengather/worker": "workspace:*",
     "@playwright/test": "1.64.1",
     "@types/node": "26.6.5",
+    "@types/pg": "8.23.1",
     "eslint": "10.13.0",
     "eslint-plugin-react-hooks": "7.1.1",
+    "pg": "8.23.1",
+    "prettier": "3.9.10",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.0",
     "vitest": "5.0.5"

@@ -15,7 +15,9 @@ const packagePaths = (message) => [{ group: ['**/packages/*/src/**', '**/package
 const noDbProperty = (message) => ['error', { property: 'db', message }];
 
 export default defineConfig(
-  { ignores: ['**/node_modules/**', '**/.next/**', '**/next-env.d.ts', 'artifacts/**', 'test-results/**', 'playwright-report/**'] },
+  {
+    ignores: ['**/node_modules/**', '**/.next/**', '**/next-env.d.ts', 'artifacts/**', 'test-results/**', 'playwright-report/**'],
+  },
   tseslint.configs.recommended,
   {
     files: ['apps/web/**/*.{ts,tsx}'],
@@ -38,7 +40,10 @@ export default defineConfig(
           patterns: [
             ...pattern(['@opengather/domain', ...infrastructure], WEB_MESSAGE),
             ...packagePaths(WEB_MESSAGE),
-            { group: ['@/server/runtime', '**/server/runtime'], message: 'Only src/server modules may use the runtime (it holds the database and queue handles).' },
+            {
+              group: ['@/server/runtime', '**/server/runtime'],
+              message: 'Only src/server modules may use the runtime (it holds the database and queue handles).',
+            },
           ],
         },
       ],

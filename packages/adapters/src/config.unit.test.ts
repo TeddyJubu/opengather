@@ -30,7 +30,9 @@ describe('loadConfig', () => {
   it('refuses development or test mode inside a production Node build', () => {
     expect(() => loadConfig({ NODE_ENV: 'production', OPENGATHER_MODE: 'development' })).toThrow(/not allowed/);
     expect(() => loadConfig({ NODE_ENV: 'production', OPENGATHER_MODE: 'test' })).toThrow(/not allowed/);
-    expect(loadConfig({ NODE_ENV: 'production', OPENGATHER_MODE: 'test', OPENGATHER_ALLOW_TEST_MODE_IN_PRODUCTION_BUILD: '1' }).mode).toBe('test');
+    expect(
+      loadConfig({ NODE_ENV: 'production', OPENGATHER_MODE: 'test', OPENGATHER_ALLOW_TEST_MODE_IN_PRODUCTION_BUILD: '1' }).mode,
+    ).toBe('test');
     expect(() =>
       loadConfig({ NODE_ENV: 'production', OPENGATHER_MODE: 'development', OPENGATHER_ALLOW_TEST_MODE_IN_PRODUCTION_BUILD: '1' }),
     ).toThrow(/not allowed/);

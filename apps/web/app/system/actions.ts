@@ -3,9 +3,7 @@
 import { ForbiddenError, queueDiagnosticEmail } from '@/server/system';
 
 export type DiagnosticEmailState =
-  | { status: 'idle' }
-  | { status: 'queued'; jobId: string }
-  | { status: 'error'; message: string };
+  { status: 'idle' } | { status: 'queued'; jobId: string } | { status: 'error'; message: string };
 
 export async function sendDiagnosticEmail(): Promise<DiagnosticEmailState> {
   try {

@@ -5,7 +5,10 @@ import { describe, expect, it } from 'vitest';
 
 const root = join(import.meta.dirname, '..');
 const read = (p: string) => readFileSync(join(root, p), 'utf8');
-const manifests = ['package.json', ...['apps', 'packages'].flatMap((d) => readdirSync(join(root, d)).map((p) => `${d}/${p}/package.json`))]
+const manifests = [
+  'package.json',
+  ...['apps', 'packages'].flatMap((d) => readdirSync(join(root, d)).map((p) => `${d}/${p}/package.json`)),
+]
   .filter((p) => existsSync(join(root, p)))
   .map((p) => ({ path: p, json: JSON.parse(read(p)) as Record<string, Record<string, string> | string> }));
 const external = manifests.flatMap(({ path, json }) =>

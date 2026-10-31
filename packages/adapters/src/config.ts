@@ -26,7 +26,11 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     .enum(['development', 'test', 'production'])
     .parse(env.OPENGATHER_MODE ?? (env.NODE_ENV === 'production' ? 'production' : 'development'));
   // A production build in a local mode would expose diagnostics and loopback defaults; only the e2e suite may opt out.
-  if (env.NODE_ENV === 'production' && mode !== 'production' && !(mode === 'test' && env.OPENGATHER_ALLOW_TEST_MODE_IN_PRODUCTION_BUILD === '1')) {
+  if (
+    env.NODE_ENV === 'production' &&
+    mode !== 'production' &&
+    !(mode === 'test' && env.OPENGATHER_ALLOW_TEST_MODE_IN_PRODUCTION_BUILD === '1')
+  ) {
     throw new Error(`OPENGATHER_MODE=${mode} is not allowed with NODE_ENV=production. Set OPENGATHER_MODE=production.`);
   }
   const local = mode !== 'production';

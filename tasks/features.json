@@ -68,8 +68,19 @@
       "phase": "P0",
       "title": "Real integration-test database",
       "acceptance": "Tests run committed migrations against disposable PostgreSQL, not SQLite or only mocked repositories.",
-      "status": "planned",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-10-31T17:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.4.0 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; actionlint 1.7.12; Chromium 156",
+          "summary": "FND-004 contract tests passed via verify:task P0-T02.",
+          "artifact_path": "artifacts/verify/P0-T02.json",
+          "command": "pnpm verify:task -- P0-T02",
+          "exit_code": 0,
+          "commit": "Working tree on top of ba0bd9f (P0-T01); committed together with this evidence."
+        }
+      ]
     },
     {
       "id": "FND-005",
@@ -77,8 +88,19 @@
       "phase": "P0",
       "title": "Continuous integration",
       "acceptance": "A pull request runs formatting, lint, strict type checking, unit and integration tests, build, dependency review, and the applicable browser suite.",
-      "status": "planned",
-      "evidence": []
+      "status": "blocked",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-10-31T17:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.4.0 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; actionlint 1.7.12; Chromium 156",
+          "summary": "FND-005 contract tests passed via verify:task P0-T02.",
+          "artifact_path": "artifacts/verify/P0-T02.json",
+          "command": "pnpm verify:task -- P0-T02",
+          "exit_code": 0,
+          "commit": "Working tree on top of ba0bd9f (P0-T01); committed together with this evidence."
+        }
+      ]
     },
     {
       "id": "FND-006",
@@ -86,8 +108,19 @@
       "phase": "P0",
       "title": "Baseline threat model",
       "acceptance": "Enumerate guest links, authentication, private venues, contact imports, media, messages, money, and staff privileges before implementing their workflows.",
-      "status": "planned",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-10-31T17:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.4.0 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; actionlint 1.7.12; Chromium 156",
+          "summary": "FND-006 contract tests passed via verify:task P0-T02.",
+          "artifact_path": "artifacts/verify/P0-T02.json",
+          "command": "pnpm verify:task -- P0-T02",
+          "exit_code": 0,
+          "commit": "Working tree on top of ba0bd9f (P0-T01); committed together with this evidence."
+        }
+      ]
     },
     {
       "id": "FND-007",
@@ -95,8 +128,19 @@
       "phase": "P0",
       "title": "Evidence-based task tracker",
       "acceptance": "Every feature maps to a task and tests; a done task requires command results and evidence, not a narrative success claim.",
-      "status": "planned",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-10-31T17:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.4.0 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; actionlint 1.7.12; Chromium 156",
+          "summary": "FND-007 contract tests passed via verify:task P0-T02.",
+          "artifact_path": "artifacts/verify/P0-T02.json",
+          "command": "pnpm verify:task -- P0-T02",
+          "exit_code": 0,
+          "commit": "Working tree on top of ba0bd9f (P0-T01); committed together with this evidence."
+        }
+      ]
     },
     {
       "id": "FND-008",

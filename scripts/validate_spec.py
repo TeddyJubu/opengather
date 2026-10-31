@@ -138,6 +138,12 @@ def main() -> int:
                     if ev.get('kind') == 'command':
                         require(bool(ev.get('command')) and isinstance(ev.get('exit_code'), int),
                                 f'Command evidence needs command and integer exit_code: {tid}')
+            # A narrative claim is not proof: at least one recorded command must have actually succeeded.
+            # The acceptance proof is the task's own verify:task run and its report, not an arbitrary passing command.
+            require(any(isinstance(ev, dict) and ev.get('kind') == 'command' and ev.get('exit_code') == 0
+                        and re.search(rf'verify:task(?: --)? {re.escape(tid)}$', str(ev.get('command', '')))
+                        and ev.get('artifact_path') == f'artifacts/verify/{tid}.json'
+                        for ev in t.get('evidence', [])), f'Done task lacks a passing verify:task {tid} result: {tid}')
         if t['status'] == 'blocked':
             require(bool(t.get('blockers')), f'Blocked task lacks blocker details: {tid}')
     for fid in fm:
@@ -173,6 +179,14 @@ def main() -> int:
         if fid in fm and fm[fid]['status'] == 'done':
             require(c['status'] == 'passed' and bool(c.get('implemented_test_paths'))
                     and bool(c.get('execution_evidence')), f'Done feature lacks executed tests: {fid}')
+            for path in c.get('implemented_test_paths', []):
+                require((ROOT / path).is_file(), f"Contract {c['id']} test path does not exist: {path}")
+            coverage = c.get('layer_coverage', {})
+            for layer in c.get('required_layers', []):
+                cover = coverage.get(layer)
+                waived = isinstance(cover, dict) and bool(str(cover.get('waived', '')).strip())
+                covered = isinstance(cover, list) and bool(cover) and all(x in c.get('implemented_test_paths', []) for x in cover)
+                require(waived or covered, f"Contract {c['id']} required layer lacks tests or a recorded waiver: {layer}")
     for fid in fm:
         require(contract_counts[fid] == 1, f'Feature lacks unique acceptance contract: {fid}')
     checks.append('Every feature maps to a planned acceptance test contract')

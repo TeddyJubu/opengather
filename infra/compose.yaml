@@ -8,21 +8,21 @@ services:
       POSTGRES_PASSWORD: opengather
       POSTGRES_DB: opengather
     ports:
-      - "127.0.0.1:55432:5432"
+      - '127.0.0.1:55432:5432'
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U opengather -d opengather"]
+      test: ['CMD-SHELL', 'pg_isready -U opengather -d opengather']
       interval: 2s
       timeout: 3s
       retries: 30
   mailpit:
     image: axllent/mailpit:v1.32.0@sha256:0790692be935ea4420d085694f7985b1f692ca6a8771ab0e0bd8ba75ac180498
     ports:
-      - "127.0.0.1:51025:1025"
-      - "127.0.0.1:58025:8025"
+      - '127.0.0.1:51025:1025'
+      - '127.0.0.1:58025:8025'
     healthcheck:
-      test: ["CMD", "/mailpit", "readyz"]
+      test: ['CMD', '/mailpit', 'readyz']
       interval: 2s
       timeout: 3s
       retries: 30

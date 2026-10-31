@@ -1,0 +1,12 @@
+# The specification package is authored prose and machine-readable tracker data; keep its formatting as delivered.
+*.md
+docs/
+tasks/
+prompts/
+SPEC_VALIDATION.json
+VALIDATOR_SELF_TEST.json
+SHA256SUMS.txt
+pnpm-lock.yaml
+packages/db/migrations/
+artifacts/
+.next/

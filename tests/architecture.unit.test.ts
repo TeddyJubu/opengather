@@ -37,7 +37,9 @@ describe('import boundaries', () => {
   });
 
   it('allows the server-only web layer to call domain services', async () => {
-    expect(await restrictedImports('apps/web/src/server/x.ts', "import { getSystemStatus } from '@opengather/domain';")).toEqual([]);
+    expect(await restrictedImports('apps/web/src/server/x.ts', "import { getSystemStatus } from '@opengather/domain';")).toEqual(
+      [],
+    );
   });
 
   it('finds no boundary violation in the actual source tree', async () => {

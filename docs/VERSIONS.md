@@ -19,6 +19,8 @@ Recorded 2026-10-31 for P0-T01 (FND-002). `tests/dependencies.unit.test.ts` fail
 | PostgreSQL | 18.6 | `postgres:18.6-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5`. Chose the year-old 18.x line over a newer major for stability. |
 | Mailpit | 1.32.0 | `axllent/mailpit:v1.32.0@sha256:0790692be935ea4420d085694f7985b1f692ca6a8771ab0e0bd8ba75ac180498`. Development only. v1.33.0 was published on the recording day and skipped. |
 | Docker Engine / Compose (tested) | 29.4.0 / 5.1.2 | OrbStack on macOS (Darwin 27.2, arm64). |
+| actionlint (test-only image) | 1.7.12 | `rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667`, used by `tests/ci-workflow.int.test.ts`. |
+| GitHub Actions | checkout v7.0.1, setup-node v7.1.0, upload-artifact v7.0.2, dependency-review-action v5.0.0 | Pinned by commit SHA in `.github/workflows/ci.yml`. |
 
 ## Direct dependencies
 
@@ -29,7 +31,7 @@ Recorded 2026-10-31 for P0-T01 (FND-002). `tests/dependencies.unit.test.ts` fail
 | `react-dom` | 19.3.1 | MIT | web | UI runtime |
 | `server-only` | 0.0.1 | MIT | web | Build fails if server modules enter a client bundle (FND-003) |
 | `drizzle-orm` | 0.45.4 | Apache-2.0 | db | Query builder and migrator. 1.0 is still a release candidate. |
-| `pg` | 8.23.1 | MIT | db | PostgreSQL driver |
+| `pg` | 8.23.1 | MIT | db (also root tests) | PostgreSQL driver |
 | `pg-boss` | 12.38.0 | MIT | adapters | PostgreSQL-backed job queue (ADR-006) |
 | `nodemailer` | 10.2.1 | MIT-0 | adapters | SMTP transport |
 | `zod` | 4.6.7 | MIT | adapters | Environment validation |
@@ -37,6 +39,7 @@ Recorded 2026-10-31 for P0-T01 (FND-002). `tests/dependencies.unit.test.ts` fail
 | `typescript` | 6.0.3 | Apache-2.0 | dev | TypeScript 7.0.2 is newer, but `typescript-eslint` 8.72 supports only `<6.1.0`. Revisit when it adds 7.x. |
 | `typescript-eslint` | 8.72.0 | MIT | dev | Type-aware lint |
 | `eslint` | 10.13.0 | MIT | dev | Lint and import boundaries |
+| `prettier` | 3.9.10 | MIT | dev | Formatting check (FND-005) |
 | `@next/eslint-plugin-next` | 16.4.3 | MIT | dev | Next.js lint rules |
 | `eslint-plugin-react-hooks` | 7.1.1 | MIT | dev | Hooks rules |
 | `vitest` | 5.0.5 | MIT | dev | Unit and integration tests |
@@ -65,6 +68,8 @@ Code license (AGPL-3.0-only recommended) is still an owner decision; no license 
 |---|---|---|
 | Production | `pnpm audit --prod` | No known vulnerabilities (`artifacts/p0-t01/audit-prod.json`) |
 | All, incl. dev | `pnpm audit` | 2 moderate, dev-only (`artifacts/p0-t01/audit-all.json`) |
+
+`pnpm audit:deps` (part of `quality:check` and CI) fails on any production advisory, and on high or critical advisories anywhere, including dev and build tooling.
 
 Accepted dev-only findings, revisit on each dependency update:
 

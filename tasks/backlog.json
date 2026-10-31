@@ -173,7 +173,7 @@
       "phase": "P0",
       "kind": "implementation",
       "title": "Real integration-test database / Continuous integration / Baseline threat model / Evidence-based task tracker",
-      "status": "planned",
+      "status": "blocked",
       "feature_ids": [
         "FND-004",
         "FND-005",
@@ -227,11 +227,92 @@
       ],
       "command_status": "required_to_implement_in_P0_not_supplied_as_application_scripts",
       "external_dependency_possible": false,
-      "evidence": [],
-      "blockers": [],
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-10-31T17:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.4.0 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; actionlint 1.7.12; Chromium 156",
+          "summary": "verify:task resolved AT-FND-004..007 with per-file counts: 38 unit and 27 integration tests, 0 skipped, all mapped files collected. Waivers are recorded for AT-FND-006 (integration, authorization) and AT-FND-007 (unit, authorization).",
+          "artifact_path": "artifacts/verify/P0-T02.json",
+          "command": "pnpm verify:task -- P0-T02",
+          "exit_code": 0,
+          "commit": "Working tree on top of ba0bd9f (P0-T01); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-10-31T17:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.4.0 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; actionlint 1.7.12; Chromium 156",
+          "summary": "quality:check: format, spec traceability, lint, typecheck, 70 unit, 28 integration (real PostgreSQL), build, 6 e2e, 4 axe, and the dependency audit (prod clean; no high or critical advisories anywhere).",
+          "artifact_path": "artifacts/p0-t02/quality-check.log",
+          "command": "pnpm quality:check",
+          "exit_code": 0,
+          "commit": "Working tree on top of ba0bd9f (P0-T01); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-10-31T17:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.4.0 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; actionlint 1.7.12; Chromium 156",
+          "summary": "FND-005: actionlint 1.7.12 (digest-pinned container) reports no issues for .github/workflows/ci.yml; a negative control with an untrusted expression is rejected.",
+          "artifact_path": ".github/workflows/ci.yml",
+          "command": "docker run --rm -v $PWD:/repo -w /repo rhysd/actionlint:1.7.12 -no-color",
+          "exit_code": 0,
+          "commit": "Working tree on top of ba0bd9f (P0-T01); committed together with this evidence."
+        },
+        {
+          "kind": "independent_review",
+          "recorded_at": "2026-10-31T17:40:00Z",
+          "environment": "Fresh-context read-only reviewer agent (feature-dev:code-reviewer); action SHAs checked against the GitHub API",
+          "summary": "1 important, 3 moderate and several low findings; all fixed and re-verified by the runs above. The reviewer did not re-review the fixes.",
+          "artifact_path": "tasks/backlog.json#P0-T02.review",
+          "command": "independent static review of P0-T02 diff",
+          "exit_code": 0,
+          "commit": "Working tree on top of ba0bd9f (P0-T01); committed together with this evidence."
+        }
+      ],
+      "blockers": [
+        {
+          "feature_id": "FND-005",
+          "reason": "The acceptance criterion requires a pull request to run the CI workflow. There is no GitHub repository or remote, so no hosted run has happened. Locally, the same quality:check passes and actionlint accepts the workflow.",
+          "evidence": "artifacts/p0-t02/quality-check.log; tests/ci-workflow.unit.test.ts; tests/ci-workflow.int.test.ts",
+          "required": "A GitHub repository (private is fine), with the dependency graph enabled for dependency review. Creating or publishing a repository needs owner approval.",
+          "owner": "Project owner",
+          "next_action": "Owner creates a repository and approves pushing main. Then open a test pull request, record the run URL and conclusion as provider evidence, and mark FND-005 and P0-T02 done."
+        }
+      ],
       "review": {
-        "status": "not_started",
-        "findings": []
+        "status": "passed",
+        "findings": [
+          {
+            "severity": "important",
+            "finding": "Validator accepted any passing command (e.g. 'true') as done-task proof.",
+            "resolution": "Done tasks now need a passing `verify:task <ID>` command whose artifact is artifacts/verify/<ID>.json; a tracker test covers the bypass."
+          },
+          {
+            "severity": "moderate",
+            "finding": "verify-task checked zero/skipped tests per runner group, so an uncollected mapped file could pass.",
+            "resolution": "Counts are per file from the JSON reports; an uncollected or empty file fails. Tracker test uses a ghost file under node_modules."
+          },
+          {
+            "severity": "moderate",
+            "finding": "verify-task accepted a whitespace waiver that the validator rejects.",
+            "resolution": "Waivers must be a non-empty trimmed string in both tools."
+          },
+          {
+            "severity": "moderate",
+            "finding": "Threat model overstated the production-mode refusal; the test-mode escape hatch was undocumented.",
+            "resolution": "Documented as an e2e-only escape hatch that operators must never set."
+          },
+          {
+            "severity": "low",
+            "finding": "Dev/build advisories never gated CI; cancel-in-progress cancelled main runs; SSRF and provider-cost threats missing.",
+            "resolution": "audit:deps also fails on high/critical advisories anywhere; main runs are never cancelled; SSRF and fan-out cost added to Contact imports and Messages."
+          },
+          {
+            "severity": "low",
+            "finding": "recreateDatabase checks only the database name, not the host.",
+            "resolution": "Accepted: the URL is a test constant; the _test/_e2e suffix plus the name allowlist are the guard. Revisit if the test URL becomes configurable."
+          }
+        ]
       }
     },
     {

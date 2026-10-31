@@ -3,7 +3,12 @@ import { E2E_DATABASE_URL, SMTP_URL } from './tests/env.ts';
 
 const PORT = 3211;
 export const PRODUCTION_PORT = 3212;
-const env = { OPENGATHER_MODE: 'test', OPENGATHER_ALLOW_TEST_MODE_IN_PRODUCTION_BUILD: '1', DATABASE_URL: E2E_DATABASE_URL, SMTP_URL };
+const env = {
+  OPENGATHER_MODE: 'test',
+  OPENGATHER_ALLOW_TEST_MODE_IN_PRODUCTION_BUILD: '1',
+  DATABASE_URL: E2E_DATABASE_URL,
+  SMTP_URL,
+};
 // A second server in real production mode proves diagnostics are denied over HTTP.
 const production = {
   OPENGATHER_MODE: 'production',
