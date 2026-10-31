@@ -192,7 +192,8 @@
       ],
       "implemented_test_paths": [
         "tests/ci-workflow.unit.test.ts",
-        "tests/ci-workflow.int.test.ts"
+        "tests/ci-workflow.int.test.ts",
+        "tests/osv-diff.int.test.ts"
       ],
       "execution_evidence": [
         {
@@ -212,7 +213,8 @@
           "tests/ci-workflow.unit.test.ts"
         ],
         "integration": [
-          "tests/ci-workflow.int.test.ts"
+          "tests/ci-workflow.int.test.ts",
+          "tests/osv-diff.int.test.ts"
         ],
         "authorization": [
           "tests/ci-workflow.unit.test.ts"

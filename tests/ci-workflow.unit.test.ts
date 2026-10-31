@@ -35,7 +35,13 @@ describe('CI workflow', () => {
   it('runs the full quality suite and reviews dependency changes on pull requests', () => {
     expect(workflow).toContain('run: pnpm quality:check');
     expect(workflow).toMatch(/dependency-review:\n(?:.*\n)*? {4}if: github\.event_name == 'pull_request'/);
-    expect(workflow).toContain('uses: actions/dependency-review-action@');
+    expect(workflow).toContain('ref: ${{ github.event.pull_request.base.sha }}');
+    expect(workflow).toContain('run: node scripts/osv-diff.mjs .base/pnpm-lock.yaml pnpm-lock.yaml');
+  });
+
+  it('runs the dependency scanner from an image pinned by tag and digest', () => {
+    const script = readFileSync(join(root, 'scripts/osv-diff.mjs'), 'utf8');
+    expect(script).toMatch(/'ghcr\.io\/google\/osv-scanner:v[\d.]+@sha256:[0-9a-f]{64}'/);
   });
 
   it('quality:check covers formatting, traceability, lint, types, tests, build, browser suites and audit', () => {
