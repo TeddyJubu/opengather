@@ -1,0 +1,24 @@
+{
+  "scope": "Specification structural consistency only; no application was built or tested.",
+  "result": "PASS",
+  "counts": {
+    "requirements": 255,
+    "modules": 25,
+    "tasks": 113,
+    "implementation_tasks": 104,
+    "phase_gates": 9,
+    "acceptance_contracts": 255,
+    "critical_scenarios": 37,
+    "claude_md_lines": 69
+  },
+  "checks": [
+    "Required document and prompt files",
+    "Unique feature, module, task and test-contract identifiers",
+    "Complete one-to-one requirement ownership and valid document references",
+    "Dependency graph is acyclic and respects phase direction",
+    "Every feature maps to a planned acceptance test contract",
+    "Readable catalogs, critical scenarios and nine phase gates agree",
+    "Compact agent instructions, defined source IDs and relative links"
+  ],
+  "errors": []
+}

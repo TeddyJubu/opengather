@@ -1,0 +1,30 @@
+{
+  "scope": "Validator negative tests only, not application tests.",
+  "result": "PASS",
+  "checks": [
+    {
+      "case": "duplicate_feature",
+      "expected_exit_code": 1,
+      "actual_exit_code": 1,
+      "passed": true
+    },
+    {
+      "case": "dependency_cycle",
+      "expected_exit_code": 1,
+      "actual_exit_code": 1,
+      "passed": true
+    },
+    {
+      "case": "missing_test_contract",
+      "expected_exit_code": 1,
+      "actual_exit_code": 1,
+      "passed": true
+    },
+    {
+      "case": "false_done",
+      "expected_exit_code": 1,
+      "actual_exit_code": 1,
+      "passed": true
+    }
+  ]
+}

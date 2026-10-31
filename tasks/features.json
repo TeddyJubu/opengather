@@ -1,0 +1,2334 @@
+{
+  "schema_version": 1,
+  "all_statuses_are_unimplemented": true,
+  "features": [
+    {
+      "id": "FND-001",
+      "module": "FND",
+      "phase": "P0",
+      "title": "Reproducible local development",
+      "acceptance": "A clean checkout starts the web app, worker, PostgreSQL, and local email capture using documented commands without any paid credentials.",
+      "status": "done",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-10-31T16:58:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.4.0 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156 (Playwright 1.64.1)",
+          "summary": "FND-001 accepted via P0-T01; see task evidence.",
+          "artifact_path": "artifacts/verify/P0-T01.json",
+          "command": "pnpm verify:task -- P0-T01",
+          "exit_code": 0,
+          "commit": "No git repository exists; evidence refers to the uncommitted working tree as of this timestamp."
+        }
+      ]
+    },
+    {
+      "id": "FND-002",
+      "module": "FND",
+      "phase": "P0",
+      "title": "Version and dependency review",
+      "acceptance": "Record exact supported runtime and package versions, licenses, security advisories, and lockfile; no floating production tags or beta packages without an ADR.",
+      "status": "done",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-10-31T16:58:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.4.0 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156 (Playwright 1.64.1)",
+          "summary": "FND-002 accepted via P0-T01; see task evidence.",
+          "artifact_path": "artifacts/verify/P0-T01.json",
+          "command": "pnpm verify:task -- P0-T01",
+          "exit_code": 0,
+          "commit": "No git repository exists; evidence refers to the uncommitted working tree as of this timestamp."
+        }
+      ]
+    },
+    {
+      "id": "FND-003",
+      "module": "FND",
+      "phase": "P0",
+      "title": "Persistent domain boundaries",
+      "acceptance": "Web handlers and worker jobs call the same domain services; UI code cannot import a database client or perform authorization by itself.",
+      "status": "done",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-10-31T16:58:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.4.0 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156 (Playwright 1.64.1)",
+          "summary": "FND-003 accepted via P0-T01; see task evidence.",
+          "artifact_path": "artifacts/verify/P0-T01.json",
+          "command": "pnpm verify:task -- P0-T01",
+          "exit_code": 0,
+          "commit": "No git repository exists; evidence refers to the uncommitted working tree as of this timestamp."
+        }
+      ]
+    },
+    {
+      "id": "FND-004",
+      "module": "FND",
+      "phase": "P0",
+      "title": "Real integration-test database",
+      "acceptance": "Tests run committed migrations against disposable PostgreSQL, not SQLite or only mocked repositories.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "FND-005",
+      "module": "FND",
+      "phase": "P0",
+      "title": "Continuous integration",
+      "acceptance": "A pull request runs formatting, lint, strict type checking, unit and integration tests, build, dependency review, and the applicable browser suite.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "FND-006",
+      "module": "FND",
+      "phase": "P0",
+      "title": "Baseline threat model",
+      "acceptance": "Enumerate guest links, authentication, private venues, contact imports, media, messages, money, and staff privileges before implementing their workflows.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "FND-007",
+      "module": "FND",
+      "phase": "P0",
+      "title": "Evidence-based task tracker",
+      "acceptance": "Every feature maps to a task and tests; a done task requires command results and evidence, not a narrative success claim.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "FND-008",
+      "module": "FND",
+      "phase": "P0",
+      "title": "Original identity and licensed assets",
+      "acceptance": "Use the OpenGather working name only as a placeholder; record licenses for code, icons, fonts, demo media, and themes; never reuse Partiful branding or scraped user content.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "FND-009",
+      "module": "FND",
+      "phase": "P0",
+      "title": "Design system foundation",
+      "acceptance": "Reusable semantic tokens, accessible primitives, typography, form errors, skeletons, and responsive navigation exist before feature screens multiply.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "FND-010",
+      "module": "FND",
+      "phase": "P0",
+      "title": "Fixture and clock control",
+      "acceptance": "Seed deterministic users and events, including Dhaka and DST time zones; tests can control time without arbitrary sleeps.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "AUTH-001",
+      "module": "AUTH",
+      "phase": "P1",
+      "title": "Email code authentication",
+      "acceptance": "A one-time email code establishes a session after verification; expired, reused, brute-forced, or wrong-purpose codes are rejected without account enumeration.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "AUTH-002",
+      "module": "AUTH",
+      "phase": "P1",
+      "title": "Low-friction guest RSVP",
+      "acceptance": "A recipient can verify email and RSVP in a browser without installing an app or choosing a password; an event-scoped guest identity is not a global account session.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "AUTH-003",
+      "module": "AUTH",
+      "phase": "P1",
+      "title": "Optional account claim",
+      "acceptance": "A verified guest can create an account and claim matching participation records without duplicate attendance or silently merging another person's records.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "AUTH-004",
+      "module": "AUTH",
+      "phase": "P1",
+      "title": "Session management",
+      "acceptance": "Users can log out of one or all sessions; revocation is enforced by the server and sensitive responses are not cached by the PWA.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "AUTH-005",
+      "module": "AUTH",
+      "phase": "P1",
+      "title": "Profile editing",
+      "acceptance": "Users can edit display name, sanitized avatar, short bio, optional month/day birthday, and allowlisted social links; contact details are private by default.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "AUTH-006",
+      "module": "AUTH",
+      "phase": "P1",
+      "title": "Notification preferences",
+      "acceptance": "Users can control event, conversation, community, email, and push categories, and mute one event without losing required transactional receipts.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "AUTH-007",
+      "module": "AUTH",
+      "phase": "P1",
+      "title": "Block and unblock",
+      "acceptance": "Blocking prevents new direct contact, invitations, and discoverability between the pair; existing payment obligations remain accessible through scoped receipts.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "AUTH-008",
+      "module": "AUTH",
+      "phase": "P1",
+      "title": "Data export and deletion",
+      "acceptance": "A user can request a private export and deletion; ownership transfer and retained financial records are explained before final confirmation.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "AUTH-009",
+      "module": "AUTH",
+      "phase": "P1",
+      "title": "Account recovery",
+      "acceptance": "A lost guest-management link can be replaced only after the contact address is verified again; account changes never trust a forwarded invite alone.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "AUTH-010",
+      "module": "AUTH",
+      "phase": "P1",
+      "title": "Accessibility and display settings",
+      "acceptance": "Reduce Motion follows the operating system by default and can be overridden; light/dark preference and readable contrast persist across sessions.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EVT-001",
+      "module": "EVT",
+      "phase": "P1",
+      "title": "Create and save draft",
+      "acceptance": "A verified host can create an event, autosave a draft, leave, and reopen it without publishing or notifying anyone.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EVT-002",
+      "module": "EVT",
+      "phase": "P1",
+      "title": "Title and description",
+      "acceptance": "Support a 120-character title and a sanitized rich description with links and simple lists; script markup never executes.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EVT-003",
+      "module": "EVT",
+      "phase": "P1",
+      "title": "Date and time",
+      "acceptance": "Support start, optional end, IANA time zone, and date/time TBD; invalid or ambiguous local times require explicit resolution.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EVT-004",
+      "module": "EVT",
+      "phase": "P1",
+      "title": "Physical and online location",
+      "acceptance": "Store public city/area separately from exact address or video URL; changing disclosure settings never relies on CSS hiding.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EVT-005",
+      "module": "EVT",
+      "phase": "P1",
+      "title": "Event cover",
+      "acceptance": "Upload and crop a raster cover or bounded animated GIF, select a focal point, provide alt text, and fall back safely when processing fails.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EVT-006",
+      "module": "EVT",
+      "phase": "P1",
+      "title": "Basic themes",
+      "acceptance": "Provide at least 12 original preset themes and readable title-font choices with live mobile/desktop preview.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EVT-007",
+      "module": "EVT",
+      "phase": "P1",
+      "title": "Publish validation",
+      "acceptance": "Publishing validates required content, permissions, event mode, and dates; retries cannot create duplicate events.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EVT-008",
+      "module": "EVT",
+      "phase": "P1",
+      "title": "Public, unlisted, and invite-only modes",
+      "acceptance": "The host explicitly chooses discoverability and access; default is unlisted with exact venue hidden until admission and a clear anyone-with-link warning.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EVT-009",
+      "module": "EVT",
+      "phase": "P1",
+      "title": "Edit published event",
+      "acceptance": "Use optimistic version checks; materially changing time or location shows a notification preview rather than silently sending or losing another host's edits.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EVT-010",
+      "module": "EVT",
+      "phase": "P1",
+      "title": "Clone event",
+      "acceptance": "Cloning copies settings and licensed design choices but not RSVPs, purchases, private guest answers, messages, media, or payment identifiers.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EVT-011",
+      "module": "EVT",
+      "phase": "P1",
+      "title": "Cohost management",
+      "acceptance": "Owners can invite verified cohosts, choose their capabilities, revoke access, and transfer ownership through an explicit acceptance flow.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EVT-012",
+      "module": "EVT",
+      "phase": "P1",
+      "title": "Host identity",
+      "acceptance": "Display a chosen host name and avatar without exposing login email; organization identity can replace it once organizations are implemented.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EVT-013",
+      "module": "EVT",
+      "phase": "P1",
+      "title": "Cancel event",
+      "acceptance": "Cancellation immediately blocks new admission and schedules eligible notices and refund work; repeated cancellation is idempotent.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EVT-014",
+      "module": "EVT",
+      "phase": "P1",
+      "title": "Delete and archive",
+      "acceptance": "Archive preserves authorized history; deletion hides the event and schedules retention-aware purge without destroying unsettled financial records.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EVT-015",
+      "module": "EVT",
+      "phase": "P1",
+      "title": "Dashboard and history",
+      "acceptance": "Hosts and guests can distinguish drafts, invited, going, maybe, waitlisted, interested, past, canceled, and archived events.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EVT-016",
+      "module": "EVT",
+      "phase": "P1",
+      "title": "External resources",
+      "acceptance": "Allow labeled HTTPS links for playlists, registries, wishlists, documents, and other resources with safe outbound navigation.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "INV-001",
+      "module": "INV",
+      "phase": "P1",
+      "title": "Shareable event links",
+      "acceptance": "Public links and revocable unlisted/invite-only grants are distinct; leaking an event link never grants host or guest-management privileges.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "INV-002",
+      "module": "INV",
+      "phase": "P1",
+      "title": "Native share sheet and copy",
+      "acceptance": "Copy link and use supported browser share APIs with a fallback; sharing does not imply a provider message was delivered.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "INV-003",
+      "module": "INV",
+      "phase": "P1",
+      "title": "Email invitations",
+      "acceptance": "Preview recipients and text before sending; issue recipient-specific invitation records and deduplicated delivery jobs.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "INV-004",
+      "module": "INV",
+      "phase": "P1",
+      "title": "Bulk guest import",
+      "acceptance": "Import UTF-8 CSV with name and email, preview invalid/duplicate rows, enforce size limits, and neutralize spreadsheet formula injection on exports.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "INV-005",
+      "module": "INV",
+      "phase": "P1",
+      "title": "Invitation tracking",
+      "acceptance": "Show invited, delivered when confirmed, bounced, suppressed, accepted, and failed separately; absence of bounce is not proof of delivery or reading.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "INV-006",
+      "module": "INV",
+      "phase": "P1",
+      "title": "Share QR code",
+      "acceptance": "Generate a downloadable invitation QR that encodes only an event-view link, never a privileged management token.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "INV-007",
+      "module": "INV",
+      "phase": "P1",
+      "title": "Resend and revoke",
+      "acceptance": "Rate-limited resend reuses the invitation identity and rotates credentials as needed; revoke invalidates future access without editing historical audit records.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "INV-008",
+      "module": "INV",
+      "phase": "P1",
+      "title": "Past-event reinvitation",
+      "acceptance": "An authorized host can select previous audiences and filter RSVP categories; new outreach checks opt-outs and does not copy hidden questionnaire answers.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "INV-009",
+      "module": "INV",
+      "phase": "P1",
+      "title": "Manual channel sharing",
+      "acceptance": "Provide email, SMS, WhatsApp, and generic copy/share handoffs; opening a share app is not native API integration.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "INV-010",
+      "module": "INV",
+      "phase": "P1",
+      "title": "Recipient privacy",
+      "acceptance": "Invitations are sent individually, never exposing other email addresses in CC, logs, public guest lists, or link previews.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PRV-001",
+      "module": "PRV",
+      "phase": "P2",
+      "title": "Password-protected viewing",
+      "acceptance": "An event may require a separately hashed password in addition to its normal access policy; throttling and expiring view grants prevent brute-force or permanent bypass.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PRV-002",
+      "module": "PRV",
+      "phase": "P2",
+      "title": "Guest-list visibility",
+      "acceptance": "Choose admitted-guests-only visibility, host-only visibility, or approved public visibility; the server projection omits unauthorized records entirely.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PRV-003",
+      "module": "PRV",
+      "phase": "P2",
+      "title": "Anonymized guests",
+      "acceptance": "Anonymized mode uses event-local nonidentifying placeholders and no linkable profile IDs, avatars, or message mentions that defeat the setting.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PRV-004",
+      "module": "PRV",
+      "phase": "P2",
+      "title": "Hide attendee counts",
+      "acceptance": "Hidden counts remain hidden in list pagination, API metadata, feeds, previews, search snippets, and badges, not only the rendered heading.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PRV-005",
+      "module": "PRV",
+      "phase": "P2",
+      "title": "Venue disclosure levels",
+      "acceptance": "Choose public area only, exact location after confirmed admission, or explicit host-controlled reveal; pending, waitlisted, and declined participants do not inherit confirmed access.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PRV-006",
+      "module": "PRV",
+      "phase": "P2",
+      "title": "Guest invitation control",
+      "acceptance": "Hosts can permit or forbid guest-generated invitations; new invitees still obey passwords, approval, capacity, and invite-only identity requirements.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PRV-007",
+      "module": "PRV",
+      "phase": "P2",
+      "title": "Preview privacy",
+      "acceptance": "Anonymous previews, social unfurl bots, and search engines see only an intentionally public projection, with generic previews for protected events.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PRV-008",
+      "module": "PRV",
+      "phase": "P2",
+      "title": "Immediate revocation",
+      "acceptance": "Membership removal, invitation revocation, blocks, and role changes invalidate server authorization immediately; any signed asset URL residual access is bounded and disclosed.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PRV-009",
+      "module": "PRV",
+      "phase": "P2",
+      "title": "Host-specific opt-out",
+      "acceptance": "Recipients can stop future invitations from one host without blocking logistics for a separate event they have explicitly joined.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PRV-010",
+      "module": "PRV",
+      "phase": "P2",
+      "title": "Private settings previews",
+      "acceptance": "Hosts can inspect the page as anonymous, invited, pending, admitted, and removed audiences using safe synthetic projections, never by impersonating a real account.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "RSV-001",
+      "module": "RSV",
+      "phase": "P2",
+      "title": "Going, Maybe, and Declined",
+      "acceptance": "Guests can submit and change intent; confirmed counts include only admitted Going parties and not Maybe or pending requests.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "RSV-002",
+      "module": "RSV",
+      "phase": "P2",
+      "title": "Guest list views",
+      "acceptance": "Hosts see authorized status filters and search; guests see only the configured public projection, never pending or declined contacts by accident.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "RSV-003",
+      "module": "RSV",
+      "phase": "P2",
+      "title": "Plus-ones",
+      "acceptance": "Hosts set a limit and optional name requirement; party size is one plus guests, and every attendee consumes capacity where applicable.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "RSV-004",
+      "module": "RSV",
+      "phase": "P2",
+      "title": "Disable Maybe or plus-ones",
+      "acceptance": "A settings change prevents new disallowed responses while preserving existing records and explaining any reconciliation required.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "RSV-005",
+      "module": "RSV",
+      "phase": "P2",
+      "title": "RSVP open and deadline",
+      "acceptance": "Closing registration or reaching the deadline blocks new admission and party-size increases but still allows withdrawal and ticket access.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "RSV-006",
+      "module": "RSV",
+      "phase": "P2",
+      "title": "Capacity enforcement",
+      "acceptance": "Concurrent admissions lock the same capacity record; confirmed seats plus active holds never exceed the configured limit.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "RSV-007",
+      "module": "RSV",
+      "phase": "P2",
+      "title": "Guest approval",
+      "acceptance": "Pending Going requests reserve no seats; approval admits or waitlists atomically, and rejection does not disclose private venue details.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "RSV-008",
+      "module": "RSV",
+      "phase": "P2",
+      "title": "Bulk approval",
+      "acceptance": "A bulk action processes each guest with the same authorization and capacity rules and reports partial failures without claiming all were admitted.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "RSV-009",
+      "module": "RSV",
+      "phase": "P2",
+      "title": "Automatic waitlist",
+      "acceptance": "Eligible Going requests enter an ordered queue; no new registration bypasses a waiting party with equal admission rights.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "RSV-010",
+      "module": "RSV",
+      "phase": "P2",
+      "title": "Waitlist promotion",
+      "acceptance": "Free-event promotion is atomic and FIFO by eligible enqueue time; an oversized head party is not silently skipped.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "RSV-011",
+      "module": "RSV",
+      "phase": "P2",
+      "title": "Manual promotion",
+      "acceptance": "An authorized override changes queue order with an audit reason but never exceeds capacity; raising capacity is a separate action.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "RSV-012",
+      "module": "RSV",
+      "phase": "P2",
+      "title": "Waitlist and approval together",
+      "acceptance": "Only approved requests are promotable; pending requests and rejected requests cannot acquire seats through the promotion worker.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "RSV-013",
+      "module": "RSV",
+      "phase": "P2",
+      "title": "Party-size edits",
+      "acceptance": "Reducing party size releases seats; increasing it succeeds only when the delta fits without bypassing the waitlist, otherwise the old booking remains intact.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "RSV-014",
+      "module": "RSV",
+      "phase": "P2",
+      "title": "Host-assisted RSVP",
+      "acceptance": "A host may correct a record with an audit entry but cannot impersonate identity verification, consent, or a ticket payment.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "RSV-015",
+      "module": "RSV",
+      "phase": "P2",
+      "title": "Remove participant",
+      "acceptance": "Removal revokes event grants, posting rights, and future admission; paid tickets follow explicit refund and cancellation policy.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "RSV-016",
+      "module": "RSV",
+      "phase": "P2",
+      "title": "Guest export",
+      "acceptance": "CSV contains only role-authorized fields, selected statuses, questionnaire answers, and check-in state; export links are private and short-lived.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "RSV-017",
+      "module": "RSV",
+      "phase": "P2",
+      "title": "Manual check-in",
+      "acceptance": "For free events, authorized staff can search and check in individual attendees, undo an error, and see who performed each action.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "RSV-018",
+      "module": "RSV",
+      "phase": "P2",
+      "title": "Reconfirmation after reschedule",
+      "acceptance": "A major change can request reconfirmation; existing seats are not silently canceled and the host chooses a disclosed response deadline.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "QST-001",
+      "module": "QST",
+      "phase": "P2",
+      "title": "RSVP questionnaire",
+      "acceptance": "Hosts add required or optional short text, long text, single-choice, multiple-choice, and dropdown questions with clear limits.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "QST-002",
+      "module": "QST",
+      "phase": "P2",
+      "title": "Private answers",
+      "acceptance": "Only the responding participant and explicitly authorized hosts see answers; guest-list visibility never makes questionnaire answers public.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "QST-003",
+      "module": "QST",
+      "phase": "P2",
+      "title": "Question versioning",
+      "acceptance": "Changing or removing a question preserves previous answer context; responses reference a stable question version.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "QST-004",
+      "module": "QST",
+      "phase": "P2",
+      "title": "Response editing",
+      "acceptance": "Participants can update permitted answers until the configured cutoff without creating a second registration.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "QST-005",
+      "module": "QST",
+      "phase": "P2",
+      "title": "Scheduling poll",
+      "acceptance": "A host can create a date/time poll with multiple slots, IANA zone, and Yes/Maybe/No responses before fixing the event date.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "QST-006",
+      "module": "QST",
+      "phase": "P2",
+      "title": "Poll access and privacy",
+      "acceptance": "Poll access follows event access; availability is host-only by default and a setting controls aggregate participant visibility.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "QST-007",
+      "module": "QST",
+      "phase": "P2",
+      "title": "Finalize poll",
+      "acceptance": "Finalizing one slot is idempotent, sets event time, and asks people to confirm attendance unless they previously opted into automatic RSVP conversion.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "QST-008",
+      "module": "QST",
+      "phase": "P2",
+      "title": "Poll notifications",
+      "acceptance": "Send one deduplicated final-date update to eligible participants; changing the choice requires an explicit event edit flow.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "CAL-001",
+      "module": "CAL",
+      "phase": "P2",
+      "title": "Single-event calendar export",
+      "acceptance": "Generate a valid ICS file with stable UID, sequence, cancellation status, escaped text, and timezone-correct start/end.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "CAL-002",
+      "module": "CAL",
+      "phase": "P2",
+      "title": "Private calendar subscription",
+      "acceptance": "Provide a revocable high-entropy read-only feed URL and selectable event categories; the URL is treated as a bearer secret.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "CAL-003",
+      "module": "CAL",
+      "phase": "P2",
+      "title": "Calendar privacy",
+      "acceptance": "Feeds reveal only what their owner may see and never acquire exact venues through public cache or removed-event records.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "CAL-004",
+      "module": "CAL",
+      "phase": "P2",
+      "title": "Calendar updates",
+      "acceptance": "Reschedule and cancellation update existing UIDs instead of creating duplicate events; explain that external refresh is provider-controlled.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "CAL-005",
+      "module": "CAL",
+      "phase": "P2",
+      "title": "Upcoming calendar view",
+      "acceptance": "Offer accessible agenda and month views with filters and distinguish viewer time zone from event time zone.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "CAL-006",
+      "module": "CAL",
+      "phase": "P2",
+      "title": "Configurable automatic reminders",
+      "acceptance": "Hosts choose relative schedules with sensible defaults; recipients choose channels and can mute reminders.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "CAL-007",
+      "module": "CAL",
+      "phase": "P2",
+      "title": "Reminder rescheduling",
+      "acceptance": "Changing time invalidates stale scheduled jobs using a schedule version; workers recheck eligibility and cancellation before sending.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "CAL-008",
+      "module": "CAL",
+      "phase": "P2",
+      "title": "Reminder deduplication",
+      "acceptance": "Retries and overlapping scheduler runs produce one logical reminder per recipient/channel/schedule version; provider ambiguity is recorded honestly.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MSG-001",
+      "module": "MSG",
+      "phase": "P3",
+      "title": "Broadcast composer",
+      "acceptance": "Authorized hosts can draft announcements with text and one processed image, preview recipients, and send to selected RSVP or check-in segments.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MSG-002",
+      "module": "MSG",
+      "phase": "P3",
+      "title": "Scheduled announcements",
+      "acceptance": "Schedule, edit, or cancel an unsent announcement; a sent message cannot be unsent from external inboxes.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MSG-003",
+      "module": "MSG",
+      "phase": "P3",
+      "title": "Send limits and budgets",
+      "acceptance": "Per-event and per-instance rate limits and provider cost caps are enforced before dispatch; counts and limits are configurable, not hardcoded Partiful quotas.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MSG-004",
+      "module": "MSG",
+      "phase": "P3",
+      "title": "Broadcast activity entry",
+      "acceptance": "An announcement can appear in the event feed; hiding it there does not imply recall from email or push.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MSG-005",
+      "module": "MSG",
+      "phase": "P3",
+      "title": "Event comments",
+      "acceptance": "Admitted participants and hosts can post text, reply in threads, react with approved emoji, and delete their own contributions.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MSG-006",
+      "module": "MSG",
+      "phase": "P3",
+      "title": "Mentions",
+      "acceptance": "Mentions resolve only currently visible event participants; notifications respect access, blocks, and mutes.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MSG-007",
+      "module": "MSG",
+      "phase": "P3",
+      "title": "Moderation controls",
+      "acceptance": "Hosts can remove content, lock conversations, and restrict posting; moderation cannot silently edit someone else's words.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MSG-008",
+      "module": "MSG",
+      "phase": "P3",
+      "title": "Notification inbox",
+      "acceptance": "Persist in-app notifications with unread state and links whose target is authorized again when opened.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MSG-009",
+      "module": "MSG",
+      "phase": "P3",
+      "title": "Email delivery resilience",
+      "acceptance": "SMTP transport uses a durable outbox, retries, bounces where supported, suppression, and clear unknown-delivery states.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MSG-010",
+      "module": "MSG",
+      "phase": "P3",
+      "title": "Web push",
+      "acceptance": "Opt-in browser push uses configured keys and support detection; unsupported or denied browsers retain email and in-app notifications.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MSG-011",
+      "module": "MSG",
+      "phase": "P3",
+      "title": "Timeline controls",
+      "acceptance": "Hosts can show or hide activity timestamps in the guest projection while retaining internal audit timestamps.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MSG-012",
+      "module": "MSG",
+      "phase": "P3",
+      "title": "Post-event messaging",
+      "acceptance": "Allow bounded post-event communications according to instance retention and opt-out policy; no unlimited historical spam.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MED-001",
+      "module": "MED",
+      "phase": "P3",
+      "title": "Shared photo album",
+      "acceptance": "Eligible attendees can upload photos and browse paginated thumbnails; hosts can disable future guest uploads.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MED-002",
+      "module": "MED",
+      "phase": "P3",
+      "title": "Secure upload pipeline",
+      "acceptance": "Enforce file signature, size, image dimensions, frame limits, quotas, quarantine, and ownership before media becomes visible.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MED-003",
+      "module": "MED",
+      "phase": "P3",
+      "title": "Metadata removal",
+      "acceptance": "Strip GPS and identifying EXIF from served variants and sanitized full-resolution downloads; do not expose raw uploads as originals.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MED-004",
+      "module": "MED",
+      "phase": "P3",
+      "title": "Image processing",
+      "acceptance": "Produce responsive variants asynchronously, preserve orientation and crop intent, and show recoverable processing failures.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MED-005",
+      "module": "MED",
+      "phase": "P3",
+      "title": "Per-photo access",
+      "acceptance": "Recheck membership and event privacy on media access; original storage objects and derivative filenames are not publicly enumerable.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MED-006",
+      "module": "MED",
+      "phase": "P3",
+      "title": "Photo deletion",
+      "acceptance": "Uploaders and authorized moderators can delete media; variants and exports are invalidated according to a documented maximum exposure window.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MED-007",
+      "module": "MED",
+      "phase": "P3",
+      "title": "Single and album downloads",
+      "acceptance": "Generate authorized individual downloads and bounded asynchronous ZIP exports; huge albums do not block a request thread.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MED-008",
+      "module": "MED",
+      "phase": "P3",
+      "title": "Optional album filter",
+      "acceptance": "Apply a reversible preset to display/download derivatives without changing the sanitized source image.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MED-009",
+      "module": "MED",
+      "phase": "P3",
+      "title": "Animated media safeguards",
+      "acceptance": "GIF effects and looping media respect Reduce Motion and pause controls; processing rejects decompression bombs.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "MED-010",
+      "module": "MED",
+      "phase": "P3",
+      "title": "Storage quota reporting",
+      "acceptance": "Hosts and operators can see usage and actionable quota failures without seeing another tenant's media or private filenames.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "DSN-001",
+      "module": "DSN",
+      "phase": "P3",
+      "title": "Expanded theme library",
+      "acceptance": "Provide at least 24 original tested event themes across occasions and aesthetics, searchable by tags.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "DSN-002",
+      "module": "DSN",
+      "phase": "P3",
+      "title": "Custom color and title type",
+      "acceptance": "Hosts can adjust approved colors and fonts within contrast guardrails; body text remains readable across every theme.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "DSN-003",
+      "module": "DSN",
+      "phase": "P3",
+      "title": "Decorative effects",
+      "acceptance": "Allow bounded optional confetti, gradients, or particles without intercepting input; motion is disabled when requested.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "DSN-004",
+      "module": "DSN",
+      "phase": "P3",
+      "title": "Design preview",
+      "acceptance": "Preview narrow mobile, wide mobile, tablet, and desktop layouts before publishing; preview cannot expose an unpublished event publicly.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "DSN-005",
+      "module": "DSN",
+      "phase": "P3",
+      "title": "Reusable design presets",
+      "acceptance": "Hosts can save and reuse design settings without copying guest data or requiring a subscription.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "DSN-006",
+      "module": "DSN",
+      "phase": "P3",
+      "title": "Community-made themes",
+      "acceptance": "Offer a moderated original-theme contribution workflow with license metadata and no arbitrary JavaScript or remote CSS.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "DSN-007",
+      "module": "DSN",
+      "phase": "P3",
+      "title": "Theme export and import",
+      "acceptance": "Versioned validated JSON theme bundles can be imported without executable content or unrestricted remote URLs.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "DSN-008",
+      "module": "DSN",
+      "phase": "P3",
+      "title": "Profile appearance",
+      "acceptance": "Allow safe profile font, color, decorative avatar accessories, featured links, and photos within privacy settings and storage limits.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "SOC-001",
+      "module": "SOC",
+      "phase": "P4",
+      "title": "Opt-in social discovery",
+      "acceptance": "Users choose whether shared-event relationships can make them discoverable; mere contact upload or secret attendance does not force a public connection.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "SOC-002",
+      "module": "SOC",
+      "phase": "P4",
+      "title": "Shared-event mutuals",
+      "acceptance": "Compute mutual connections only from mutually permitted event participation and hide relationship evidence after access or consent changes.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "SOC-003",
+      "module": "SOC",
+      "phase": "P4",
+      "title": "Profile visit and counts",
+      "acceptance": "Display only authorized profile fields and privacy-safe hosted/attended counts; counts must not reveal hidden private events.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "SOC-004",
+      "module": "SOC",
+      "phase": "P4",
+      "title": "Invite mutuals",
+      "acceptance": "Hosts or guests with invite permission can invite eligible mutuals without receiving their raw contact addresses.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "SOC-005",
+      "module": "SOC",
+      "phase": "P4",
+      "title": "Direct-message requests",
+      "acceptance": "A new conversation begins as a request with configurable limits; acceptance is required before unrestricted messages.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "SOC-006",
+      "module": "SOC",
+      "phase": "P4",
+      "title": "Message history",
+      "acceptance": "Persist authorized one-to-one conversations with pagination, send failures, edited/deleted states, and unread indicators.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "SOC-007",
+      "module": "SOC",
+      "phase": "P4",
+      "title": "Blocking and reporting",
+      "acceptance": "Blocking prevents new messages immediately; users can report a selected message with scoped evidence for moderation.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "SOC-008",
+      "module": "SOC",
+      "phase": "P4",
+      "title": "Playful nudge",
+      "acceptance": "An opt-in nonverbal nudge is rate limited, block-aware, and muted by default for unknown contacts.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "SOC-009",
+      "module": "SOC",
+      "phase": "P4",
+      "title": "Social notification control",
+      "acceptance": "Users can disable discovery, requests, nudges, and social notifications separately from event logistics.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "SOC-010",
+      "module": "SOC",
+      "phase": "P4",
+      "title": "Safe conversation previews",
+      "acceptance": "Push and lock-screen previews omit sensitive message text by default and never reveal private event titles to unapproved recipients.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "ORG-001",
+      "module": "ORG",
+      "phase": "P4",
+      "title": "Organization profiles",
+      "acceptance": "Create an organization with name, logo, bio, links, slug, and public event listing independent of a personal profile.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "ORG-002",
+      "module": "ORG",
+      "phase": "P4",
+      "title": "Organization membership",
+      "acceptance": "Owners invite admins, editors, and finance viewers with explicit capability boundaries and acceptance.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "ORG-003",
+      "module": "ORG",
+      "phase": "P4",
+      "title": "Identity switching",
+      "acceptance": "A user can choose personal or organization ownership while creating an event; author identity and owner identity remain auditable.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "ORG-004",
+      "module": "ORG",
+      "phase": "P4",
+      "title": "Organization event management",
+      "acceptance": "Authorized members can create, edit, archive, and delegate events belonging to the organization but not unrelated personal events.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "ORG-005",
+      "module": "ORG",
+      "phase": "P4",
+      "title": "Attach an existing event",
+      "acceptance": "Ownership transfer requires authority from both sides and explicit confirmation; merely adding a community reference never transfers ownership.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "ORG-006",
+      "module": "ORG",
+      "phase": "P4",
+      "title": "Remove administrator",
+      "acceptance": "Revocation takes effect on the next authorized request and invalidates relevant cached capabilities and staff grants.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "ORG-007",
+      "module": "ORG",
+      "phase": "P4",
+      "title": "Ownership continuity",
+      "acceptance": "The last owner cannot leave or delete their account until ownership is transferred or the organization is closed safely.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "ORG-008",
+      "module": "ORG",
+      "phase": "P4",
+      "title": "Organization closure",
+      "acceptance": "Public presence can be closed without destroying unpaid refunds, audit evidence, or other users' personal data.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "COM-001",
+      "module": "COM",
+      "phase": "P4",
+      "title": "Create public or private community",
+      "acceptance": "Set name, description, cover, rules, membership policy, and discoverability; private is the default.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "COM-002",
+      "module": "COM",
+      "phase": "P4",
+      "title": "Join and invite",
+      "acceptance": "Support open join, request-to-join, and invitation-only membership with expiring revocable invitation grants.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "COM-003",
+      "module": "COM",
+      "phase": "P4",
+      "title": "Community roles",
+      "acceptance": "Owners, admins, moderators, and members have explicit independent permissions; a community role is not an event-host role.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "COM-004",
+      "module": "COM",
+      "phase": "P4",
+      "title": "Member directory",
+      "acceptance": "Authorized members can browse permitted profiles; exports and private contact details are unavailable to ordinary members.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "COM-005",
+      "module": "COM",
+      "phase": "P4",
+      "title": "Posts and announcements",
+      "acceptance": "Members can post where allowed; admins can pin announcements and moderators can remove or lock content.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "COM-006",
+      "module": "COM",
+      "phase": "P4",
+      "title": "Replies and reactions",
+      "acceptance": "Provide threaded replies and emoji reactions with pagination, edit/delete behavior, and abuse controls.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "COM-007",
+      "module": "COM",
+      "phase": "P4",
+      "title": "Topic rooms",
+      "acceptance": "Authorized members can create rooms if policy allows; room membership and posting rules are enforced server-side.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "COM-008",
+      "module": "COM",
+      "phase": "P4",
+      "title": "Room conversations",
+      "acceptance": "Persist chronological room messages with unread cursors, reconnect behavior, rate limits, and moderation.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "COM-009",
+      "module": "COM",
+      "phase": "P4",
+      "title": "Community media",
+      "acceptance": "Support processed images and bounded video clips using the same secure media pipeline and declared quotas.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "COM-010",
+      "module": "COM",
+      "phase": "P4",
+      "title": "Linked events",
+      "acceptance": "List past and future events without weakening each event's access policy; linking a private event cannot publish its location or attendees.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "COM-011",
+      "module": "COM",
+      "phase": "P4",
+      "title": "Membership removal",
+      "acceptance": "Removal revokes community and room access; independently held event tickets follow their own rules rather than being destroyed.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "COM-012",
+      "module": "COM",
+      "phase": "P4",
+      "title": "Community notifications",
+      "acceptance": "Members control posts, mentions, replies, events, and digest preferences with per-community mute.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EXP-001",
+      "module": "EXP",
+      "phase": "P4",
+      "title": "Public event directory",
+      "acceptance": "Only published public discoverable events appear; private, unlisted, canceled, and moderator-hidden events are excluded.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EXP-002",
+      "module": "EXP",
+      "phase": "P4",
+      "title": "Location and date filters",
+      "acceptance": "Use user-entered city or optional coarse location with date range and category filters; never require precise geolocation.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EXP-003",
+      "module": "EXP",
+      "phase": "P4",
+      "title": "Search",
+      "acceptance": "Search permitted titles, descriptions, and organizer names with pagination; hidden fields cannot influence snippets or suggestions.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EXP-004",
+      "module": "EXP",
+      "phase": "P4",
+      "title": "Interested state",
+      "acceptance": "A person can bookmark an event as Interested without reserving a seat, buying a ticket, or notifying other guests.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EXP-005",
+      "module": "EXP",
+      "phase": "P4",
+      "title": "Organizer following",
+      "acceptance": "Users can opt into future public event notices from an organizer and unsubscribe independently.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EXP-006",
+      "module": "EXP",
+      "phase": "P4",
+      "title": "Featuring workflow",
+      "acceptance": "Hosts can submit public events for editorial review; operators approve and audit featuring without selling undisclosed rank.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EXP-007",
+      "module": "EXP",
+      "phase": "P4",
+      "title": "Public metadata",
+      "acceptance": "Provide safe link previews, canonical URLs, sitemap entries, and structured data only for appropriately public content.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EXP-008",
+      "module": "EXP",
+      "phase": "P4",
+      "title": "Spam-resistant discovery",
+      "acceptance": "Apply publication quotas, reporting, moderator removal, and clear unavailable-event states; no recommendation model is required.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PAY-001",
+      "module": "PAY",
+      "phase": "P5",
+      "title": "Optional payments capability",
+      "acceptance": "Free events run with no payment credentials; paid checkout remains hidden and returns a capability error until an eligible provider configuration is verified.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PAY-002",
+      "module": "PAY",
+      "phase": "P5",
+      "title": "Organizer payment onboarding",
+      "acceptance": "For multi-organizer deployments use a supported connected-account flow; do not route unrelated organizers through the operator's ordinary merchant account.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PAY-003",
+      "module": "PAY",
+      "phase": "P5",
+      "title": "Single-merchant mode",
+      "acceptance": "A private single-organizer deployment may configure its own merchant account with clearly limited ownership and no marketplace payout claims.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PAY-004",
+      "module": "PAY",
+      "phase": "P5",
+      "title": "Hosted checkout",
+      "acceptance": "Use provider-hosted card collection and supported wallet methods; no card data passes through application databases or logs.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PAY-005",
+      "module": "PAY",
+      "phase": "P5",
+      "title": "Immutable price quote",
+      "acceptance": "Store currency, per-item amount, tax/fee treatment, discount allocation, rounding, and quote version in integer minor units before checkout.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PAY-006",
+      "module": "PAY",
+      "phase": "P5",
+      "title": "External contributions",
+      "acceptance": "Allow labeled external payment links with fixed or suggested amounts and currency; self-reported contributions are explicitly unverified.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PAY-007",
+      "module": "PAY",
+      "phase": "P5",
+      "title": "Verified webhook processing",
+      "acceptance": "Verify signature on raw request bytes, validate provider account/mode, deduplicate delivery, persist receipt, and process through monotonic transitions.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PAY-008",
+      "module": "PAY",
+      "phase": "P5",
+      "title": "Financial reconciliation",
+      "acceptance": "Compare unresolved application payments with provider state, detect contradictions, and alert rather than silently guessing paid or refunded.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PAY-009",
+      "module": "PAY",
+      "phase": "P5",
+      "title": "Refund requests",
+      "acceptance": "An authorized host can refund selected refundable ticket items; retries cannot refund twice and UI distinguishes requested, pending, succeeded, and failed.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PAY-010",
+      "module": "PAY",
+      "phase": "P5",
+      "title": "Cancellation refunds",
+      "acceptance": "Event cancellation queues eligible refunds and reports outstanding failures; tickets become invalid immediately and funds are not reported returned before confirmation.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PAY-011",
+      "module": "PAY",
+      "phase": "P5",
+      "title": "Revenue and payout reporting",
+      "acceptance": "Show gross sales, discounts, refunds, provider fees when known, and net estimates separately; bank payout timing comes from the provider.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PAY-012",
+      "module": "PAY",
+      "phase": "P5",
+      "title": "Disputes and failures",
+      "acceptance": "Record disputed, failed, and reversed charges with restricted access; notify the organizer and prevent invalid admission according to an explicit policy.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PAY-013",
+      "module": "PAY",
+      "phase": "P5",
+      "title": "Country and currency eligibility",
+      "acceptance": "Provider capabilities are checked per organizer and currency; unsupported operators can still use free events and external contribution links.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PAY-014",
+      "module": "PAY",
+      "phase": "P5",
+      "title": "Live-money approval gate",
+      "acceptance": "Live keys, real charges, payout operations, tax settings, and refund policy require an operator-approved staging checklist; tests use sandbox money.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-001",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "Ticket tiers",
+      "acceptance": "Create free or paid tiers with names, descriptions, price, inventory, per-order limit, hidden visibility, and sale windows.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-002",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "Event and tier capacity",
+      "acceptance": "Lock event and tier capacity in deterministic order; every issued ticket consumes one seat and no plus-one bypass is allowed.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-003",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "Inventory reservations",
+      "acceptance": "Checkout holds have explicit expiration and provider reconciliation; inventory is not re-sold while payment completion remains uncertain.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-004",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "Discount codes",
+      "acceptance": "Support fixed or percentage discounts, eligible tiers, start/end dates, redemption caps, case policy, and nonstacking by default.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-005",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "Atomic promo redemption",
+      "acceptance": "Concurrent checkout cannot exceed redemption caps; abandoned reservations are released according to the same lifecycle as inventory.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-006",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "Free-ticket fulfillment",
+      "acceptance": "Zero-price orders produce valid tickets without calling a payment provider while preserving the inventory and authorization rules.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-007",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "Approval before payment",
+      "acceptance": "Default paid admission is approve then pay using a time-limited offer; expired offers release seats and cannot charge silently.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-008",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "Optional authorization and capture",
+      "acceptance": "Only a capable adapter may hold funds before approval; authorization expiry, rejection, capture failure, and refund states must be tested before enabling.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-009",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "Order confirmation",
+      "acceptance": "A successful redirect alone never issues tickets; verified server-side payment state or a committed zero-price transaction is required.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-010",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "Per-attendee tickets",
+      "acceptance": "Generate one opaque revocable ticket credential per seat, present an order wallet, and let the owner retrieve it after verification without a native app.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-011",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "Ticket editing boundaries",
+      "acceptance": "Changing tier price affects future quotes only; sold ticket records retain immutable names, price snapshots, and audit history.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-012",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "Ticket waitlist",
+      "acceptance": "Paid waitlist promotion creates a checkout offer rather than silently charging; unclaimed offers expire and the next eligible party is notified.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-013",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "QR scanner",
+      "acceptance": "Authorized online staff scan QR codes, see minimal attendee and tier information, and receive distinct valid, duplicate, refunded, revoked, and wrong-event results.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-014",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "Atomic check-in",
+      "acceptance": "Two simultaneous scans of one credential produce one successful admission and one already-used response.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-015",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "Manual ticket lookup",
+      "acceptance": "Staff can search permitted names and references when a guest's phone is unavailable without viewing contact details or financial exports.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-016",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "Staff-only grants",
+      "acceptance": "Hosts can issue event-scoped expiring check-in access; link redemption requires staff authentication and cannot grant editing, payout, or export privileges.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-017",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "Undo and audit check-in",
+      "acceptance": "Authorized staff can undo a mistaken scan with a reason; both original and reversal remain auditable.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-018",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "Partial party arrival",
+      "acceptance": "Tickets within an order are checked in independently; checking in one person never checks in absent companions.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TKT-019",
+      "module": "TKT",
+      "phase": "P5",
+      "title": "Ticket receipt and refund status",
+      "acceptance": "Buyers can see their own receipts and refund progress even after event removal, while private discussion access remains revoked.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "CRD-001",
+      "module": "CRD",
+      "phase": "P6",
+      "title": "Card creation",
+      "acceptance": "Create a standalone card with title, message, licensed template, cover, fonts, colors, and effects without an RSVP or attendance record.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "CRD-002",
+      "module": "CRD",
+      "phase": "P6",
+      "title": "Card share and viewing",
+      "acceptance": "A revocable read-only link lets a recipient view without installing an app or creating an account.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "CRD-003",
+      "module": "CRD",
+      "phase": "P6",
+      "title": "Co-signing",
+      "acceptance": "Separate contributor grants permit adding a signature/message but do not grant edit/delete rights to other signatures or the card itself.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "CRD-004",
+      "module": "CRD",
+      "phase": "P6",
+      "title": "Card moderation",
+      "acceptance": "The creator can remove abusive contributions, lock signing, and control whether contributors see others' messages before delivery.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "CRD-005",
+      "module": "CRD",
+      "phase": "P6",
+      "title": "Card edits and deletion",
+      "acceptance": "Edits are versioned and deletion revokes published access; no false claim of removing screenshots or already forwarded content.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "CRD-006",
+      "module": "CRD",
+      "phase": "P6",
+      "title": "Card history and export",
+      "acceptance": "Creators can find sent/draft cards; recipients may explicitly save a reference; optional image export uses safe rendering and licensed assets.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PLN-001",
+      "module": "PLN",
+      "phase": "P6",
+      "title": "Lightweight group plan",
+      "acceptance": "Create a plan with title, emoji, time zone, time, optional location and notes, participants, and no RSVP ceremony.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PLN-002",
+      "module": "PLN",
+      "phase": "P6",
+      "title": "Shared plan editing",
+      "acceptance": "Members may edit according to policy with conflict detection and an audit trail; there remains an accountable creator for abuse and deletion.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PLN-003",
+      "module": "PLN",
+      "phase": "P6",
+      "title": "Plan invitations and leaving",
+      "acceptance": "Members can invite where permitted and leave without deleting everyone else's plan; blocked users cannot be re-added by retry.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PLN-004",
+      "module": "PLN",
+      "phase": "P6",
+      "title": "Group reminders",
+      "acceptance": "Schedule participant reminders with reschedule, cancellation, mute, deduplication, and optional calendar inclusion.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PLN-005",
+      "module": "PLN",
+      "phase": "P6",
+      "title": "Recurring event series",
+      "acceptance": "Create recurring occurrences using a restricted validated recurrence rule; each occurrence has independent attendance and a stable series link.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PLN-006",
+      "module": "PLN",
+      "phase": "P6",
+      "title": "Occurrence edits",
+      "acceptance": "Clearly distinguish this occurrence from future occurrences; existing paid orders are never silently moved or repriced.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PLN-007",
+      "module": "PLN",
+      "phase": "P6",
+      "title": "Annual personal recap",
+      "acceptance": "Opt-in recap uses accurate hosted/attended metrics and repeat connections without revealing other users' hidden attendance.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "PLN-008",
+      "module": "PLN",
+      "phase": "P6",
+      "title": "Shareable recap cards",
+      "acceptance": "Users preview a privacy-safe card before sharing; fictional personality labels are clearly playful and not inferred sensitive traits.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EXT-001",
+      "module": "EXT",
+      "phase": "P6",
+      "title": "Privacy-safe pre-RSVP preview",
+      "acceptance": "A host may expose a coarse area and permitted guest preview, but no subscription or user role can bypass password, approval, or hidden-list rules.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EXT-002",
+      "module": "EXT",
+      "phase": "P6",
+      "title": "Optional mutual interest",
+      "acceptance": "An instance may enable an adult-only opt-in mutual-interest experiment; identities reveal only on reciprocal consent and blocks/revocations are enforced.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EXT-003",
+      "module": "EXT",
+      "phase": "P6",
+      "title": "Interest experiment safeguards",
+      "acceptance": "No notification discloses event clues or sender counts that enable triangulation; use rate limits, deletion, reporting, and an off switch.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EXT-004",
+      "module": "EXT",
+      "phase": "P6",
+      "title": "Shared supplies list",
+      "acceptance": "Provide a collaborative item list with quantities, assignments, contribution notes, and optional external merchant links.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EXT-005",
+      "module": "EXT",
+      "phase": "P6",
+      "title": "Partner group order adapter",
+      "acceptance": "A real group-order integration is provider-gated; without approved API credentials the UI offers only the working shared supplies list and never simulates delivery or payment.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EXT-006",
+      "module": "EXT",
+      "phase": "P6",
+      "title": "Customization without paywall",
+      "acceptance": "Theme, profile, and effect features remain available in self-hosted code; resource quotas are disclosed, not disguised as proprietary feature locks.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "EXT-007",
+      "module": "EXT",
+      "phase": "P6",
+      "title": "Optional managed-hosting entitlements",
+      "acceptance": "Any future hosted billing stays separate from guest access/privacy and must not be required for a complete self-hosted deployment.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "AUX-001",
+      "module": "AUX",
+      "phase": "P6",
+      "title": "Phone verification and login",
+      "acceptance": "An enabled SMS adapter can verify and authenticate a phone identity using supported library flows; email-only instances remain fully usable.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "AUX-002",
+      "module": "AUX",
+      "phase": "P6",
+      "title": "Contact identity changes",
+      "acceptance": "Changing email or phone requires recent authentication plus verification of the new identifier; do not silently merge accounts when the new contact is already owned.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "AUX-003",
+      "module": "AUX",
+      "phase": "P6",
+      "title": "Optional social sign-in",
+      "acceptance": "Configured OAuth providers use supported auth-library flows with exact redirects, state protection, verified identity checks, and safe account-linking confirmation.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "AUX-004",
+      "module": "AUX",
+      "phase": "P6",
+      "title": "Stronger privileged authentication",
+      "acceptance": "Owners, finance operators, and instance administrators can enroll a supported second factor or passkey and satisfy step-up checks before sensitive actions.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "AUX-005",
+      "module": "AUX",
+      "phase": "P6",
+      "title": "Private birthday and activity fields",
+      "acceptance": "Birthdays and activity summaries have field-level visibility settings; exact age and hidden-event counts are never exposed by default.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "AUX-006",
+      "module": "AUX",
+      "phase": "P6",
+      "title": "Saved guest groups",
+      "acceptance": "An organizer can save a reusable audience they are authorized to contact, update it, and export it without bypassing unsubscribe or block policies.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "AUX-007",
+      "module": "AUX",
+      "phase": "P6",
+      "title": "Configurable RSVP appearance",
+      "acceptance": "Choose accessible text plus emoji/icon/seasonal button styles while preserving the same semantic states and keyboard behavior.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "INT-001",
+      "module": "INT",
+      "phase": "P6",
+      "title": "SMS transport adapter",
+      "acceptance": "An operator-configured provider supports explicit recipient consent, delivery status where available, suppression, rate limits, and a hard cost cap.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "INT-002",
+      "module": "INT",
+      "phase": "P6",
+      "title": "WhatsApp business adapter",
+      "acceptance": "Use only a supported provider business API and approved templates/permissions where applicable; personal-account browser automation is not a delivery backend.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "INT-003",
+      "module": "INT",
+      "phase": "P6",
+      "title": "Provider-independent notifications",
+      "acceptance": "Email, push, SMS, and WhatsApp implement the same logical-notification contract without promising identical capabilities.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "INT-004",
+      "module": "INT",
+      "phase": "P6",
+      "title": "Import and export portability",
+      "acceptance": "Export own event/guest data and import a documented CSV/JSON format; preserve provenance and reject malicious content and unowned records.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "INT-005",
+      "module": "INT",
+      "phase": "P6",
+      "title": "Outbound webhooks",
+      "acceptance": "Optional signed versioned webhooks deliver authorized event changes with retries, secret rotation, deduplication IDs, and SSRF-safe endpoint validation.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "INT-006",
+      "module": "INT",
+      "phase": "P6",
+      "title": "Programmatic API credentials",
+      "acceptance": "Optional scoped revocable API tokens access documented endpoints with per-token rate limits and audit logs; no global admin token is exposed to browsers.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "ADM-001",
+      "module": "ADM",
+      "phase": "P7",
+      "title": "Permissions regression suite",
+      "acceptance": "Every read, write, export, media route, stream, calendar feed, and background job is covered by deny-by-default authorization tests.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "ADM-002",
+      "module": "ADM",
+      "phase": "P7",
+      "title": "Reporting workflow",
+      "acceptance": "Users can report events, profiles, comments, photos, and messages with minimal evidence; triage permissions do not expose unrelated private data.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "ADM-003",
+      "module": "ADM",
+      "phase": "P7",
+      "title": "Moderation console",
+      "acceptance": "Operators can review reports, suspend content/accounts, record reasons, and support an appeal or correction trail.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "ADM-004",
+      "module": "ADM",
+      "phase": "P7",
+      "title": "Abuse rate limits",
+      "acceptance": "Distributed limits protect OTP, invitations, searches, uploads, comments, DMs, RSVP, checkout, and QR scans without trusting client identity fields.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "ADM-005",
+      "module": "ADM",
+      "phase": "P7",
+      "title": "Privacy disclosures",
+      "acceptance": "Explain link visibility, exact-address visibility, exports, retention, processors, notifications, and contact handling in plain language.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "ADM-006",
+      "module": "ADM",
+      "phase": "P7",
+      "title": "Retention and erasure",
+      "acceptance": "Retention jobs cover source media, derivatives, ZIPs, notifications, contact imports, expired grants, and deleted records; regulated financial retention is configured by the operator.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "ADM-007",
+      "module": "ADM",
+      "phase": "P7",
+      "title": "Privileged action audit",
+      "acceptance": "Record actor, scope, action, reason, outcome, and timestamp for role changes, refunds, removals, exports, and moderation without storing secrets or full message bodies.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "ADM-008",
+      "module": "ADM",
+      "phase": "P7",
+      "title": "Provider budget dashboard",
+      "acceptance": "Expose mail volume, SMS budget, storage, and processing limits; a circuit breaker stops optional paid delivery without blocking guest access.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "ADM-009",
+      "module": "ADM",
+      "phase": "P7",
+      "title": "Accessibility release audit",
+      "acceptance": "Test keyboard operation, screen-reader labels, focus, contrast, zoom, errors, touch targets, and reduced motion against the chosen WCAG 2.2 AA target.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "ADM-010",
+      "module": "ADM",
+      "phase": "P7",
+      "title": "Security review gate",
+      "acceptance": "No known exploitable critical/high issue is silently accepted; document independent review, fixes, remaining risk, and explicit launch approval.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "OPS-001",
+      "module": "OPS",
+      "phase": "P7",
+      "title": "Production Docker deployment",
+      "acceptance": "A documented Compose deployment uses TLS reverse proxy, nonroot app containers, persistent volumes, health checks, and no publicly exposed database or mail-capture ports.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "OPS-002",
+      "module": "OPS",
+      "phase": "P7",
+      "title": "Storage backends",
+      "acceptance": "Support local persistent disk for a single host and an S3-compatible private backend; credentials and storage URLs remain server-only.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "OPS-003",
+      "module": "OPS",
+      "phase": "P7",
+      "title": "Backup and restore",
+      "acceptance": "Encrypted database and media backups are restored into an empty environment and verified with event, image, ticket, and job consistency checks.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "OPS-004",
+      "module": "OPS",
+      "phase": "P7",
+      "title": "Migration safety",
+      "acceptance": "Migrations are reviewed, versioned, tested from the previous release, and run as a one-shot privileged job rather than racing at every web startup.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "OPS-005",
+      "module": "OPS",
+      "phase": "P7",
+      "title": "Recovery and rollback",
+      "acceptance": "Document forward-fix/rollback compatibility, outage recovery, job replay, webhook replay, and a kill switch for paid checkout and outbound messaging.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "OPS-006",
+      "module": "OPS",
+      "phase": "P7",
+      "title": "Observability",
+      "acceptance": "Structured redacted logs, request IDs, latency/error metrics, worker lag, failed-job alerts, and reconciliation alerts are available without mandatory third-party telemetry.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "OPS-007",
+      "module": "OPS",
+      "phase": "P7",
+      "title": "Fresh install and upgrade docs",
+      "acceptance": "A new contributor can install, seed demo data, run tests, deploy, upgrade, and uninstall while preserving or deliberately removing data.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "OPS-008",
+      "module": "OPS",
+      "phase": "P7",
+      "title": "Supply-chain controls",
+      "acceptance": "Pin lockfiles and container digests for releases, generate an SBOM, scan dependencies/secrets, and document license obligations and security reporting.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "OPS-009",
+      "module": "OPS",
+      "phase": "P7",
+      "title": "Capacity and performance tests",
+      "acceptance": "Publish measured results on a named baseline with realistic guest/media data; do not claim unlimited users or capacity from a small smoke test.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "OPS-010",
+      "module": "OPS",
+      "phase": "P7",
+      "title": "Release artifacts",
+      "acceptance": "Publish source, versioned containers, changelog, licenses, sample configuration, and migration notes only after explicit authorization to publish.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "NAT-001",
+      "module": "NAT",
+      "phase": "P8",
+      "title": "Shared domain API",
+      "acceptance": "An Expo/React Native client consumes the existing versioned API and contracts without importing server database code or duplicating admission logic.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "NAT-002",
+      "module": "NAT",
+      "phase": "P8",
+      "title": "Native authentication",
+      "acceptance": "Use supported secure storage, deep links, and verified account flows; event-view grants and login grants remain different credential types.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "NAT-003",
+      "module": "NAT",
+      "phase": "P8",
+      "title": "Core native journeys",
+      "acceptance": "Creating an event, receiving an invite, RSVP, questionnaire, waitlist, messaging, and album access work on real supported iOS and Android devices.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "NAT-004",
+      "module": "NAT",
+      "phase": "P8",
+      "title": "Native push notifications",
+      "acceptance": "Configure provider credentials explicitly, ask permission contextually, handle token rotation, and verify access after a notification is opened.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "NAT-005",
+      "module": "NAT",
+      "phase": "P8",
+      "title": "Selective contacts",
+      "acceptance": "Search address books on-device after permission; upload only explicitly selected invitees and show local nicknames privately, never syncing an entire address book by default.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "NAT-006",
+      "module": "NAT",
+      "phase": "P8",
+      "title": "Camera and QR",
+      "acceptance": "Native camera scanning supports online authoritative check-in with permission-denied and low-light fallback; offline scans are not claimed as globally safe.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "NAT-007",
+      "module": "NAT",
+      "phase": "P8",
+      "title": "Native media sharing",
+      "acceptance": "Upload photos with permission controls, share events/cards, save permitted album exports, and revoke media access consistently with the web.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "NAT-008",
+      "module": "NAT",
+      "phase": "P8",
+      "title": "App appearance",
+      "acceptance": "Support platform-permitted icon choices, themes, and profile accessories; unsupported OS customization is clearly omitted rather than emulated deceptively.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "NAT-009",
+      "module": "NAT",
+      "phase": "P8",
+      "title": "Communities and social parity",
+      "acceptance": "Native clients support authorized community posts/rooms, mutuals, DM requests, cards, plans, and available discovery flows.",
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "NAT-010",
+      "module": "NAT",
+      "phase": "P8",
+      "title": "Device testing and store readiness",
+      "acceptance": "Produce device-level accessibility, push, deep-link, permission, and release-build evidence; store submission, signing accounts, and purchases need owner approval.",
+      "status": "planned",
+      "evidence": []
+    }
+  ]
+}

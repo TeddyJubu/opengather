@@ -1,0 +1,48 @@
+{
+  "name": "opengather",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=26.12.1 <27"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.13.0",
+      "onFail": "download"
+    }
+  },
+  "scripts": {
+    "infra:up": "docker compose -f infra/compose.yaml up -d --wait",
+    "infra:down": "docker compose -f infra/compose.yaml down",
+    "db:generate": "pnpm --filter @opengather/db generate",
+    "db:migrate": "pnpm --filter @opengather/db migrate",
+    "dev": "pnpm infra:up && pnpm db:migrate && pnpm --parallel --filter @opengather/web --filter @opengather/worker dev",
+    "build": "pnpm --filter @opengather/web build",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json && pnpm -r typecheck",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "pnpm infra:up && vitest run --project integration",
+    "test:e2e": "pnpm infra:up && playwright test --project e2e",
+    "test:a11y": "pnpm infra:up && playwright test --project a11y",
+    "audit:deps": "pnpm audit --prod",
+    "quality:check": "pnpm lint && pnpm typecheck && pnpm test:unit && pnpm test:integration && pnpm build && pnpm test:e2e && pnpm test:a11y && pnpm audit:deps",
+    "verify:task": "node scripts/verify-task.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@next/eslint-plugin-next": "16.4.3",
+    "@opengather/adapters": "workspace:*",
+    "@opengather/db": "workspace:*",
+    "@opengather/domain": "workspace:*",
+    "@opengather/worker": "workspace:*",
+    "@playwright/test": "1.64.1",
+    "@types/node": "26.6.5",
+    "eslint": "10.13.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.0",
+    "vitest": "5.0.5"
+  }
+}

@@ -1,0 +1,432 @@
+[
+  {
+    "code": "FND",
+    "name": "Project foundations and open-source delivery",
+    "phase": "P0",
+    "feature_ids": [
+      "FND-001",
+      "FND-002",
+      "FND-003",
+      "FND-004",
+      "FND-005",
+      "FND-006",
+      "FND-007",
+      "FND-008",
+      "FND-009",
+      "FND-010"
+    ]
+  },
+  {
+    "code": "AUTH",
+    "name": "Accounts, guest identities, and personal settings",
+    "phase": "P1",
+    "feature_ids": [
+      "AUTH-001",
+      "AUTH-002",
+      "AUTH-003",
+      "AUTH-004",
+      "AUTH-005",
+      "AUTH-006",
+      "AUTH-007",
+      "AUTH-008",
+      "AUTH-009",
+      "AUTH-010"
+    ]
+  },
+  {
+    "code": "EVT",
+    "name": "Event lifecycle and invitation pages",
+    "phase": "P1",
+    "feature_ids": [
+      "EVT-001",
+      "EVT-002",
+      "EVT-003",
+      "EVT-004",
+      "EVT-005",
+      "EVT-006",
+      "EVT-007",
+      "EVT-008",
+      "EVT-009",
+      "EVT-010",
+      "EVT-011",
+      "EVT-012",
+      "EVT-013",
+      "EVT-014",
+      "EVT-015",
+      "EVT-016"
+    ]
+  },
+  {
+    "code": "INV",
+    "name": "Invitations and sharing",
+    "phase": "P1",
+    "feature_ids": [
+      "INV-001",
+      "INV-002",
+      "INV-003",
+      "INV-004",
+      "INV-005",
+      "INV-006",
+      "INV-007",
+      "INV-008",
+      "INV-009",
+      "INV-010"
+    ]
+  },
+  {
+    "code": "PRV",
+    "name": "Event privacy and access settings",
+    "phase": "P2",
+    "feature_ids": [
+      "PRV-001",
+      "PRV-002",
+      "PRV-003",
+      "PRV-004",
+      "PRV-005",
+      "PRV-006",
+      "PRV-007",
+      "PRV-008",
+      "PRV-009",
+      "PRV-010"
+    ]
+  },
+  {
+    "code": "RSV",
+    "name": "RSVP, capacity, approval, and attendance",
+    "phase": "P2",
+    "feature_ids": [
+      "RSV-001",
+      "RSV-002",
+      "RSV-003",
+      "RSV-004",
+      "RSV-005",
+      "RSV-006",
+      "RSV-007",
+      "RSV-008",
+      "RSV-009",
+      "RSV-010",
+      "RSV-011",
+      "RSV-012",
+      "RSV-013",
+      "RSV-014",
+      "RSV-015",
+      "RSV-016",
+      "RSV-017",
+      "RSV-018"
+    ]
+  },
+  {
+    "code": "QST",
+    "name": "Questions and scheduling polls",
+    "phase": "P2",
+    "feature_ids": [
+      "QST-001",
+      "QST-002",
+      "QST-003",
+      "QST-004",
+      "QST-005",
+      "QST-006",
+      "QST-007",
+      "QST-008"
+    ]
+  },
+  {
+    "code": "CAL",
+    "name": "Calendars and reminders",
+    "phase": "P2",
+    "feature_ids": [
+      "CAL-001",
+      "CAL-002",
+      "CAL-003",
+      "CAL-004",
+      "CAL-005",
+      "CAL-006",
+      "CAL-007",
+      "CAL-008"
+    ]
+  },
+  {
+    "code": "MSG",
+    "name": "Announcements and event conversations",
+    "phase": "P3",
+    "feature_ids": [
+      "MSG-001",
+      "MSG-002",
+      "MSG-003",
+      "MSG-004",
+      "MSG-005",
+      "MSG-006",
+      "MSG-007",
+      "MSG-008",
+      "MSG-009",
+      "MSG-010",
+      "MSG-011",
+      "MSG-012"
+    ]
+  },
+  {
+    "code": "MED",
+    "name": "Event photos and media handling",
+    "phase": "P3",
+    "feature_ids": [
+      "MED-001",
+      "MED-002",
+      "MED-003",
+      "MED-004",
+      "MED-005",
+      "MED-006",
+      "MED-007",
+      "MED-008",
+      "MED-009",
+      "MED-010"
+    ]
+  },
+  {
+    "code": "DSN",
+    "name": "Expressive design and profile customization",
+    "phase": "P3",
+    "feature_ids": [
+      "DSN-001",
+      "DSN-002",
+      "DSN-003",
+      "DSN-004",
+      "DSN-005",
+      "DSN-006",
+      "DSN-007",
+      "DSN-008"
+    ]
+  },
+  {
+    "code": "SOC",
+    "name": "Mutual connections and direct messaging",
+    "phase": "P4",
+    "feature_ids": [
+      "SOC-001",
+      "SOC-002",
+      "SOC-003",
+      "SOC-004",
+      "SOC-005",
+      "SOC-006",
+      "SOC-007",
+      "SOC-008",
+      "SOC-009",
+      "SOC-010"
+    ]
+  },
+  {
+    "code": "ORG",
+    "name": "Organization identities and collaboration",
+    "phase": "P4",
+    "feature_ids": [
+      "ORG-001",
+      "ORG-002",
+      "ORG-003",
+      "ORG-004",
+      "ORG-005",
+      "ORG-006",
+      "ORG-007",
+      "ORG-008"
+    ]
+  },
+  {
+    "code": "COM",
+    "name": "Persistent communities",
+    "phase": "P4",
+    "feature_ids": [
+      "COM-001",
+      "COM-002",
+      "COM-003",
+      "COM-004",
+      "COM-005",
+      "COM-006",
+      "COM-007",
+      "COM-008",
+      "COM-009",
+      "COM-010",
+      "COM-011",
+      "COM-012"
+    ]
+  },
+  {
+    "code": "EXP",
+    "name": "Public discovery and organizer following",
+    "phase": "P4",
+    "feature_ids": [
+      "EXP-001",
+      "EXP-002",
+      "EXP-003",
+      "EXP-004",
+      "EXP-005",
+      "EXP-006",
+      "EXP-007",
+      "EXP-008"
+    ]
+  },
+  {
+    "code": "PAY",
+    "name": "Payments, contributions, and financial integrity",
+    "phase": "P5",
+    "feature_ids": [
+      "PAY-001",
+      "PAY-002",
+      "PAY-003",
+      "PAY-004",
+      "PAY-005",
+      "PAY-006",
+      "PAY-007",
+      "PAY-008",
+      "PAY-009",
+      "PAY-010",
+      "PAY-011",
+      "PAY-012",
+      "PAY-013",
+      "PAY-014"
+    ]
+  },
+  {
+    "code": "TKT",
+    "name": "Ticket inventory, promotions, and check-in",
+    "phase": "P5",
+    "feature_ids": [
+      "TKT-001",
+      "TKT-002",
+      "TKT-003",
+      "TKT-004",
+      "TKT-005",
+      "TKT-006",
+      "TKT-007",
+      "TKT-008",
+      "TKT-009",
+      "TKT-010",
+      "TKT-011",
+      "TKT-012",
+      "TKT-013",
+      "TKT-014",
+      "TKT-015",
+      "TKT-016",
+      "TKT-017",
+      "TKT-018",
+      "TKT-019"
+    ]
+  },
+  {
+    "code": "CRD",
+    "name": "Digital cards",
+    "phase": "P6",
+    "feature_ids": [
+      "CRD-001",
+      "CRD-002",
+      "CRD-003",
+      "CRD-004",
+      "CRD-005",
+      "CRD-006"
+    ]
+  },
+  {
+    "code": "PLN",
+    "name": "Group plans, recurrence, and recaps",
+    "phase": "P6",
+    "feature_ids": [
+      "PLN-001",
+      "PLN-002",
+      "PLN-003",
+      "PLN-004",
+      "PLN-005",
+      "PLN-006",
+      "PLN-007",
+      "PLN-008"
+    ]
+  },
+  {
+    "code": "EXT",
+    "name": "Optional parity experiments and partner extensions",
+    "phase": "P6",
+    "feature_ids": [
+      "EXT-001",
+      "EXT-002",
+      "EXT-003",
+      "EXT-004",
+      "EXT-005",
+      "EXT-006",
+      "EXT-007"
+    ]
+  },
+  {
+    "code": "AUX",
+    "name": "Optional authentication and profile extensions",
+    "phase": "P6",
+    "feature_ids": [
+      "AUX-001",
+      "AUX-002",
+      "AUX-003",
+      "AUX-004",
+      "AUX-005",
+      "AUX-006",
+      "AUX-007"
+    ]
+  },
+  {
+    "code": "INT",
+    "name": "Optional delivery channels and import/export interfaces",
+    "phase": "P6",
+    "feature_ids": [
+      "INT-001",
+      "INT-002",
+      "INT-003",
+      "INT-004",
+      "INT-005",
+      "INT-006"
+    ]
+  },
+  {
+    "code": "ADM",
+    "name": "Privacy, safety, and operator controls",
+    "phase": "P7",
+    "feature_ids": [
+      "ADM-001",
+      "ADM-002",
+      "ADM-003",
+      "ADM-004",
+      "ADM-005",
+      "ADM-006",
+      "ADM-007",
+      "ADM-008",
+      "ADM-009",
+      "ADM-010"
+    ]
+  },
+  {
+    "code": "OPS",
+    "name": "Production operations and self-hosting",
+    "phase": "P7",
+    "feature_ids": [
+      "OPS-001",
+      "OPS-002",
+      "OPS-003",
+      "OPS-004",
+      "OPS-005",
+      "OPS-006",
+      "OPS-007",
+      "OPS-008",
+      "OPS-009",
+      "OPS-010"
+    ]
+  },
+  {
+    "code": "NAT",
+    "name": "Native iOS and Android parity",
+    "phase": "P8",
+    "feature_ids": [
+      "NAT-001",
+      "NAT-002",
+      "NAT-003",
+      "NAT-004",
+      "NAT-005",
+      "NAT-006",
+      "NAT-007",
+      "NAT-008",
+      "NAT-009",
+      "NAT-010"
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "name": "@opengather/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "dev": "node --watch src/main.ts",
+    "start": "node src/main.ts"
+  },
+  "dependencies": {
+    "@opengather/adapters": "workspace:*",
+    "@opengather/domain": "workspace:*"
+  },
+  "exports": {
+    "./jobs": "./src/jobs.ts"
+  }
+}
