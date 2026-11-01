@@ -158,7 +158,7 @@
       "phase": "P0",
       "title": "Original identity and licensed assets",
       "acceptance": "Use the OpenGather working name only as a placeholder; record licenses for code, icons, fonts, demo media, and themes; never reuse Partiful branding or scraped user content.",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": []
     },
     {
@@ -167,7 +167,7 @@
       "phase": "P0",
       "title": "Design system foundation",
       "acceptance": "Reusable semantic tokens, accessible primitives, typography, form errors, skeletons, and responsive navigation exist before feature screens multiply.",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": []
     },
     {
@@ -176,7 +176,7 @@
       "phase": "P0",
       "title": "Fixture and clock control",
       "acceptance": "Seed deterministic users and events, including Dhaka and DST time zones; tests can control time without arbitrary sleeps.",
-      "status": "planned",
+      "status": "in_progress",
       "evidence": []
     },
     {

@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import type { DeploymentMode } from '@opengather/domain';
+import { PRODUCT_NAME, type DeploymentMode } from '@opengather/domain';
 
 // Loopback defaults matching infra/compose.yaml, so a clean checkout runs without a .env file.
 const LOCAL = {
   DATABASE_URL: 'postgres://opengather:opengather@127.0.0.1:55432/opengather',
   SMTP_URL: 'smtp://127.0.0.1:51025',
-  MAIL_FROM: 'OpenGather <no-reply@opengather.localhost>',
+  MAIL_FROM: `${PRODUCT_NAME} <no-reply@opengather.localhost>`,
   MAIL_DIAGNOSTIC_TO: 'diagnostics@opengather.localhost',
   MAIL_CAPTURE_UI_URL: 'http://127.0.0.1:58025',
 };

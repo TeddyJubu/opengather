@@ -356,7 +356,7 @@
       "phase": "P0",
       "kind": "implementation",
       "title": "Original identity and licensed assets / Design system foundation / Fixture and clock control",
-      "status": "planned",
+      "status": "in_progress",
       "feature_ids": [
         "FND-008",
         "FND-009",

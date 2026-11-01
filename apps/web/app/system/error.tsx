@@ -1,13 +1,15 @@
 'use client';
 
+import { Button } from '@/ui/primitives';
+
 export default function SystemError({ reset }: { error: Error; reset: () => void }) {
   return (
-    <main>
-      <h1>System status</h1>
-      <p role="alert">The status check failed unexpectedly. Details are in the server log.</p>
-      <button type="button" onClick={reset}>
-        Try again
-      </button>
-    </main>
+    <>
+      <h1 className="text-3xl font-semibold">System status</h1>
+      <p role="alert" className="my-4 text-danger">
+        The status check failed unexpectedly. Details are in the server log.
+      </p>
+      <Button onClick={reset}>Try again</Button>
+    </>
   );
 }

@@ -13,6 +13,10 @@ const pattern = (names, message) => names.map((name) => ({ group: [name, `${name
 // Relative paths into packages bypass the package-name rules.
 const packagePaths = (message) => [{ group: ['**/packages/*/src/**', '**/packages/*/src'], message }];
 const noDbProperty = (message) => ['error', { property: 'db', message }];
+// FND-010: seed fixtures and the manual clock are for tests only; shipped code takes `now` from its composition root.
+const TEST_SUPPORT_MESSAGE = 'Shipped code must not import @opengather/test-support (fixtures and the manual clock).';
+const testSupport = pattern(['@opengather/test-support'], TEST_SUPPORT_MESSAGE);
+const TEST_FILES = ['**/*.test.ts', '**/*.e2e.ts', '**/*.a11y.ts'];
 
 export default defineConfig(
   {
@@ -40,6 +44,7 @@ export default defineConfig(
           patterns: [
             ...pattern(['@opengather/domain', ...infrastructure], WEB_MESSAGE),
             ...packagePaths(WEB_MESSAGE),
+            ...testSupport,
             {
               group: ['@/server/runtime', '**/server/runtime'],
               message: 'Only src/server modules may use the runtime (it holds the database and queue handles).',
@@ -57,10 +62,13 @@ export default defineConfig(
       'no-restricted-imports': [
         'error',
         {
-          patterns: pattern(
-            ['next', 'react', 'react-dom', '@opengather/adapters', 'pg-boss', 'nodemailer'],
-            'Domain services must not depend on a UI framework or a concrete adapter; define a port instead.',
-          ),
+          patterns: [
+            ...pattern(
+              ['next', 'react', 'react-dom', '@opengather/adapters', 'pg-boss', 'nodemailer'],
+              'Domain services must not depend on a UI framework or a concrete adapter; define a port instead.',
+            ),
+            ...testSupport,
+          ],
         },
       ],
     },
@@ -71,9 +79,21 @@ export default defineConfig(
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [...pattern(['@opengather/db', 'drizzle-orm', 'pg'], WORKER_MESSAGE), ...packagePaths(WORKER_MESSAGE)] },
+        {
+          patterns: [
+            ...pattern(['@opengather/db', 'drizzle-orm', 'pg'], WORKER_MESSAGE),
+            ...packagePaths(WORKER_MESSAGE),
+            ...testSupport,
+          ],
+        },
       ],
       'no-restricted-properties': noDbProperty(WORKER_MESSAGE),
     },
+  },
+  {
+    // The remaining shipped code: the web server layer, repositories and adapters.
+    files: ['apps/web/src/server/**/*.ts', 'packages/db/**/*.ts', 'packages/adapters/**/*.ts'],
+    ignores: TEST_FILES,
+    rules: { 'no-restricted-imports': ['error', { patterns: testSupport }] },
   },
 );

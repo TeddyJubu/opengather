@@ -32,6 +32,13 @@ describe('import boundaries', () => {
     ['apps/web/app/x/page.tsx', 'export const leak = (rt: { deps: { db: unknown } }) => rt.deps.db;'],
     ['apps/worker/src/x.ts', "import { ping } from '../../../packages/db/src/repositories.ts';"],
     ['apps/worker/src/x.ts', 'export const leak = (rt: { deps: { db: unknown } }) => rt.deps.db;'],
+    // AT-FND-010: fixtures and the manual clock stay out of shipped code.
+    ['apps/web/app/x/page.tsx', "import { ManualClock } from '@opengather/test-support';"],
+    ['apps/web/src/server/x.ts', "import { seed } from '@opengather/test-support';"],
+    ['apps/worker/src/x.ts', "import { ManualClock } from '@opengather/test-support';"],
+    ['packages/domain/src/x.ts', "import { ManualClock } from '@opengather/test-support';"],
+    ['packages/adapters/src/x.ts', "import { seed } from '@opengather/test-support';"],
+    ['packages/db/src/x.ts', "import { seed } from '@opengather/test-support';"],
   ])('rejects %s importing infrastructure: %s', async (file, code) => {
     expect(await restrictedImports(file, code)).toHaveLength(1);
   });
@@ -40,6 +47,10 @@ describe('import boundaries', () => {
     expect(await restrictedImports('apps/web/src/server/x.ts', "import { getSystemStatus } from '@opengather/domain';")).toEqual(
       [],
     );
+  });
+
+  it('lets test files use the fixtures and manual clock', async () => {
+    expect(await restrictedImports('tests/x.int.test.ts', "import { ManualClock } from '@opengather/test-support';")).toEqual([]);
   });
 
   it('finds no boundary violation in the actual source tree', async () => {

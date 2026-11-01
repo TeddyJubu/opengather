@@ -11,9 +11,15 @@ import {
 import { DiagnosticEmailForm } from './diagnostic-email-form';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'System status · OpenGather', robots: { index: false } };
+export const metadata: Metadata = { title: 'System status', robots: { index: false } };
 
 const LABEL = { ok: 'Running', down: 'Down', unknown: 'Unknown' } as const;
+// A symbol as well as a color, so state never depends on color alone.
+const STATE = {
+  ok: { symbol: '●', className: 'text-success' },
+  down: { symbol: '✕', className: 'text-danger' },
+  unknown: { symbol: '?', className: 'text-text-muted' },
+} as const;
 const ago = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 
 function workerDetail({ worker, checkedAt }: SystemStatus): string {
@@ -52,27 +58,28 @@ export default async function SystemPage() {
   const allOk = services.every((s) => s.state === 'ok');
 
   return (
-    <main>
-      <h1>System status</h1>
-      <p>{allOk ? 'All services are running.' : 'Some services need attention.'}</p>
-      <ul className="services" aria-label="Services">
+    <>
+      <h1 className="text-3xl font-semibold">System status</h1>
+      <p className="mt-2">{allOk ? 'All services are running.' : 'Some services need attention.'}</p>
+      <ul className="my-4 divide-y divide-border rounded-md border border-border bg-surface" aria-label="Services">
         {services.map((s) => (
-          <li key={s.name}>
+          <li key={s.name} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 px-4 py-3.5">
             <strong>{s.name}</strong>
-            <span className="state" data-state={s.state}>
+            <span className={`font-semibold ${STATE[s.state].className}`} data-state={s.state}>
+              <span aria-hidden="true">{STATE[s.state].symbol} </span>
               {LABEL[s.state]}
             </span>
-            <span className="detail">{s.detail}</span>
+            <span className="col-span-full text-[0.9375rem] text-text-muted">{s.detail}</span>
           </li>
         ))}
       </ul>
-      <p className="muted">
+      <p className="text-text-muted">
         Checked at <time dateTime={status.checkedAt.toISOString()}>{status.checkedAt.toISOString().slice(11, 19)} UTC</time>.
       </p>
 
-      <h2>Diagnostic email</h2>
-      <p>Queues one job; the worker sends it through the configured mail transport.</p>
+      <h2 className="mt-8 mb-2 text-xl font-semibold">Diagnostic email</h2>
+      <p className="mb-4">Queues one job; the worker sends it through the configured mail transport.</p>
       <DiagnosticEmailForm inboxUrl={mailCaptureUrl()} />
-    </main>
+    </>
   );
 }

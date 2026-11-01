@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
+import { Button } from '@/ui/primitives';
 import { sendDiagnosticEmail, type DiagnosticEmailState } from './actions';
 
 const IDLE: DiagnosticEmailState = { status: 'idle' };
@@ -9,10 +10,10 @@ export function DiagnosticEmailForm({ inboxUrl }: { inboxUrl: string | null }) {
   const [state, action, pending] = useActionState(sendDiagnosticEmail, IDLE);
   return (
     <form action={action}>
-      <button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending}>
         {pending ? 'Queuing…' : 'Send diagnostic email'}
-      </button>
-      <p className="result" role="status" data-tone={state.status === 'error' ? 'error' : undefined}>
+      </Button>
+      <p className={`mt-3 min-h-6 ${state.status === 'error' ? 'text-danger' : ''}`} role="status">
         {state.status === 'queued' && (
           <>
             Queued job <code>{state.jobId}</code>.{' '}

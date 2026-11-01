@@ -327,48 +327,98 @@
       "feature_id": "FND-008",
       "task_id": "P0-T03",
       "phase": "P0",
-      "status": "planned",
+      "status": "in_progress",
       "acceptance": "Use the OpenGather working name only as a placeholder; record licenses for code, icons, fonts, demo media, and themes; never reuse Partiful branding or scraped user content.",
       "required_layers": [
         "unit",
         "integration",
         "authorization"
       ],
-      "implemented_test_paths": [],
+      "implemented_test_paths": [
+        "tests/assets.unit.test.ts",
+        "e2e/assets.e2e.ts"
+      ],
       "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "tests/assets.unit.test.ts"
+        ],
+        "integration": [
+          "e2e/assets.e2e.ts"
+        ],
+        "authorization": {
+          "waived": "No runtime actor or permission is involved: asset licensing and naming are build-time properties. Denial cases are the failing checks in tests/assets.unit.test.ts (an unlisted media file, a license file applied before the owner decides, a Partiful reference, a second spelling of the product name)."
+        }
+      }
     },
     {
       "id": "AT-FND-009",
       "feature_id": "FND-009",
       "task_id": "P0-T03",
       "phase": "P0",
-      "status": "planned",
+      "status": "in_progress",
       "acceptance": "Reusable semantic tokens, accessible primitives, typography, form errors, skeletons, and responsive navigation exist before feature screens multiply.",
       "required_layers": [
         "unit",
         "integration",
         "authorization"
       ],
-      "implemented_test_paths": [],
+      "implemented_test_paths": [
+        "tests/design-tokens.unit.test.ts",
+        "apps/web/src/ui/primitives.unit.test.ts",
+        "e2e/design.e2e.ts",
+        "e2e/design.a11y.ts"
+      ],
       "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "tests/design-tokens.unit.test.ts",
+          "apps/web/src/ui/primitives.unit.test.ts"
+        ],
+        "integration": [
+          "e2e/design.e2e.ts",
+          "e2e/design.a11y.ts"
+        ],
+        "authorization": [
+          "e2e/design.e2e.ts"
+        ]
+      }
     },
     {
       "id": "AT-FND-010",
       "feature_id": "FND-010",
       "task_id": "P0-T03",
       "phase": "P0",
-      "status": "planned",
+      "status": "in_progress",
       "acceptance": "Seed deterministic users and events, including Dhaka and DST time zones; tests can control time without arbitrary sleeps.",
       "required_layers": [
         "unit",
         "integration",
         "authorization"
       ],
-      "implemented_test_paths": [],
+      "implemented_test_paths": [
+        "packages/test-support/src/clock.unit.test.ts",
+        "packages/test-support/src/seed.unit.test.ts",
+        "tests/architecture.unit.test.ts",
+        "tests/seed-time.int.test.ts"
+      ],
       "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "packages/test-support/src/clock.unit.test.ts",
+          "packages/test-support/src/seed.unit.test.ts",
+          "tests/architecture.unit.test.ts"
+        ],
+        "integration": [
+          "tests/seed-time.int.test.ts"
+        ],
+        "authorization": {
+          "waived": "Seed data and the manual clock have no runtime actor. The denied path is structural: tests/architecture.unit.test.ts proves lint rejects any shipped module (web, server layer, worker, domain, db, adapters) importing @opengather/test-support."
+        }
+      }
     },
     {
       "id": "AT-AUTH-001",

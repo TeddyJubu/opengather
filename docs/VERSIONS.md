@@ -1,6 +1,6 @@
 # Runtime and dependency versions
 
-Recorded 2026-10-31 for P0-T01 (FND-002). `tests/dependencies.unit.test.ts` fails if a direct dependency is missing from this file, floats, or drifts from its manifest. Re-run the audit commands below when changing any version.
+Recorded 2026-10-31 for P0-T01 (FND-002); UI dependencies added 2026-11-01 for P0-T03 (FND-009), each the newest stable release at least 7 days old. `tests/dependencies.unit.test.ts` fails if a direct dependency is missing from this file, floats, or drifts from its manifest. Re-run the audit commands below when changing any version.
 
 ## Policy
 
@@ -31,6 +31,11 @@ Recorded 2026-10-31 for P0-T01 (FND-002). `tests/dependencies.unit.test.ts` fail
 | `react` | 19.3.1 | MIT | web | UI runtime |
 | `react-dom` | 19.3.1 | MIT | web | UI runtime |
 | `server-only` | 0.0.1 | MIT | web | Build fails if server modules enter a client bundle (FND-003) |
+| `@radix-ui/react-slot` | 1.5.0 | MIT | web | `asChild` composition for the shadcn-style primitives (FND-009) |
+| `@fontsource-variable/inter` | 5.3.0 | OFL-1.1 | web | Self-hosted UI font (FND-009; docs/ASSETS.md) |
+| `@fontsource-variable/fraunces` | 5.3.0 | OFL-1.1 | web | Self-hosted display font (FND-009; docs/ASSETS.md) |
+| `tailwindcss` | 4.3.3 | MIT | web (dev) | Utility CSS over semantic tokens (FND-009). Build-time only; ships native `@tailwindcss/oxide` and `lightningcss` binaries as platform optional dependencies (MPL-2.0 for lightningcss). |
+| `@tailwindcss/postcss` | 4.3.3 | MIT | web (dev) | Tailwind's PostCSS plugin used by the Next.js build |
 | `drizzle-orm` | 0.45.4 | Apache-2.0 | db | Query builder and migrator. 1.0 is still a release candidate. |
 | `pg` | 8.23.1 | MIT | db (also root tests) | PostgreSQL driver |
 | `pg-boss` | 12.38.0 | MIT | adapters | PostgreSQL-backed job queue (ADR-006) |

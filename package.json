@@ -39,6 +39,7 @@
     "@opengather/adapters": "workspace:*",
     "@opengather/db": "workspace:*",
     "@opengather/domain": "workspace:*",
+    "@opengather/test-support": "workspace:*",
     "@opengather/worker": "workspace:*",
     "@playwright/test": "1.64.1",
     "@types/node": "26.6.5",
