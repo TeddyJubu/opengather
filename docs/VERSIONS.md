@@ -20,7 +20,8 @@ Recorded 2026-10-31 for P0-T01 (FND-002). `tests/dependencies.unit.test.ts` fail
 | Mailpit | 1.32.0 | `axllent/mailpit:v1.32.0@sha256:0790692be935ea4420d085694f7985b1f692ca6a8771ab0e0bd8ba75ac180498`. Development only. v1.33.0 was published on the recording day and skipped. |
 | Docker Engine / Compose (tested) | 29.4.0 / 5.1.2 | OrbStack on macOS (Darwin 27.2, arm64). |
 | actionlint (test-only image) | 1.7.12 | `rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667`, used by `tests/ci-workflow.int.test.ts`. |
-| GitHub Actions | checkout v7.0.1, setup-node v7.1.0, upload-artifact v7.0.2, dependency-review-action v5.0.0 | Pinned by commit SHA in `.github/workflows/ci.yml`. |
+| OSV-Scanner (CI dependency review image) | 2.7.0 | `ghcr.io/google/osv-scanner:v2.7.0@sha256:4f3b7e2c64b9d38a5febc5a7e4a3dfef1d1362f726dea7a2ef4762b46469fcd0` (multi-arch), run by `scripts/osv-diff.mjs`. Published 2026-10-12; no advisories against the scanner. Apache-2.0. |
+| GitHub Actions | checkout v7.0.1, setup-node v7.1.0, upload-artifact v7.0.2 | Pinned by commit SHA in `.github/workflows/ci.yml`. |
 
 ## Direct dependencies
 

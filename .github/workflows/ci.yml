@@ -45,6 +45,8 @@ jobs:
           path: artifacts/
           retention-days: 7
 
+  # GitHub's dependency-review-action needs Advanced Security on private repositories, so OSV-Scanner (digest-pinned
+  # in the script) compares the base and head lockfiles instead (ADR-020).
   dependency-review:
     name: Dependency review
     if: github.event_name == 'pull_request'
@@ -54,7 +56,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fail-on-severity: moderate
-          fail-on-scopes: runtime
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .base
+      - name: Fail on vulnerabilities the pull request adds
+        run: node scripts/osv-diff.mjs .base/pnpm-lock.yaml pnpm-lock.yaml
