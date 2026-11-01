@@ -18,6 +18,7 @@ function walk(dir: string): string[] {
 }
 const SHIPPED = ['apps', 'packages'];
 const sourceFiles = SHIPPED.flatMap(walk).filter((p) => /\.(tsx?|css|mjs|json|md)$/.test(p));
+const TEST_FILE = /\.(unit|int)\.test\.ts$|\.(e2e|a11y)\.ts$/;
 const MEDIA = /\.(woff2?|ttf|otf|png|jpe?g|gif|webp|avif|svg|ico|mp3|mp4|webm|lottie)$/i;
 const unlisted = (files: string[], doc: string) => files.filter((f) => !doc.includes(`\`${f}\``));
 
@@ -61,14 +62,14 @@ describe('original identity', () => {
   });
 
   it('spells the placeholder product name in exactly one module', () => {
-    const literal = sourceFiles.filter((p) => !/\.(unit|int)\.test\.ts$/.test(p) && read(p).includes('OpenGather'));
+    const literal = sourceFiles.filter((p) => !TEST_FILE.test(p) && read(p).includes('OpenGather'));
     expect(literal).toEqual(['packages/domain/src/brand.ts']);
     expect(read('packages/domain/src/brand.ts')).toMatch(/working name/i);
   });
 
   it('serves no fonts from a third-party host', () => {
-    const css = sourceFiles.filter((p) => p.endsWith('.css') || p.endsWith('.tsx'));
-    expect(css.length).toBeGreaterThan(0);
+    const css = sourceFiles.filter((p) => /\.(css|tsx?|mjs)$/.test(p));
+    expect(css).toContain('apps/web/app/fonts.ts');
     for (const p of css) expect(read(p), p).not.toMatch(/fonts\.(googleapis|gstatic)\.com|use\.typekit|next\/font\/google/);
   });
 });

@@ -11,12 +11,23 @@ export interface FieldError {
  * Submit-time error summary: takes focus whenever a new list of errors arrives, and each link moves focus to its field.
  * Pair it with the same message on each TextField so the error is announced both at the top and at the input.
  */
-export function ErrorSummary({ errors, title = 'There is a problem' }: { errors: FieldError[]; title?: string }) {
+export function ErrorSummary({
+  errors,
+  title = 'There is a problem',
+  focusKey,
+}: {
+  errors: FieldError[];
+  title?: string;
+  /** Change it on each submit (for example a submit count) to refocus even when the errors are unchanged. */
+  focusKey?: string | number;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  // Keyed on content, not array identity, so a re-render with the same errors never steals focus from a field.
+  const signature = errors.map((e) => `${e.fieldId}\u0000${e.message}`).join('\u0001');
   useEffect(() => {
-    if (errors.length) ref.current?.focus();
-  }, [errors]);
+    if (signature) ref.current?.focus();
+  }, [signature, focusKey]);
   if (!errors.length) return null;
 
   const focusField = (e: MouseEvent<HTMLAnchorElement>, fieldId: string) => {

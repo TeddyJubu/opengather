@@ -29,7 +29,16 @@ export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string;
 }
 
-export function TextField({ id, label, hint, error, className, ...input }: TextFieldProps) {
+export function TextField({
+  id,
+  label,
+  hint,
+  error,
+  className,
+  'aria-describedby': describedBy,
+  'aria-invalid': invalid,
+  ...input
+}: TextFieldProps) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   return (
@@ -48,12 +57,13 @@ export function TextField({ id, label, hint, error, className, ...input }: TextF
           {error}
         </p>
       )}
+      {/* Props first, so `error` stays authoritative for aria-invalid and a caller's description is merged, not lost. */}
       <input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={[hintId, errorId].filter(Boolean).join(' ') || undefined}
-        className="min-h-11 w-full rounded-sm border border-border-strong bg-surface px-3 text-text aria-invalid:border-2 aria-invalid:border-danger"
         {...input}
+        id={id}
+        aria-invalid={error ? true : invalid}
+        aria-describedby={[describedBy, hintId, errorId].filter(Boolean).join(' ') || undefined}
+        className="min-h-11 w-full rounded-sm border border-border-strong bg-surface px-3 text-text aria-invalid:border-2 aria-invalid:border-danger"
       />
     </div>
   );

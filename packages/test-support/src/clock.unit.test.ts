@@ -43,6 +43,11 @@ describe('ManualClock', () => {
     // Without a zone the instant would depend on the machine's time zone.
     expect(() => clock.set('2026-11-01T00:00')).toThrow(RangeError);
     expect(() => new ManualClock('2026-11-01')).toThrow(RangeError);
+    // Date would silently roll these over to another day.
+    expect(() => clock.set('2026-02-30T00:00:00Z')).toThrow(RangeError);
+    expect(() => clock.set('2026-11-01T24:00:00Z')).toThrow(RangeError);
+    expect(() => clock.set('2026-11-01T10:00:00+25:00')).toThrow(RangeError);
     expect(clock.now().toISOString()).toBe('2026-11-01T00:00:00.000Z');
+    expect(() => clock.set('2028-02-29T00:00:00Z')).not.toThrow();
   });
 });

@@ -1,6 +1,6 @@
 # Identity and asset license record
 
-Recorded 2026-11-01 for P0-T03 (FND-008). `tests/assets.unit.test.ts` fails if a font package or committed media file is missing here, if a code license file appears before the owner decides, if application code (`apps/`, `packages/`) mentions Partiful, or if application code outside its test files spells the product name "OpenGather" anywhere except `packages/domain/src/brand.ts`. Tests, configuration and documentation may use the name. `e2e/assets.e2e.ts` proves pages load fonts from the app's own origin and nothing from a third party.
+Recorded 2026-11-01 for P0-T03 (FND-008). `tests/assets.unit.test.ts` fails if a font package or committed media file is missing here, if a code license file appears before the owner decides, if any `.ts`, `.tsx`, `.css`, `.mjs`, `.json` or `.md` file under `apps/` or `packages/` mentions Partiful, or if one of those files spells the product name "OpenGather" outside `packages/domain/src/brand.ts`. Only test files there (`*.unit.test.ts`, `*.int.test.ts`, `*.e2e.ts`, `*.a11y.ts`) may use the name, so a package README or `package.json` must not. Files outside `apps/` and `packages/` (repository docs, root tests and configuration) are not scanned. `e2e/assets.e2e.ts` proves pages load fonts from the app's own origin and nothing from a third party.
 
 ## Identity
 

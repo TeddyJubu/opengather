@@ -22,6 +22,7 @@ function validate(data: FormData): FieldError[] {
 export function FormPattern() {
   const [errors, setErrors] = useState<FieldError[]>([]);
   const [checked, setChecked] = useState(false);
+  const [submits, setSubmits] = useState(0);
   const errorFor = (id: string) => errors.find((e) => e.fieldId === id)?.message;
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -29,6 +30,7 @@ export function FormPattern() {
     const next = validate(new FormData(e.currentTarget));
     setErrors(next);
     setChecked(next.length === 0);
+    setSubmits((n) => n + 1);
   }
 
   return (
@@ -38,7 +40,7 @@ export function FormPattern() {
       onSubmit={onSubmit}
       className="grid gap-4 rounded-md border border-border bg-surface p-4"
     >
-      <ErrorSummary errors={errors} />
+      <ErrorSummary errors={errors} focusKey={submits} />
       <TextField id="demo-name" name="name" label="Name" autoComplete="name" error={errorFor('demo-name')} />
       <TextField
         id="demo-email"

@@ -125,6 +125,13 @@ test('form errors: focused summary, linked fields, preserved input, then success
   await expect(name).toHaveAccessibleDescription('Error: Enter your name.');
   await page.screenshot({ path: 'artifacts/screenshots/design-form-errors-mobile.png', fullPage: true });
 
+  // Typing does not pull focus back to the summary; submitting again with the same errors does.
+  await email.fill('x');
+  await expect(email).toBeFocused();
+  await email.fill('');
+  await form.getByRole('button', { name: 'Send RSVP' }).click();
+  await expect(summary).toBeFocused();
+
   await summary.getByRole('link', { name: 'Enter your name.' }).click();
   await expect(name).toBeFocused();
   await name.fill('নুসরাত জাহান');

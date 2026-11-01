@@ -25,6 +25,21 @@ describe('TextField', () => {
     expect(described).toEqual(['We send a code.', 'Error: Enter an email address.']);
   });
 
+  it('keeps the error authoritative and merges a caller description', () => {
+    const html = renderToStaticMarkup(
+      h(TextField, {
+        id: 'email',
+        label: 'Email',
+        error: 'Enter an email address.',
+        'aria-invalid': false,
+        'aria-describedby': 'extra',
+      }),
+    );
+    const input = tag(html, 'input');
+    expect(attr(input, 'aria-invalid')).toBe('true');
+    expect(attr(input, 'aria-describedby')).toBe('extra email-error');
+  });
+
   it('has no error state or dangling description when valid', () => {
     const input = tag(
       renderToStaticMarkup(h(TextField, { id: 'name', name: 'name', label: 'Name', defaultValue: 'নুসরাত' })),
