@@ -35,6 +35,7 @@ for (const size of SIZES) {
         expect(end.y + end.height).toBeLessThanOrEqual(box.y);
       } else {
         expect(box.y).toBeLessThan(100);
+        expect(await nav.evaluate((el) => getComputedStyle(el).position)).toBe('static');
       }
       expect(await overflowX(page)).toBeLessThanOrEqual(0);
       const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -64,12 +65,58 @@ test('skip link moves focus to the main content', async ({ page }) => {
   await expect(page.locator('main')).toBeFocused();
 });
 
+test('keyboard focus is never hidden behind the phone navigation bar (WCAG 2.4.11)', async ({ page }) => {
+  await page.setViewportSize(SIZES[0]!);
+  await page.goto('/design');
+  const nav = page.getByRole('navigation', { name: 'Primary' });
+  const navTop = (await nav.boundingBox())!.y;
+  const seen: string[] = [];
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('Tab');
+    const focused = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el || el === document.body) return null;
+      const r = el.getBoundingClientRect();
+      return { label: el.textContent?.trim() || el.id, bottom: r.bottom, inNav: !!el.closest('nav') };
+    });
+    if (!focused) break;
+    seen.push(focused.label);
+    if (!focused.inNav) expect(focused.bottom, focused.label).toBeLessThanOrEqual(navTop);
+  }
+  expect(seen).toContain('Send RSVP');
+});
+
+for (const [colorScheme, ring] of [
+  ['light', 'rgb(47, 91, 211)'],
+  ['dark', 'rgb(143, 179, 255)'],
+] as const) {
+  test(`keyboard focus shows a 3px focus-token ring (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/design');
+    const outline = () =>
+      page.evaluate(() => {
+        const s = getComputedStyle(document.activeElement!);
+        return [s.outlineStyle, s.outlineWidth, s.outlineColor];
+      });
+    await page.keyboard.press('Tab'); // skip link
+    await page.keyboard.press('Tab'); // wordmark
+    await page.keyboard.press('Tab'); // first navigation link
+    await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Home' })).toBeFocused();
+    expect(await outline()).toEqual(['solid', '3px', ring]);
+    await page.getByRole('textbox', { name: 'Email' }).focus();
+    expect(await outline()).toEqual(['solid', '3px', ring]);
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Send RSVP' })).toBeFocused();
+    expect(await outline()).toEqual(['solid', '3px', ring]);
+  });
+}
+
 test('form errors: focused summary, linked fields, preserved input, then success', async ({ page }) => {
   await page.goto('/design');
   const form = page.getByRole('form', { name: 'Example RSVP form' });
   await form.getByRole('button', { name: 'Send RSVP' }).click();
 
-  const summary = page.getByRole('heading', { name: 'There is a problem' }).locator('..');
+  const summary = page.getByRole('group', { name: 'There is a problem' });
   await expect(summary).toBeFocused();
   await expect(summary.getByRole('link')).toHaveText(['Enter your name.', 'Enter an email address.']);
   const name = form.getByRole('textbox', { name: 'Name' });

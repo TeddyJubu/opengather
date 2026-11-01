@@ -1,4 +1,8 @@
+// Strings must carry a zone (Z or an offset), so an instant never depends on the machine's time zone.
+const ZONED = /T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+
 function toMs(at: Date | string): number {
+  if (typeof at === 'string' && !ZONED.test(at)) throw new RangeError(`Instant needs a time and a zone: ${at}`);
   const ms = new Date(at).getTime();
   if (!Number.isFinite(ms)) throw new RangeError(`Invalid instant: ${String(at)}`);
   return ms;
@@ -20,7 +24,7 @@ export class ManualClock {
 
   advance(ms: number): void {
     if (!Number.isFinite(ms) || ms < 0) throw new RangeError(`advance() needs a finite, non-negative duration: ${ms}`);
-    this.#ms += ms;
+    this.#ms = toMs(new Date(this.#ms + ms));
   }
 
   /** Jump to an instant, forwards or backwards (for clock-skew cases). */

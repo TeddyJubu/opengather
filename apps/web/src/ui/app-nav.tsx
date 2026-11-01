@@ -8,7 +8,7 @@ export interface NavItem {
   label: string;
 }
 
-const isCurrent = (pathname: string, href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
+const isCurrent = (pathname: string, href: string) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
 
 /**
  * One navigation landmark for every width: a bottom bar below 768 px (clear of the safe-area inset), inline in the

@@ -59,12 +59,13 @@ Recorded 2026-10-31 for P0-T01 (FND-002); UI dependencies added 2026-11-01 for P
 
 ## License inventory (production graph)
 
-Source: `pnpm licenses list --prod --json` → `artifacts/p0-t01/licenses-prod.json`. MIT 67, Apache-2.0 11, ISC 7, and one each of 0BSD, BSD-3-Clause, MIT-0, MIT OR CC0-1.0, CC-BY-4.0 and LGPL-3.0-or-later.
+Source: `pnpm licenses list --prod --json` → `artifacts/p0-t03/licenses-prod.json` (regenerated 2026-11-01 for P0-T03). MIT 71, Apache-2.0 11, ISC 7, OFL-1.1 2 (the self-hosted fonts, docs/ASSETS.md), and one each of 0BSD, BSD-3-Clause, MIT-0, MIT OR CC0-1.0, CC-BY-4.0 and LGPL-3.0-or-later. Tailwind and its native binaries are build-time dev dependencies and are not in this graph.
 
 Items for the owner's license review before any distribution:
 
 - `@img/sharp-libvips-*` (LGPL-3.0-or-later): a prebuilt, dynamically loaded libvips pulled in by Next.js's optional `sharp` image optimizer. Shipping container images will require LGPL notices and relinking rights. Alternatively, drop `sharp` if image optimization is moved to the worker.
 - `caniuse-lite` (CC-BY-4.0): browser-support data used at build time; attribution in third-party notices.
+- `@fontsource-variable/inter`, `@fontsource-variable/fraunces` (OFL-1.1): font files are copied into the build output, so their copyright notice and license text must ship in third-party notices.
 
 Code license (AGPL-3.0-only recommended) is still an owner decision; no license file has been applied.
 

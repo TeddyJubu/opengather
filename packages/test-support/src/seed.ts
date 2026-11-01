@@ -2,8 +2,9 @@
 // No users or events tables exist yet: they arrive with auth (P1-T01) and events (P1-T04), which should insert these
 // records so tests in every phase share one known world.
 //
-// Phone numbers are syntactically valid and may belong to real subscribers. Never send to them: no messaging adapter
-// exists yet, and the one that adds it must refuse FIXTURE_PHONE_NUMBERS outside production.
+// Phone numbers are syntactically valid and may belong to real subscribers. Never send to them. No messaging adapter
+// exists yet; the task that adds one must also add a domain-level guard that refuses these numbers outside production
+// (adapters cannot import this test-only package). FIXTURE_PHONE_NUMBERS below is the list to copy into that guard.
 
 export interface SeedUser {
   id: string;
@@ -123,6 +124,17 @@ export const seed: { readonly users: readonly SeedUser[]; readonly events: reado
       endsAt: '2027-03-14T08:00:00.000Z',
       localStart: '2027-03-13T23:00',
       localEnd: '2027-03-14T04:00',
+    },
+    {
+      // Starts in the repeated hour: 01:30 happens twice on 2026-11-01 in New York. This is the first (EDT) occurrence.
+      id: '00000000-0000-4000-8000-000000000204',
+      hostId: USER.maya,
+      title: 'Coffee in the hour that happens twice',
+      timeZone: 'America/New_York',
+      startsAt: '2026-11-01T05:30:00.000Z',
+      endsAt: '2026-11-01T05:55:00.000Z',
+      localStart: '2026-11-01T01:30',
+      localEnd: '2026-11-01T01:55',
     },
   ],
 });

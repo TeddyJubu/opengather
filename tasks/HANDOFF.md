@@ -8,19 +8,21 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 |---|---|
 | P0-T01 (FND-001..003) | done |
 | P0-T02 (FND-004..007) | done. FND-005 proved by hosted PR run 41245339700. |
-| P0-T03 (FND-008..010) | planned; dependencies met |
+| P0-T03 (FND-008..010) | done locally; pull request open, hosted CI evidence to record |
+| P0-GATE | planned; depends on P0-T01..03 |
 
 ## Last verification (actually run)
 
 | Command | Exit | Artifact |
 |---|---|---|
-| GitHub Actions CI on pull request 1 (Quality check + Dependency review) | success | https://github.com/TeddyJubu/opengather/actions/runs/41245339700 |
-| `pnpm verify:task -- P0-T02` | 0 | artifacts/verify/P0-T02.json |
-| `pnpm verify:task -- P0-T01` | 0 | artifacts/verify/P0-T01.json |
+| `pnpm quality:check` (P0-T03) | 0 | artifacts/p0-t03/quality-check.log |
+| `pnpm verify:task -- P0-T03` | 0 | artifacts/verify/P0-T03.json |
+| GitHub Actions CI on pull request 1 (P0-T02) | success | https://github.com/TeddyJubu/opengather/actions/runs/41245339700 |
 
 ## Next action
 
-Start P0-T03 on a new branch: FND-008 licensed identity/assets, FND-009 design-system foundation, FND-010 deterministic seed with Dhaka and DST zones plus a controllable clock. Read its acceptance in `tasks/backlog.json` and `docs/DESIGN_SPEC.md` first.
+1. Record the hosted CI run for the P0-T03 pull request in `tasks/backlog.json` (kind `ci_run`) once it completes.
+2. Start P0-GATE, the independent P0 acceptance gate. Read its entry in `tasks/backlog.json` first.
 
 ## Known limits carried forward
 
@@ -29,6 +31,11 @@ Start P0-T03 on a new branch: FND-008 licensed identity/assets, FND-009 design-s
 - Layer waivers live in `tasks/test-contracts.json` (`layer_coverage`). Reviewers should challenge them. Current waivers: AT-FND-002 authorization, AT-FND-006 integration and authorization, AT-FND-007 unit and authorization.
 - `recreateDatabase` guards by database name only (the URL is a test constant).
 - No branch protection on `main`: a pull request can edit the workflow or `scripts/osv-diff.mjs` to pass its own checks (ADR-020). Required checks on a private repository need a paid GitHub plan or a public repository.
+- Seed users and events are data only (`packages/test-support/src/seed.ts`); there are no users or events tables yet. P1-T01 (auth) and P1-T04 (events) should insert them so later tests share the same world.
+- Seed phone numbers are syntactically valid and may be real subscribers. The task that adds SMS/WhatsApp must add a domain-level guard refusing `FIXTURE_PHONE_NUMBERS` outside production (adapters cannot import test-support).
+- Skipped-hour (spring-forward gap) local times are not seeded; local-to-UTC conversion and its rejection of nonexistent times belong to CAL-02.
+- The design system is reviewed by the agent only. DESIGN_SPEC's owner design gate applies to the first invitation/editor/RSVP slice. There is no theme toggle (system preference only) until AUTH-010 display settings.
+- Fonts cover the Latin subset; Bengali and other scripts use system fonts. Distributed builds must ship the OFL notices for Inter and Fraunces (docs/ASSETS.md).
 - Two moderate dev-only advisories remain (esbuild via drizzle-kit, minimatch via eslint; docs/VERSIONS.md).
 
 ## Environment notes

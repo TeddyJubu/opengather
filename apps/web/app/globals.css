@@ -77,6 +77,10 @@
 }
 
 @layer base {
+  /* Keep a focused or scrolled-to element clear of the fixed phone navigation bar (WCAG 2.2 2.4.11). */
+  html {
+    @apply scroll-pb-[calc(5rem+env(safe-area-inset-bottom))] md:scroll-pb-0;
+  }
   body {
     @apply bg-canvas font-sans text-text antialiased;
     overflow-wrap: anywhere;

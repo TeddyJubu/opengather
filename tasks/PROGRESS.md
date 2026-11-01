@@ -1,6 +1,6 @@
 # Implementation progress
 
-**Status:** P0 in progress. 7 of 255 requirements accepted (FND-001..007). P0-T01 and P0-T02 are done; P0-T03 is next.
+**Status:** P0 in progress. 10 of 255 requirements accepted (FND-001..010). P0-T01, P0-T02 and P0-T03 are done; the P0 acceptance gate (P0-GATE) is next.
 
 ## Phase P0: project foundations
 
@@ -8,18 +8,21 @@
 |---|---|---|---|
 | P0-T01 | FND-001, FND-002, FND-003 | done | `pnpm quality:check` exit 0 (32 unit, 10 integration, 6 e2e, 4 a11y), `pnpm verify:task -- P0-T01` exit 0 with 0 skipped, clean-checkout run, review findings resolved. See `tasks/backlog.json` evidence and `artifacts/p0-t01/`. |
 | P0-T02 | FND-004..007 | done | Hosted CI on pull request 1 succeeded ([run 41245339700](https://github.com/TeddyJubu/opengather/actions/runs/41245339700)): full `quality:check` plus the OSV-Scanner dependency review. `pnpm verify:task -- P0-T02` exit 0; both review rounds' findings fixed or accepted with reasons. |
-| P0-T03 | FND-008..010 | planned (ready) | Interim CSS tokens only. No design system, seed or clock fixtures. |
+| P0-T03 | FND-008..010 | done | `pnpm quality:check` exit 0 (157 unit, 39 integration, 27 e2e, 8 axe), `pnpm verify:task -- P0-T03` exit 0 with 0 skipped; screenshots reviewed at 4 sizes in light and dark; fresh-context review findings fixed or accepted with reasons. Hosted CI evidence is recorded once the pull request run completes. |
 | P0-GATE | — | planned | — |
 
 ## What exists and runs
 
-- pnpm workspace: `apps/web` (Next.js 16), `apps/worker` (pg-boss on Node 26), `packages/{domain,db,adapters}`, and `infra/compose.yaml` (PostgreSQL 18.6 + Mailpit, digest-pinned, loopback only).
+- pnpm workspace: `apps/web` (Next.js 16), `apps/worker` (pg-boss on Node 26), `packages/{domain,db,adapters,test-support}`, and `infra/compose.yaml` (PostgreSQL 18.6 + Mailpit, digest-pinned, loopback only).
+- Design-system foundation (FND-009): Tailwind 4 semantic tokens in light and dark (contrast-tested), self-hosted OFL fonts (Inter, Fraunces), primitives in `apps/web/src/ui` (Button with Radix Slot, TextField, ErrorSummary, Skeleton, AppNav), and a responsive app shell with skip link. A development-only `/design` style guide shows them; production returns 404.
+- Identity and licenses (FND-008): `docs/ASSETS.md`; the working name lives only in `packages/domain/src/brand.ts`.
+- Fixtures (FND-010): `@opengather/test-support` with deterministic seed users and events (Asia/Dhaka, New York fall-back and spring-forward crossings, a repeated-hour start), Bangladesh phone fixtures, and `ManualClock`. Lint keeps it out of shipped code.
 - First real slice: the worker heartbeat (written by the worker, read by the web through the same domain module); a development-only `/system` status page; and a diagnostic email that goes from web command to pg-boss job to worker to SMTP to Mailpit.
 - Command contract: dev, build, lint, typecheck, test:unit, test:integration, test:e2e, test:a11y, quality:check and verify:task all exist and were run.
 
 ## Not yet done (do not count as complete)
 
-Bounded P0 investigations 1 (fork vs build), 3 (guest auth scope), 4 (outbox/crash recovery) and 5 (design slice). No auth, events, invitations, branch protection, Docker images for web/worker, reverse proxy, backups or license file. No public deployment, real email or payments.
+Bounded P0 investigations 1 (fork vs build), 3 (guest auth scope), 4 (outbox/crash recovery) and 5 (design slice). No auth, events, invitations, persisted seed rows (no users/events tables yet), branch protection, Docker images for web/worker, reverse proxy, backups or license file. No public deployment, real email or payments.
 
 ## Release state
 

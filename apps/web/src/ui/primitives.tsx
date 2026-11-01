@@ -4,7 +4,7 @@ import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react
 // Accessible primitives (FND-009), shadcn-style: plain components over semantic Tailwind tokens, Radix Slot for asChild.
 
 const BUTTON = {
-  base: 'inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-5 font-semibold no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-60',
+  base: 'inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-5 font-semibold no-underline transition-[color,background-color,border-color] disabled:cursor-not-allowed disabled:opacity-60',
   primary: 'bg-primary text-on-primary hover:bg-primary-hover hover:text-on-primary',
   secondary: 'border border-border-strong bg-surface text-text hover:bg-surface-sunken hover:text-text',
 };

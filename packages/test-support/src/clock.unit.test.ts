@@ -15,6 +15,8 @@ describe('ManualClock', () => {
     expect(clock.now().toISOString()).toBe('2026-11-01T05:30:30.000Z');
     clock.set('2027-03-14T07:00:00Z');
     expect(clock.now().toISOString()).toBe('2027-03-14T07:00:00.000Z');
+    clock.set('2027-03-14T13:00:00+06:00');
+    expect(clock.now().toISOString()).toBe('2027-03-14T07:00:00.000Z');
   });
 
   it('can be passed as a bare now() dependency', () => {
@@ -36,6 +38,11 @@ describe('ManualClock', () => {
     expect(() => clock.set('2026-13-01T00:00:00Z')).toThrow(RangeError);
     expect(() => clock.advance(-1)).toThrow(RangeError);
     expect(() => clock.advance(Number.NaN)).toThrow(RangeError);
+    // Beyond the largest Date (8.64e15 ms) now() would return Invalid Date.
+    expect(() => clock.advance(8.64e15)).toThrow(RangeError);
+    // Without a zone the instant would depend on the machine's time zone.
+    expect(() => clock.set('2026-11-01T00:00')).toThrow(RangeError);
+    expect(() => new ManualClock('2026-11-01')).toThrow(RangeError);
     expect(clock.now().toISOString()).toBe('2026-11-01T00:00:00.000Z');
   });
 });

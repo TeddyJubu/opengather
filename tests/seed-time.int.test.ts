@@ -34,8 +34,9 @@ describe('seed time zones in PostgreSQL', () => {
     expect(Number(row.wall_s)).toBe((Date.parse(`${e.localEnd}Z`) - Date.parse(`${e.localStart}Z`)) / 1000);
   });
 
-  it('knows Asia/Dhaka and the DST zone used by the seed', async () => {
-    const zones = [...new Set(seed.events.map((e) => e.timeZone))];
+  it('knows every zone the seed uses, including Asia/Dhaka', async () => {
+    const zones = [...new Set([...seed.users, ...seed.events].map((r) => r.timeZone))];
+    expect(zones).toContain('Asia/Dhaka');
     const { rows } = await client.query<{ name: string }>('select name from pg_timezone_names where name = any($1)', [zones]);
     expect(rows.map((r) => r.name).sort()).toEqual(zones.sort());
   });

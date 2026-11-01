@@ -86,6 +86,20 @@ describe('seed users and events', () => {
     ]);
   });
 
+  it('has an event starting in the repeated fall-back hour, at its first occurrence', () => {
+    // 01:30 happens twice in New York on 2026-11-01 (EDT, then EST); the seed pins the earlier instant.
+    const repeated = seed.events.find(
+      (e) => wallClock(new Date(Date.parse(e.startsAt) + HOUR).toISOString(), e.timeZone) === e.localStart,
+    );
+    expect(repeated?.localStart).toBe('2026-11-01T01:30');
+    expect(repeated && offset(repeated.startsAt, repeated.timeZone)).toBe('GMT-04:00');
+  });
+
+  it('uses zones the runtime recognises for every user and event', () => {
+    for (const z of [...seed.users, ...seed.events].map((r) => r.timeZone))
+      expect(new Intl.DateTimeFormat('en', { timeZone: z }).resolvedOptions().timeZone).toBe(z);
+  });
+
   it('uses only reserved email domains and listed fixture phone numbers', () => {
     for (const u of seed.users) {
       expect(u.email).toMatch(/@(example\.(com|org|net)|[a-z0-9-]+\.test)$/);

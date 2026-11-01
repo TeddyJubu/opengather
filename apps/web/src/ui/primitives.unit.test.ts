@@ -46,8 +46,10 @@ describe('ErrorSummary', () => {
         ],
       }),
     );
-    expect(attr(tag(html, 'div'), 'tabindex')).toBe('-1');
-    expect(html).toContain('>There is a problem</h2>');
+    const summary = tag(html, 'div');
+    expect(attr(summary, 'tabindex')).toBe('-1');
+    expect(attr(summary, 'role')).toBe('group');
+    expect(textOf(html.replace('</h2>', '</p>'), attr(summary, 'aria-labelledby')!)).toBe('There is a problem');
     expect([...html.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2]])).toEqual([
       ['#name', 'Enter your name.'],
       ['#email', 'Enter an email address.'],

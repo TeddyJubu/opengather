@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type MouseEvent } from 'react';
+import { useEffect, useId, useRef, type MouseEvent } from 'react';
 
 export interface FieldError {
   fieldId: string;
@@ -13,6 +13,7 @@ export interface FieldError {
  */
 export function ErrorSummary({ errors, title = 'There is a problem' }: { errors: FieldError[]; title?: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const titleId = useId();
   useEffect(() => {
     if (errors.length) ref.current?.focus();
   }, [errors]);
@@ -30,10 +31,11 @@ export function ErrorSummary({ errors, title = 'There is a problem' }: { errors:
     <div
       ref={ref}
       tabIndex={-1}
-      aria-labelledby="error-summary-title"
+      role="group"
+      aria-labelledby={titleId}
       className="rounded-md border-2 border-danger bg-surface p-4 focus-visible:outline-offset-4"
     >
-      <h2 id="error-summary-title" className="text-lg font-semibold">
+      <h2 id={titleId} className="text-lg font-semibold">
         {title}
       </h2>
       <ul className="mt-2 list-disc ps-5">
