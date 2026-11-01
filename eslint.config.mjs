@@ -13,6 +13,9 @@ const pattern = (names, message) => names.map((name) => ({ group: [name, `${name
 // Relative paths into packages bypass the package-name rules.
 const packagePaths = (message) => [{ group: ['**/packages/*/src/**', '**/packages/*/src'], message }];
 const noDbProperty = (message) => ['error', { property: 'db', message }];
+// FND-010: seed fixtures and the manual clock are for tests only; shipped code takes `now` from its composition root.
+const TEST_SUPPORT_MESSAGE = 'Shipped code must not import @opengather/test-support (fixtures and the manual clock).';
+const TEST_FILES = ['**/*.test.ts', '**/*.e2e.ts', '**/*.a11y.ts'];
 
 export default defineConfig(
   {
@@ -71,9 +74,28 @@ export default defineConfig(
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [...pattern(['@opengather/db', 'drizzle-orm', 'pg'], WORKER_MESSAGE), ...packagePaths(WORKER_MESSAGE)] },
+        {
+          patterns: [...pattern(['@opengather/db', 'drizzle-orm', 'pg'], WORKER_MESSAGE), ...packagePaths(WORKER_MESSAGE)],
+        },
       ],
       'no-restricted-properties': noDbProperty(WORKER_MESSAGE),
+    },
+  },
+  {
+    // A separate rule from no-restricted-imports, so it adds to the per-area blocks above instead of replacing them.
+    // Every app and package is shipped code except the test-support package itself and test files.
+    files: ['apps/**/*.{ts,tsx}', 'packages/**/*.{ts,tsx}'],
+    ignores: ['packages/test-support/**', ...TEST_FILES],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['@opengather/test-support', '@opengather/test-support/*'], message: TEST_SUPPORT_MESSAGE },
+            { group: ['**/test-support/src/**', '**/test-support/src'], message: TEST_SUPPORT_MESSAGE },
+          ],
+        },
+      ],
     },
   },
 );

@@ -1,5 +1,6 @@
 import { latestWorkerHeartbeat, ping, upsertWorkerHeartbeat, type Db } from '@opengather/db';
 import type { Actor } from './actor.ts';
+import { PRODUCT_NAME } from './brand.ts';
 import { authorize, type DeploymentMode } from './policy.ts';
 import type { EmailPort, JobQueue } from './ports.ts';
 
@@ -68,7 +69,7 @@ export async function deliverDiagnosticEmail(deps: SystemDeps, actor: Actor, job
   authorize(actor, 'system.sendDiagnosticEmail', deps.mode);
   await deps.email.send({
     to: deps.mail.diagnosticRecipient,
-    subject: 'OpenGather diagnostic email',
+    subject: `${PRODUCT_NAME} diagnostic email`,
     text: `This message confirms the worker can reach the configured mail transport.\nJob: ${jobId}\n`,
     messageId: `<diagnostic-${jobId}@opengather.invalid>`,
   });

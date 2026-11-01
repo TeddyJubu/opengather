@@ -1,19 +1,13 @@
-import Link from 'next/link';
-import { diagnosticsVisible } from '@/server/system';
+import { PRODUCT_NAME } from '@/server/brand';
 
 export const dynamic = 'force-dynamic';
 
 export default function Home() {
   return (
-    <main>
-      <h1>OpenGather</h1>
-      <p>An open-source, self-hostable home for invitations and RSVPs. This is an early development build.</p>
-      <p className="muted">OpenGather is a working name.</p>
-      {diagnosticsVisible() && (
-        <p>
-          <Link href="/system">System status</Link>
-        </p>
-      )}
-    </main>
+    <>
+      <h1 className="font-display text-4xl leading-tight font-semibold">{PRODUCT_NAME}</h1>
+      <p className="mt-4 text-lg">An open-source, self-hostable home for invitations and RSVPs.</p>
+      <p className="mt-2 text-text-muted">This is an early development build.</p>
+    </>
   );
 }

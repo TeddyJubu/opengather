@@ -356,7 +356,7 @@
       "phase": "P0",
       "kind": "implementation",
       "title": "Original identity and licensed assets / Design system foundation / Fixture and clock control",
-      "status": "planned",
+      "status": "done",
       "feature_ids": [
         "FND-008",
         "FND-009",
@@ -404,11 +404,173 @@
       ],
       "command_status": "required_to_implement_in_P0_not_supplied_as_application_scripts",
       "external_dependency_possible": false,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-01T18:30:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.8.2 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "verify:task resolved AT-FND-008..010 with per-file counts: 106 unit, 6 integration (real PostgreSQL), 21 e2e and 4 axe tests, 0 skipped, all mapped files collected. Waivers recorded for AT-FND-008 and AT-FND-010 authorization (no runtime actor).",
+          "artifact_path": "artifacts/verify/P0-T03.json",
+          "command": "pnpm verify:task -- P0-T03",
+          "exit_code": 0,
+          "commit": "Working tree on top of b42c3a8 (P0-T03); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-01T18:30:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.8.2 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "quality:check: format, spec, lint, typecheck, 158 unit, 39 integration (real PostgreSQL), build, 27 e2e, 8 axe (WCAG 2.2 AA, light and dark, 390 and 1440 px, before and after a failed submit), dependency audit (prod clean; 2 accepted moderate dev-only advisories).",
+          "artifact_path": "artifacts/p0-t03/quality-check.log",
+          "command": "pnpm quality:check",
+          "exit_code": 0,
+          "commit": "Working tree on top of b42c3a8 (P0-T03); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-01T18:30:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.8.2 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "Test-first record: the new unit tests failed before implementation (44 failing), and the WCAG 2.4.11 focus-obscured e2e test failed against a build without the scroll-padding fix.",
+          "artifact_path": "artifacts/p0-t03/red-unit.log",
+          "command": "pnpm exec vitest run --project unit (before implementation); playwright e2e -g 'never hidden' (fix removed)",
+          "exit_code": 1,
+          "commit": "Working tree on top of b42c3a8 (P0-T03); committed together with this evidence."
+        },
+        {
+          "kind": "visual_review",
+          "recorded_at": "2026-11-01T18:30:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.8.2 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "Screenshots inspected by the implementing agent: /design at 360x800, 390x844, 768x1024, 1440x1000 in light and dark, the form error state, and /system on mobile. Found and fixed: footer 1px under the phone bar, rounded current-page indicator. Not owner-approved; DESIGN_SPEC owner design gate applies to the first invitation slice.",
+          "artifact_path": "artifacts/screenshots/",
+          "command": "pnpm test:e2e (design.e2e.ts writes the screenshots)",
+          "exit_code": 0,
+          "commit": "Working tree on top of b42c3a8 (P0-T03); committed together with this evidence."
+        },
+        {
+          "kind": "independent_review",
+          "recorded_at": "2026-11-01T18:30:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.8.2 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "Fresh-context read-only reviewer (feature-dev:code-reviewer) on a497596..9793811: 0 critical, 1 important, 4 moderate, 7 low. Fixed and covered by tests: important 1, moderate 2, 4, 5, low 6, 7, 8, 10 (partly), 11, 12; moderate 3 and part of low 9/10 accepted with reasons. The reviewer did not re-review the fixes.",
+          "artifact_path": "tasks/backlog.json#P0-T03.review",
+          "command": "independent static review of the P0-T03 diff",
+          "exit_code": 0,
+          "commit": "Working tree on top of b42c3a8 (P0-T03); committed together with this evidence."
+        },
+        {
+          "kind": "independent_review",
+          "recorded_at": "2026-11-01T18:30:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.8.2 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "Automated pull request review (cubic) on PR 2: 7 P2 comments. Fixed with tests: ManualClock rejects rolled-over calendar dates, TextField keeps error-derived ARIA authoritative and merges caller descriptions, ErrorSummary refocuses on content or submit change rather than array identity, asset scans include .ts/.mjs, ASSETS.md states the scanner's exact scope. Two declined with reasons in their threads (gitignored verify artifact per ADR-021 precedent; e2e browser suites as integration coverage per AT-FND-001 precedent).",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/pull/2",
+          "command": "automated review comments on pull request 2",
+          "exit_code": 0,
+          "commit": "Working tree on top of b42c3a8 (P0-T03); committed together with this evidence."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-01T16:13:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 2",
+          "summary": "Hosted pull-request run succeeded at 01de150. Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review (OSV-Scanner lockfile diff) passed with the new Tailwind, Radix Slot and Fontsource dependencies.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41324881321",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41324881321",
+          "exit_code": 0,
+          "commit": "01de150"
+        }
+      ],
       "blockers": [],
       "review": {
-        "status": "not_started",
-        "findings": []
+        "status": "passed",
+        "findings": [
+          {
+            "severity": "important",
+            "finding": "The fixed phone navigation bar could fully cover a keyboard-focused control (WCAG 2.2 2.4.11); axe cannot detect it.",
+            "resolution": "html scroll-padding-bottom below 768 px; e2e tabs through /design at 360 px and asserts every focused element ends above the bar. The test was shown to fail without the fix."
+          },
+          {
+            "severity": "moderate",
+            "finding": "The test-support lint ban also blocked colocated domain/worker tests, missed relative-path imports, and did not cover new packages.",
+            "resolution": "One @typescript-eslint/no-restricted-imports rule over apps/** and packages/** (excluding test files and test-support itself), with package-name and relative-path patterns; architecture cases for a relative import, a new package, and colocated domain/worker tests."
+          },
+          {
+            "severity": "moderate",
+            "finding": "The seed comment told a future messaging adapter to refuse FIXTURE_PHONE_NUMBERS, which adapters cannot import.",
+            "resolution": "Accepted for now: no messaging adapter exists. Comment rewritten: the messaging task must add a domain-level guard refusing these numbers outside production. Carried in tasks/HANDOFF.md known limits."
+          },
+          {
+            "severity": "moderate",
+            "finding": "ErrorSummary carried aria-labelledby on a generic div, and a fixed heading id would duplicate.",
+            "resolution": "role=group with a useId() heading id; unit test asserts role and that the label resolves to the heading; e2e finds it by role and name."
+          },
+          {
+            "severity": "moderate",
+            "finding": "No test asserted the visible focus ring.",
+            "resolution": "e2e checks a 3px solid ring in the focus token on a nav link, an input and a button in light and dark. It caught a real defect: transition-colors animated the ring in from white; buttons no longer transition outline-color."
+          },
+          {
+            "severity": "low",
+            "finding": "docs/VERSIONS.md license inventory was stale (no OFL entries).",
+            "resolution": "Regenerated to artifacts/p0-t03/licenses-prod.json; counts updated and OFL notice duty recorded."
+          },
+          {
+            "severity": "low",
+            "finding": "docs/ASSETS.md overstated the scope of the product-name check.",
+            "resolution": "Reworded to the exact scope (application code outside test files)."
+          },
+          {
+            "severity": "low",
+            "finding": "Third-party request check ran only against the test-mode server.",
+            "resolution": "assets.e2e.ts also loads / from the production-mode server."
+          },
+          {
+            "severity": "low",
+            "finding": "No seeded event in the repeated or skipped DST hour.",
+            "resolution": "Added an event at 01:30 on 2026-11-01 (first, EDT occurrence), checked in Node and PostgreSQL. Skipped-hour handling is accepted for CAL-02, which owns local-to-UTC conversion; a nonexistent local time cannot be a seeded instant."
+          },
+          {
+            "severity": "low",
+            "finding": "Europe/Paris unchecked; FIXTURE_PHONE_NUMBERS is a mutable Set; ManualClock could overflow Date range or parse zone-less strings in local time.",
+            "resolution": "All user and event zones are checked in Node and PostgreSQL; ManualClock rejects zone-less strings and out-of-range advances (unit tests). The Set is typed ReadonlySet; accepted as test-only."
+          },
+          {
+            "severity": "low",
+            "finding": "isCurrent used startsWith, so /system-x would mark /system current.",
+            "resolution": "Matches the exact path or a child path segment."
+          },
+          {
+            "severity": "low",
+            "finding": "Desktop navigation check only asserted y < 100.",
+            "resolution": "Also asserts the nav is position: static at 768 px and wider."
+          },
+          {
+            "severity": "moderate",
+            "finding": "(PR review) ManualClock accepted impossible dates such as 2026-02-30, which Date rolls over to March 2.",
+            "resolution": "ISO strings are validated field by field (month length, hour < 24, offset range); unit-tested."
+          },
+          {
+            "severity": "moderate",
+            "finding": "(PR review) TextField's trailing prop spread let callers override aria-invalid and drop the hint/error description.",
+            "resolution": "Props spread first; error stays authoritative and a caller's aria-describedby is merged; unit-tested."
+          },
+          {
+            "severity": "moderate",
+            "finding": "(PR review) ErrorSummary refocused whenever a caller passed a new errors array, even with the same content.",
+            "resolution": "Focus is keyed on error content plus an optional focusKey (the demo passes a submit count); e2e checks typing keeps focus and a repeated failed submit refocuses."
+          },
+          {
+            "severity": "low",
+            "finding": "(PR review) The third-party font scan skipped .ts files such as apps/web/app/fonts.ts; ASSETS.md described a broader name allowance than the test enforces.",
+            "resolution": "Scan covers .ts/.tsx/.css/.mjs and asserts fonts.ts is scanned; ASSETS.md states the exact files and test-file exemptions."
+          },
+          {
+            "severity": "low",
+            "finding": "(PR review) Done evidence cites artifacts/verify/P0-T03.json, which is gitignored.",
+            "resolution": "Accepted: ADR-021 makes the verify report path the proof format and artifacts/ is excluded from git by design (same as P0-T01/P0-T02); the hosted CI run on the pull request is recorded as durable evidence."
+          },
+          {
+            "severity": "low",
+            "finding": "(PR review) Browser suites are listed under the integration layer.",
+            "resolution": "Accepted: the tracker has unit/integration/authorization layers only, and the browser suites run the production build against real PostgreSQL, the worker and Mailpit; AT-FND-001 set this precedent. AT-FND-010's integration layer is a real-PostgreSQL Vitest file."
+          }
+        ]
       }
     },
     {
