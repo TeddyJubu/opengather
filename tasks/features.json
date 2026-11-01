@@ -88,7 +88,7 @@
       "phase": "P0",
       "title": "Continuous integration",
       "acceptance": "A pull request runs formatting, lint, strict type checking, unit and integration tests, build, dependency review, and the applicable browser suite.",
-      "status": "blocked",
+      "status": "done",
       "evidence": [
         {
           "kind": "command",
@@ -99,6 +99,16 @@
           "command": "pnpm verify:task -- P0-T02",
           "exit_code": 0,
           "commit": "Working tree on top of ba0bd9f (P0-T01); committed together with this evidence."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-10-31T21:51:13Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 1",
+          "summary": "Hosted pull-request run succeeded. Quality check ran pnpm quality:check: Prettier, spec check, lint, typecheck, unit, integration on real PostgreSQL, build, 6 e2e, 4 axe, and the dependency audit. Dependency review (OSV-Scanner lockfile diff) reported no new vulnerabilities, 2 unchanged from main.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41245339700",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41245339700",
+          "exit_code": 0,
+          "commit": "35109b4"
         }
       ]
     },

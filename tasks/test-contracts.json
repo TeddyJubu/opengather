@@ -183,7 +183,7 @@
       "feature_id": "FND-005",
       "task_id": "P0-T02",
       "phase": "P0",
-      "status": "blocked",
+      "status": "passed",
       "acceptance": "A pull request runs formatting, lint, strict type checking, unit and integration tests, build, dependency review, and the applicable browser suite.",
       "required_layers": [
         "unit",
@@ -205,6 +205,26 @@
           "command": "pnpm verify:task -- P0-T02",
           "exit_code": 0,
           "commit": "Working tree on top of ba0bd9f (P0-T01); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-01T20:05:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.4.0 (OrbStack); postgres:18.6-alpine; actionlint 1.7.12; OSV-Scanner 2.7.0",
+          "summary": "verify:task P0-T02 after the review fixes: 39 unit and 32 integration tests in mapped files, 0 skipped, including the real OSV-Scanner cases on pnpm lockfiles (unchanged, added, second copy, unscannable, unreadable output).",
+          "artifact_path": "artifacts/verify/P0-T02.json",
+          "command": "pnpm verify:task -- P0-T02",
+          "exit_code": 0,
+          "commit": "Working tree on top of 35109b4; committed together with this evidence."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-10-31T21:51:13Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 1",
+          "summary": "Quality check (full pnpm quality:check, including 6 e2e and 4 axe) and Dependency review (no new vulnerabilities, 2 unchanged from main) both succeeded on the pull request.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41245339700",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41245339700",
+          "exit_code": 0,
+          "commit": "35109b4"
         }
       ],
       "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
@@ -220,7 +240,7 @@
           "tests/ci-workflow.unit.test.ts"
         ]
       },
-      "blocked_reason": "Local workflow tests pass; the required hosted pull-request run needs a GitHub repository (owner decision)."
+      "resolved_blocker": "The hosted pull-request run needed a GitHub repository; private repository TeddyJubu/opengather was created and pull request 1 ran CI (run 41245339700)."
     },
     {
       "id": "AT-FND-006",

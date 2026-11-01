@@ -19,7 +19,8 @@ if (!existsSync(headPath)) {
   process.exit(2);
 }
 
-// Returns "package|advisory" keys, so a version bump that keeps the same advisory is not reported as new.
+// Returns "package@version advisory" keys. The version is part of the key so that a second vulnerable copy of a package
+// already on the base is reported; a bump to another version that is still vulnerable is reported too.
 function scan(lockfile) {
   const file = resolve(lockfile);
   const run = spawnSync(
@@ -45,11 +46,21 @@ function scan(lockfile) {
     console.error(`Dependency review: OSV-Scanner failed on ${lockfile} (exit ${run.status})\n${run.stderr}`);
     process.exit(2);
   }
+  let report;
+  try {
+    report = JSON.parse(run.stdout);
+  } catch {
+    // An uncaught throw would exit 1 and read as "vulnerabilities found"; unreadable output is a scanner failure.
+    console.error(`Dependency review: OSV-Scanner output on ${lockfile} is not JSON\n${run.stdout.slice(0, 500)}\n${run.stderr}`);
+    process.exit(2);
+  }
   const found = new Map();
-  for (const { packages = [] } of JSON.parse(run.stdout).results ?? [])
+  for (const { packages = [] } of report.results ?? [])
     for (const { package: pkg, vulnerabilities = [] } of packages)
-      for (const vuln of vulnerabilities)
-        found.set(`${pkg.name}|${vuln.id}`, `${pkg.name}@${pkg.version} ${vuln.id}: ${vuln.summary ?? ''}`);
+      for (const vuln of vulnerabilities) {
+        const detail = `${pkg.name}@${pkg.version} ${vuln.id}`;
+        found.set(detail, `${detail}: ${vuln.summary ?? ''}`);
+      }
   return found;
 }
 
