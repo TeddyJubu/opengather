@@ -6,7 +6,9 @@ import { describe, expect, it } from 'vitest';
 const css = readFileSync(join(import.meta.dirname, '../apps/web/app/globals.css'), 'utf8');
 
 function tokens(block: string): Record<string, string> {
-  return Object.fromEntries([...block.matchAll(/--og-([\w-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map((m) => [m[1]!, m[2]!.toUpperCase()]));
+  return Object.fromEntries(
+    [...block.matchAll(/--og-([\w-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map((m) => [m[1]!, m[2]!.toUpperCase()]),
+  );
 }
 const light = tokens(/:root\s*\{([^}]*)\}/.exec(css)?.[1] ?? '');
 const dark = tokens(/@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{([^}]*)\}/.exec(css)?.[1] ?? '');
