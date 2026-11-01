@@ -464,6 +464,16 @@
           "command": "automated review comments on pull request 2",
           "exit_code": 0,
           "commit": "Working tree on top of b42c3a8 (P0-T03); committed together with this evidence."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-01T16:13:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 2",
+          "summary": "Hosted pull-request run succeeded at 01de150. Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review (OSV-Scanner lockfile diff) passed with the new Tailwind, Radix Slot and Fontsource dependencies.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41324881321",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41324881321",
+          "exit_code": 0,
+          "commit": "01de150"
         }
       ],
       "blockers": [],

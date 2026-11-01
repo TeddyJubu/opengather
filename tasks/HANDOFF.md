@@ -8,7 +8,7 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 |---|---|
 | P0-T01 (FND-001..003) | done |
 | P0-T02 (FND-004..007) | done. FND-005 proved by hosted PR run 41245339700. |
-| P0-T03 (FND-008..010) | done locally; pull request open, hosted CI evidence to record |
+| P0-T03 (FND-008..010) | done. Hosted CI on pull request 2 passed at `01de150` ([run 41324881321](https://github.com/TeddyJubu/opengather/actions/runs/41324881321)). |
 | P0-GATE | planned; depends on P0-T01..03 |
 
 ## Last verification (actually run)
@@ -17,12 +17,12 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 |---|---|---|
 | `pnpm quality:check` (P0-T03) | 0 | artifacts/p0-t03/quality-check.log |
 | `pnpm verify:task -- P0-T03` | 0 | artifacts/verify/P0-T03.json |
+| GitHub Actions CI on pull request 2 (P0-T03, `01de150`) | success | https://github.com/TeddyJubu/opengather/actions/runs/41324881321 |
 | GitHub Actions CI on pull request 1 (P0-T02) | success | https://github.com/TeddyJubu/opengather/actions/runs/41245339700 |
 
 ## Next action
 
-1. Record the hosted CI run for the P0-T03 pull request in `tasks/backlog.json` (kind `ci_run`) once it completes.
-2. Start P0-GATE, the independent P0 acceptance gate. Read its entry in `tasks/backlog.json` first.
+1. Start P0-GATE, the independent P0 acceptance gate. Read its entry in `tasks/backlog.json` first.
 
 ## Known limits carried forward
 

@@ -8,7 +8,7 @@
 |---|---|---|---|
 | P0-T01 | FND-001, FND-002, FND-003 | done | `pnpm quality:check` exit 0 (32 unit, 10 integration, 6 e2e, 4 a11y), `pnpm verify:task -- P0-T01` exit 0 with 0 skipped, clean-checkout run, review findings resolved. See `tasks/backlog.json` evidence and `artifacts/p0-t01/`. |
 | P0-T02 | FND-004..007 | done | Hosted CI on pull request 1 succeeded ([run 41245339700](https://github.com/TeddyJubu/opengather/actions/runs/41245339700)): full `quality:check` plus the OSV-Scanner dependency review. `pnpm verify:task -- P0-T02` exit 0; both review rounds' findings fixed or accepted with reasons. |
-| P0-T03 | FND-008..010 | done | `pnpm quality:check` exit 0 (158 unit, 39 integration, 27 e2e, 8 axe), `pnpm verify:task -- P0-T03` exit 0 with 0 skipped; screenshots reviewed at 4 sizes in light and dark; fresh-context review findings fixed or accepted with reasons. Hosted CI evidence is recorded once the pull request run completes. |
+| P0-T03 | FND-008..010 | done | `pnpm quality:check` exit 0 (158 unit, 39 integration, 27 e2e, 8 axe), `pnpm verify:task -- P0-T03` exit 0 with 0 skipped; screenshots reviewed at 4 sizes in light and dark; fresh-context review findings fixed or accepted with reasons. Hosted CI on pull request 2 succeeded at `01de150` ([run 41324881321](https://github.com/TeddyJubu/opengather/actions/runs/41324881321)): full `quality:check` plus the OSV-Scanner dependency review. |
 | P0-GATE | — | planned | — |
 
 ## What exists and runs

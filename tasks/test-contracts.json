@@ -348,6 +348,16 @@
           "command": "pnpm verify:task -- P0-T03",
           "exit_code": 0,
           "commit": "Working tree on top of b42c3a8 (P0-T03); committed together with this evidence."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-01T16:13:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 2",
+          "summary": "FND-008 contract tests passed in hosted CI (full pnpm quality:check) on pull request 2 at 01de150.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41324881321",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41324881321",
+          "exit_code": 0,
+          "commit": "01de150"
         }
       ],
       "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
@@ -391,6 +401,16 @@
           "command": "pnpm verify:task -- P0-T03",
           "exit_code": 0,
           "commit": "Working tree on top of b42c3a8 (P0-T03); committed together with this evidence."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-01T16:13:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 2",
+          "summary": "FND-009 contract tests passed in hosted CI (full pnpm quality:check) on pull request 2 at 01de150.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41324881321",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41324881321",
+          "exit_code": 0,
+          "commit": "01de150"
         }
       ],
       "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
@@ -436,6 +456,16 @@
           "command": "pnpm verify:task -- P0-T03",
           "exit_code": 0,
           "commit": "Working tree on top of b42c3a8 (P0-T03); committed together with this evidence."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-01T16:13:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 2",
+          "summary": "FND-010 contract tests passed in hosted CI (full pnpm quality:check) on pull request 2 at 01de150.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41324881321",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41324881321",
+          "exit_code": 0,
+          "commit": "01de150"
         }
       ],
       "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
