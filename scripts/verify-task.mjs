@@ -3,6 +3,8 @@
 // Resolves the task's acceptance contracts to their implemented test paths, runs them with the right runner,
 // and reports passed/failed per contract. Fails on: a contract with no tests, a required layer with neither tests nor a
 // recorded waiver, an acceptance criterion without a contract, any skipped test, or a runner that ran zero tests.
+// A phase gate (kind "phase_gate") has no feature contracts. It runs its own `gate_test_paths`, re-verifies every
+// dependency now (each must be done), and fails while any blocker is recorded on it.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { relative } from 'node:path';
@@ -95,15 +97,23 @@ const run = (argv, env = {}) => {
   return spawnSync(argv[0], argv.slice(1), { stdio: 'inherit', env: { ...process.env, ...env } }).status ?? 1;
 };
 
+const isGate = task.kind === 'phase_gate';
 const problems = [];
-for (const a of task.acceptance)
-  if (!a.test_contract_id) problems.push(`Acceptance criterion has no test contract: ${a.criterion}`);
-const mapped = task.acceptance
-  .filter((a) => a.test_contract_id)
-  .map(
-    (a) =>
-      contracts.find((c) => c.id === a.test_contract_id) ?? { id: a.test_contract_id, missing: true, implemented_test_paths: [] },
-  );
+if (!isGate)
+  for (const a of task.acceptance)
+    if (!a.test_contract_id) problems.push(`Acceptance criterion has no test contract: ${a.criterion}`);
+const mapped = isGate
+  ? [{ id: taskId, implemented_test_paths: task.gate_test_paths ?? [] }]
+  : task.acceptance
+      .filter((a) => a.test_contract_id)
+      .map(
+        (a) =>
+          contracts.find((c) => c.id === a.test_contract_id) ?? {
+            id: a.test_contract_id,
+            missing: true,
+            implemented_test_paths: [],
+          },
+      );
 if (mapped.length === 0) problems.push(`${taskId} has no acceptance test contracts to verify.`);
 const waivers = [];
 for (const c of mapped) {
@@ -160,6 +170,23 @@ if (problems.length === 0) {
   }
 }
 
+// Gate checks run after the gate's own tests, so a blocked gate still reports what does pass.
+const dependencies = {};
+if (isGate) {
+  for (const dep of task.depends_on ?? []) {
+    const d = backlog.tasks.find((t) => t.id === dep);
+    if (d?.status !== 'done') {
+      dependencies[dep] = d?.status ?? 'missing';
+      problems.push(`gate: dependency ${dep} is ${dependencies[dep]}, not done.`);
+      continue;
+    }
+    const status = run([process.execPath, process.argv[1], dep]);
+    dependencies[dep] = status === 0 ? 'passed' : 'failed';
+    if (status !== 0) problems.push(`gate: dependency ${dep} failed to re-verify.`);
+  }
+  for (const b of task.blockers ?? []) problems.push(`gate: blocked: ${typeof b === 'string' ? b : b.summary}`);
+}
+
 const groupOf = (p) => RUNNERS.find((r) => r.match.test(p))?.name;
 const results = mapped.map((c) => {
   const ok = c.implemented_test_paths.map((p) => groups[groupOf(p)]?.passed === true);
@@ -181,6 +208,7 @@ const report = {
   problems,
   waivers,
   runners: groups,
+  ...(isGate && { dependencies }),
   contracts: results,
 };
 const out = `artifacts/verify/${taskId}.json`;
@@ -189,6 +217,6 @@ writeFileSync(out, JSON.stringify(report, null, 2) + '\n');
 console.log(`\nverify:task ${taskId}: ${report.result.toUpperCase()}`);
 for (const p of problems) console.log(`  problem  ${p}`);
 for (const w of waivers) console.log(`  waived   ${w}`);
-for (const r of results) console.log(`  ${r.status.padEnd(7)}  ${r.contract} (${r.feature})`);
+for (const r of results) console.log(`  ${r.status.padEnd(7)}  ${r.contract} (${r.feature ?? 'gate'})`);
 console.log(`Report: ${out}`);
 process.exit(passed ? 0 : 1);

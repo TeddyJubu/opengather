@@ -44,7 +44,7 @@ export default defineConfig(
             ...pattern(['@opengather/domain', ...infrastructure], WEB_MESSAGE),
             ...packagePaths(WEB_MESSAGE),
             {
-              group: ['@/server/runtime', '**/server/runtime'],
+              group: ['@/server/runtime', '@/server/runtime.*', '**/server/runtime', '**/server/runtime.*'],
               message: 'Only src/server modules may use the runtime (it holds the database and queue handles).',
             },
           ],

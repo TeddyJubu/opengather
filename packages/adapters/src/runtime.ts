@@ -1,6 +1,6 @@
 import { hostname } from 'node:os';
-import { PgBoss } from 'pg-boss';
-import { createDb } from '@opengather/db';
+import { PgBoss, fromDrizzle } from 'pg-boss';
+import { createDb, sql, type Tx } from '@opengather/db';
 import { DIAGNOSTIC_EMAIL_JOB, type SystemDeps } from '@opengather/domain';
 import type { Config } from './config.ts';
 import { createSmtpEmail } from './smtp-email.ts';
@@ -13,6 +13,12 @@ export interface Runtime {
   boss: PgBoss;
   /** Starts pg-boss (installing its own schema if needed) and ensures queues exist. Idempotent. */
   ready(): Promise<void>;
+  /**
+   * Runs fn in one database transaction. Jobs passed to `enqueue` are written by pg-boss inside that same transaction
+   * (its supported `fromDrizzle` adapter), so they commit or roll back with the business rows: the job table is the
+   * outbox (ADR-023).
+   */
+  transaction<T>(fn: (tx: Tx, enqueue: (name: string, data: object) => Promise<string>) => Promise<T>): Promise<T>;
   close(): Promise<void>;
 }
 
@@ -54,6 +60,16 @@ export function createRuntime(config: Config, role: 'web' | 'worker'): Runtime {
     deps,
     boss,
     ready,
+    async transaction(fn) {
+      await ready();
+      return db.transaction((tx) =>
+        fn(tx, async (name, data) => {
+          const id = await boss.send(name, data, { db: fromDrizzle(tx, sql) });
+          if (!id) throw new Error(`Job was not enqueued: ${name}`);
+          return id;
+        }),
+      );
+    },
     async close() {
       try {
         await boss.stop({ graceful: true, timeout: 10_000 });

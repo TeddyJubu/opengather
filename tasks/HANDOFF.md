@@ -1,6 +1,6 @@
 # Next implementation session
 
-## Current reality (2026-11-01)
+## Current reality (2026-11-02)
 
 Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.github/workflows/ci.yml`) runs `pnpm quality:check` on pushes and pull requests, plus an OSV-Scanner dependency review on pull requests (ADR-020). A clean checkout runs with `pnpm install && pnpm dev` (PostgreSQL + Mailpit in Docker, migrations, web at http://127.0.0.1:3210, worker).
 
@@ -9,23 +9,32 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 | P0-T01 (FND-001..003) | done |
 | P0-T02 (FND-004..007) | done. FND-005 proved by hosted PR run 41245339700. |
 | P0-T03 (FND-008..010) | done. Hosted CI on pull request 2 passed at `01de150` ([run 41324881321](https://github.com/TeddyJubu/opengather/actions/runs/41324881321)). |
-| P0-GATE | planned; depends on P0-T01..03 |
+| P0-GATE | **blocked** on bounded investigation 5 (design slice), an owner decision. Everything else in the ROADMAP P0 gate has evidence (`tasks/backlog.json` P0-GATE `gate_items`). Investigations 1, 3 and 4 closed (ADR-025, ADR-024, ADR-023); fresh review fixes R1, R2, R4..R7 landed with tests. |
 
 ## Last verification (actually run)
 
 | Command | Exit | Artifact |
 |---|---|---|
-| `pnpm quality:check` (P0-T03) | 0 | artifacts/p0-t03/quality-check.log |
-| `pnpm verify:task -- P0-T03` | 0 | artifacts/verify/P0-T03.json |
-| GitHub Actions CI on pull request 2 (P0-T03, `01de150`) | success | https://github.com/TeddyJubu/opengather/actions/runs/41324881321 |
-| GitHub Actions CI on pull request 1 (P0-T02) | success | https://github.com/TeddyJubu/opengather/actions/runs/41245339700 |
+| `pnpm quality:check` on unmodified `ad348dc` (gate audit) | 0 | artifacts/p0-gate/quality-check-audit.log |
+| `pnpm verify:task -- P0-T01`, `P0-T02`, `P0-T03` on `ad348dc` | 0, 0, 0 | artifacts/p0-gate/verify-P0-T0N.log |
+| Cited commits and CI runs (`git cat-file`, `gh run view`) | 0 | artifacts/p0-gate/cited-evidence.log |
+| `pnpm quality:check` after the gate changes | 0 | artifacts/p0-gate/quality-check.log |
+| `pnpm verify:task -- P0-GATE` | 1 (by design: blocker recorded) | artifacts/verify/P0-GATE.json |
 
 ## Next action
 
-1. Start P0-GATE, the independent P0 acceptance gate. Read its entry in `tasks/backlog.json` first.
+1. **Owner:** decide investigation 5. Either (a) move it into the first P1 invitation/editor/RSVP slice, whose owner screenshot review is already the P1 exit criterion, or (b) keep it in P0 and ask for a static mobile design prototype to review now. On (a), record the change in DECISIONS.md, clear the P0-GATE blocker and re-run `pnpm verify:task -- P0-GATE`.
+2. P1-T01 (AUTH-001..003) depends on P0-GATE. Do not start it until the gate is done. When it starts, it should turn `tests/fixtures/guest-auth/spike.ts` into the production module (ADR-024 constraints) with reviewed Drizzle migrations.
+
+## Proposed follow-ups (not yet tasks)
+
+- Review R3: `validate_spec.py` cannot open `artifacts/verify/<ID>.json` (gitignored), so a done task's verify:task result is only as honest as its tracker entry. Options: a CI step that re-runs `verify:task` for tasks whose status changes, or committing a hash of the report with the real commit SHA. Needs a tracker task.
+- Review R8: add an HTTP-level production test (`Next-Action` POST) with the first non-diagnostic server action.
 
 ## Known limits carried forward
 
+- `Runtime.transaction` (ADR-023) is the only supported way to enqueue a job together with business rows. Set each queue's `expireInSeconds` to its handler's real bound; the default 900s is the crash-recovery delay.
+- The guest-scope mechanism (ADR-024) lives in `tests/fixtures/guest-auth/`; Better Auth is a root dev dependency until P1-T01.
 - The FND-003 lint boundary is pattern-based; dynamic `import()` built from a string is a code-review concern.
 - `/system`'s static loading shell ships in the 404 payload. The source is public and no status data leaks; the e2e test asserts that.
 - Layer waivers live in `tasks/test-contracts.json` (`layer_coverage`). Reviewers should challenge them. Current waivers: AT-FND-002 authorization, AT-FND-006 integration and authorization, AT-FND-007 unit and authorization.
@@ -47,4 +56,4 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 
 ## Outstanding owner decisions
 
-Working name and license (AGPL-3.0-only recommended; note the LGPL libvips item in docs/VERSIONS.md), git init/first commit, hosting, real email sender, payments, messaging, native accounts, branch protection. None block P0-T03.
+Working name and license (AGPL-3.0-only recommended; note the LGPL libvips item in docs/VERSIONS.md), git init/first commit, hosting, real email sender, payments, messaging, native accounts, branch protection. Investigation 5 (design slice) blocks P0-GATE.

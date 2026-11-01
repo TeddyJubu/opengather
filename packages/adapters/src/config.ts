@@ -21,10 +21,11 @@ export interface Config {
 }
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
-  // Fail safe: an unset mode under a production Node build is production, never development.
+  // Fail safe: an unset mode is production unless Node itself was started in development or test (next dev, vitest,
+  // the worker's dev script). A bare `node src/main.ts` on a server therefore never falls back to loopback defaults.
   const mode = z
     .enum(['development', 'test', 'production'])
-    .parse(env.OPENGATHER_MODE ?? (env.NODE_ENV === 'production' ? 'production' : 'development'));
+    .parse(env.OPENGATHER_MODE ?? (env.NODE_ENV === 'development' || env.NODE_ENV === 'test' ? 'development' : 'production'));
   // A production build in a local mode would expose diagnostics and loopback defaults; only the e2e suite may opt out.
   if (
     env.NODE_ENV === 'production' &&

@@ -110,10 +110,16 @@ describe('specification validator', () => {
 });
 
 describe('verify:task', () => {
-  function verifyFixture(id: string, contracts: Record<string, unknown>[], acceptance: Record<string, unknown>[]) {
+  function verifyFixture(
+    id: string,
+    contracts: Record<string, unknown>[],
+    acceptance: Record<string, unknown>[],
+    extra: { fields?: Record<string, unknown>; tasks?: Record<string, unknown>[] } = {},
+  ) {
     const dir = mkdtempSync(join(tmpdir(), 'og-verify-'));
     try {
-      writeFileSync(join(dir, 'backlog.json'), JSON.stringify({ tasks: [{ id, acceptance }] }));
+      const tasks = [{ id, acceptance, ...extra.fields }, ...(extra.tasks ?? [])];
+      writeFileSync(join(dir, 'backlog.json'), JSON.stringify({ tasks }));
       writeFileSync(join(dir, 'test-contracts.json'), JSON.stringify({ feature_contracts: contracts }));
       const r = spawnSync('node', ['scripts/verify-task.mjs', id], {
         cwd: root,
@@ -163,6 +169,31 @@ describe('verify:task', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it('fails a phase gate with an unfinished dependency or a recorded blocker, after running its own tests', () => {
+    const { status, output } = verifyFixture('FIXTURE-GATE', [], [{ criterion: 'gates carry no feature contracts' }], {
+      fields: {
+        kind: 'phase_gate',
+        depends_on: ['FIXTURE-DEP'],
+        gate_test_paths: ['packages/domain/src/policy.unit.test.ts'],
+        blockers: [{ summary: 'owner visual review pending' }],
+      },
+      tasks: [{ id: 'FIXTURE-DEP', status: 'in_progress', acceptance: [] }],
+    });
+    expect(status).toBe(1);
+    expect(output).not.toContain('Acceptance criterion has no test contract');
+    expect(output).toContain('passed   FIXTURE-GATE'); // its own tests ran and passed
+    expect(output).toContain('gate: dependency FIXTURE-DEP is in_progress, not done.');
+    expect(output).toContain('gate: blocked: owner visual review pending');
+  });
+
+  it('fails a phase gate that has no tests of its own', () => {
+    const { status, output } = verifyFixture('FIXTURE-GATE-EMPTY', [], [{ criterion: 'x' }], {
+      fields: { kind: 'phase_gate', depends_on: [] },
+    });
+    expect(status).toBe(1);
+    expect(output).toContain('FIXTURE-GATE-EMPTY: no implemented test paths (mandatory test missing).');
   });
 
   it('fails when the only mapped test is skipped, even though the runner exits 0', () => {

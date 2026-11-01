@@ -44,7 +44,7 @@ FND-006. Written 2026-10-31, before any of the workflows below exist, so their s
 
 **Verification:** SEC-03, SEC-04, SEC-06
 
-**Status:** planned. No guest-link workflow exists yet. The guest-scope spike (P0 investigation 3) must close before INV-001.
+**Status:** planned. No guest-link workflow exists yet. The guest-scope spike (P0 investigation 3) is closed by ADR-024 (`tests/guest-auth-scope.int.test.ts`); INV-001 builds on that mechanism.
 
 ## 2. Authentication
 
