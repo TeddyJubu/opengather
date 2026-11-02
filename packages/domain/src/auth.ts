@@ -24,6 +24,7 @@ export const DEFAULT_AUTH_LIMITS: AuthLimits = {
   codesPerAddressPerHour: 20,
   codesPerInstancePerHour: 1000,
   requestsPerIpPerMinute: 10,
+  guestSessionTtlSeconds: 86_400,
 };
 
 /**

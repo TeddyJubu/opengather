@@ -23,6 +23,7 @@ const LIMIT_ENV: Record<keyof AuthLimits, string> = {
   codesPerAddressPerHour: 'AUTH_CODES_PER_ADDRESS_PER_HOUR',
   codesPerInstancePerHour: 'AUTH_CODES_PER_INSTANCE_PER_HOUR',
   requestsPerIpPerMinute: 'AUTH_REQUESTS_PER_IP_PER_MINUTE',
+  guestSessionTtlSeconds: 'AUTH_GUEST_SESSION_TTL_SECONDS',
 };
 
 export interface Config {

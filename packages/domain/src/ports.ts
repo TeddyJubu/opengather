@@ -35,4 +35,6 @@ export interface AuthLimits {
   codesPerAddressPerHour: number;
   codesPerInstancePerHour: number;
   requestsPerIpPerMinute: number;
+  /** AUTH-004: absolute lifetime of an event-scoped guest session, from its creation. */
+  guestSessionTtlSeconds: number;
 }

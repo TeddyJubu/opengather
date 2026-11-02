@@ -72,9 +72,15 @@ describe('loadConfig', () => {
       codesPerAddressPerHour: 20,
       codesPerInstancePerHour: 1000,
       requestsPerIpPerMinute: 10,
+      // AUTH-004: a guest session lasts one day from its creation.
+      guestSessionTtlSeconds: 86_400,
     });
     expect(loadConfig({ NODE_ENV: 'development', AUTH_CODE_ATTEMPTS: '3' }).authLimits.codeAttempts).toBe(3);
     expect(() => loadConfig({ NODE_ENV: 'development', AUTH_CODE_ATTEMPTS: '0' })).toThrow();
+    expect(
+      loadConfig({ NODE_ENV: 'development', AUTH_GUEST_SESSION_TTL_SECONDS: '3600' }).authLimits.guestSessionTtlSeconds,
+    ).toBe(3600);
+    expect(() => loadConfig({ NODE_ENV: 'development', AUTH_GUEST_SESSION_TTL_SECONDS: '-1' })).toThrow();
   });
 
   it('refuses development or test mode inside a production Node build', () => {

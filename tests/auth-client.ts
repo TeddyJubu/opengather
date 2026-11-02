@@ -1,7 +1,7 @@
 // Integration-test client for the real auth stack: real Better Auth, real PostgreSQL, real HTTP Requests through
 // auth.handler. Codes are read with the same server-side call the delivery worker uses (getVerificationOTP).
 import { randomInt } from 'node:crypto';
-import { createRuntime, loadConfig, type Runtime } from '@opengather/adapters';
+import { authHttp, createRuntime, loadConfig, type Runtime } from '@opengather/adapters';
 import { insertEvent, insertInvitation } from '@opengather/db';
 import { TEST_DATABASE_URL } from './env.ts';
 
@@ -39,7 +39,9 @@ export function client(rt: Runtime, ip = `10.${randomInt(256)}.${randomInt(256)}
     path: string,
     init: { method?: string; body?: object | string; cookie?: string | null; headers?: Record<string, string> } = {},
   ) {
-    return rt.auth.handler(
+    return authHttp(
+      rt.auth,
+      rt.deps,
       new Request(`${BASE_URL}/api/auth${path}`, {
         method: init.method ?? 'POST',
         headers: {
