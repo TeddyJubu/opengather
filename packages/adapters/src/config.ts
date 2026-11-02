@@ -1,4 +1,6 @@
 import { isIP } from 'node:net';
+import { tmpdir } from 'node:os';
+import { isAbsolute, join } from 'node:path';
 import { z } from 'zod';
 import { resolveMode } from '@opengather/db';
 import { DEFAULT_AUTH_LIMITS, PRODUCT_NAME, type AuthLimits, type DeploymentMode } from '@opengather/domain';
@@ -40,6 +42,8 @@ export interface Config {
   authLimits: AuthLimits;
   /** Reverse-proxy addresses or CIDR ranges whose X-Forwarded-For entries are stripped to find the client. */
   trustedProxies: string[];
+  /** Private media directory (absolute, outside the public web root), shared by the web and worker processes. */
+  storageRoot: string;
 }
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
@@ -75,6 +79,12 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
             .filter(Boolean),
         )
         .refine((list) => list.every(isProxyEntry), 'each entry must be an IP address or CIDR range'),
+      // Absolute, because the web and worker run from different directories and must find the same files.
+      // ponytail: local modes default to a temp directory; production must name durable storage.
+      STORAGE_ROOT: (local ? z.string().min(1).default(join(tmpdir(), 'opengather-media')) : z.string().min(1)).refine(
+        isAbsolute,
+        'must be an absolute path',
+      ),
     })
     .parse(env);
   const limit = z.coerce.number().int().positive();
@@ -92,6 +102,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     authSecret: e.AUTH_SECRET,
     authLimits,
     trustedProxies: e.AUTH_TRUSTED_PROXIES,
+    storageRoot: e.STORAGE_ROOT,
   };
 }
 

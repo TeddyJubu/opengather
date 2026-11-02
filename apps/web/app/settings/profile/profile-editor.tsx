@@ -46,7 +46,19 @@ function Preview({ p }: { p: PublicProfile | null }) {
     );
   return (
     <div className="mt-3 rounded-md border border-border bg-surface p-4">
-      <p className="text-lg font-semibold break-words">{p.displayName}</p>
+      <div className="flex items-center gap-3">
+        {p.avatar && (
+          // eslint-disable-next-line @next/next/no-img-element -- a private, per-owner image: never through the optimiser
+          <img
+            src={`/api/v1/me/avatar/${p.avatar}`}
+            alt=""
+            width={48}
+            height={48}
+            className="size-12 rounded-full object-cover"
+          />
+        )}
+        <p className="text-lg font-semibold break-words">{p.displayName}</p>
+      </div>
       {p.bio && <p className="mt-1 whitespace-pre-line break-words">{p.bio}</p>}
       {p.birthday && (
         <p className="mt-1 text-text-muted">
@@ -262,7 +274,8 @@ export function ProfileEditor({
         <h2 id="preview-heading" className="text-xl font-semibold">
           How others see you
         </h2>
-        <Preview p={preview} />
+        {/* The photo is changed by the avatar form and the worker, so it comes from the refreshed props. */}
+        <Preview p={preview && { ...preview, avatar: initialPreview?.avatar ?? null }} />
       </section>
     </>
   );

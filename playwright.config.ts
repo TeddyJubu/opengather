@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 import { E2E_DATABASE_URL, SMTP_URL } from './tests/env.ts';
 
@@ -14,6 +15,8 @@ const env = {
   PUBLIC_URL: `http://127.0.0.1:${PORT}`,
   AUTH_REQUESTS_PER_IP_PER_MINUTE: '500',
   AUTH_RESEND_DELAY_SECONDS: '8',
+  // Absolute and shared: the web server stores uploads here and the worker re-encodes them (they run in different dirs).
+  STORAGE_ROOT: resolve('artifacts/e2e-media'),
 };
 // A second server in real production mode proves diagnostics are denied over HTTP.
 const production = {
@@ -25,6 +28,8 @@ const production = {
   PUBLIC_URL: `http://127.0.0.1:${PRODUCTION_PORT}`,
   // A throwaway value for this local test server only; production deployments supply their own secret.
   AUTH_SECRET: 'e2e-production-mode-secret-not-a-real-credential',
+  // Production must name durable media storage; this test server never stores any.
+  STORAGE_ROOT: resolve('artifacts/e2e-media-production'),
 };
 
 // Runs the production build (pnpm build first) plus a real worker against a disposable database.

@@ -4,7 +4,8 @@ import { authSessions, eventMutes, events, invitations, notificationPreferences,
 
 type Q = Db | Tx;
 export type ProfileRow = typeof profiles.$inferSelect;
-export type ProfileInput = Omit<ProfileRow, 'userId' | 'updatedAt'>;
+// The avatar is not profile input: only the avatar worker and "remove photo" set it, so a profile save never can.
+export type ProfileInput = Omit<ProfileRow, 'userId' | 'updatedAt' | 'avatarAssetId'>;
 
 // ---- Sessions (AUTH-004). Every query names the owner, so a session id alone never reaches another person's row. ----
 

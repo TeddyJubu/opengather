@@ -1,5 +1,6 @@
 import { findProfile, upsertProfile, type ProfileInput, type ProfileRow } from '@opengather/db';
 import type { Actor } from './actor.ts';
+import { avatarStatus } from './avatar.ts';
 import { requireAccount } from './policy.ts';
 import type { SystemDeps } from './system.ts';
 
@@ -132,6 +133,8 @@ export function validateProfile(
 
 export interface PublicProfile {
   displayName: string;
+  /** The avatar's asset id; the image route decides who may fetch it (only its owner, until guest lists exist). */
+  avatar: string | null;
   bio: string;
   socialLinks: string[];
   birthday: { month: number; day: number } | null;
@@ -141,9 +144,10 @@ export interface PublicProfile {
  * What another person may see. Built field by field so a new column (or a contact detail) can never ride along: the
  * email address is not an input, and the birthday appears only when the owner chose to show it.
  */
-export function publicProfile(p: ProfileInput): PublicProfile {
+export function publicProfile(p: ProfileInput & { avatarAssetId: string | null }): PublicProfile {
   return {
     displayName: p.displayName,
+    avatar: p.avatarAssetId,
     bio: p.bio,
     socialLinks: p.socialLinks,
     birthday: p.birthdayVisible && p.birthdayMonth && p.birthdayDay ? { month: p.birthdayMonth, day: p.birthdayDay } : null,
@@ -159,11 +163,20 @@ const toForm = (p: ProfileRow | null): ProfileForm => ({
   socialLinks: p?.socialLinks ?? [],
 });
 
-/** The owner's own view: the form values, their (private) email, and the preview others would see. */
+/**
+ * The owner's own view: the form values, their (private) email, the preview others would see, and the avatar's state.
+ * `avatar` is null until a profile is saved: a photo needs a profile to belong to.
+ */
 export async function loadProfile(deps: SystemDeps, actor: Actor) {
   const { userId, email } = requireAccount(actor, deps.mode);
   const row = await findProfile(deps.db, userId);
-  return { form: toForm(row), email, preview: row ? publicProfile(row) : null, updatedAt: row?.updatedAt ?? null };
+  return {
+    form: toForm(row),
+    email,
+    preview: row ? publicProfile(row) : null,
+    updatedAt: row?.updatedAt ?? null,
+    avatar: row ? await avatarStatus(deps, userId, row.avatarAssetId) : null,
+  };
 }
 
 export type SaveProfileResult =

@@ -1,15 +1,18 @@
 import { hostname } from 'node:os';
 import { PgBoss, fromDrizzle } from 'pg-boss';
 import { createDb, sql, type Tx } from '@opengather/db';
-import { DIAGNOSTIC_EMAIL_JOB, SIGN_IN_CODE_JOB, type SystemDeps } from '@opengather/domain';
+import { AVATAR_JOB, DIAGNOSTIC_EMAIL_JOB, SIGN_IN_CODE_JOB, type SystemDeps } from '@opengather/domain';
 import { createAuth, type Auth } from './auth.ts';
 import type { Config } from './config.ts';
+import { createFileStorage, createSharpImages } from './media.ts';
 import { createSmtpEmail } from './smtp-email.ts';
 
 const QUEUES = [
   { name: DIAGNOSTIC_EMAIL_JOB, options: { retryLimit: 3, retryBackoff: true } },
   // A code is useless after its lifetime, so stop retrying well within it; finished jobs are purged after an hour.
   { name: SIGN_IN_CODE_JOB, options: { retryLimit: 5, retryBackoff: true, expireInSeconds: 60, deleteAfterSeconds: 3600 } },
+  // One avatar re-encode is bounded by its 40 MP limit: well under a minute. After the retries the photo shows as failed.
+  { name: AVATAR_JOB, options: { retryLimit: 3, retryBackoff: true, expireInSeconds: 60, deleteAfterSeconds: 3600 } },
 ];
 
 export interface Runtime {
@@ -66,6 +69,8 @@ export function createRuntime(config: Config, role: 'web' | 'worker'): Runtime {
     mail: { from: config.mailFrom, diagnosticRecipient: config.diagnosticRecipient },
     transaction,
     authLimits: config.authLimits,
+    storage: createFileStorage(config.storageRoot),
+    images: createSharpImages(),
     signInCodes: {
       async current(email) {
         const { otp } = await auth.api.getVerificationOTP({ query: { email, type: 'sign-in' } });

@@ -1,5 +1,18 @@
 import { sql } from 'drizzle-orm';
-import { bigint, boolean, check, index, integer, pgTable, primaryKey, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  boolean,
+  check,
+  foreignKey,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 const tz = (name: string) => timestamp(name, { withTimezone: true });
 const created = () => tz('created_at').notNull().defaultNow();
@@ -195,6 +208,39 @@ export const participations = pgTable(
 
 // ---- Personal settings (AUTH-004..006, P1-T02). ----
 
+// AUTH-005 avatar uploads (ADR-028): quarantined -> ready | rejected; ready -> deleted when replaced or removed. The
+// bytes live in private storage under server-generated keys; this row is the only way to reach them.
+export const mediaAssets = pgTable(
+  'media_assets',
+  {
+    id: uuid('id').primaryKey(),
+    ownerUserId: text('owner_user_id')
+      .notNull()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    purpose: text('purpose').notNull(),
+    state: text('state').notNull(),
+    byteSize: integer('byte_size').notNull(),
+    width: integer('width'),
+    height: integer('height'),
+    errorCode: text('error_code'),
+    createdAt: tz('created_at').notNull(),
+    updatedAt: tz('updated_at').notNull(),
+  },
+  (t) => [
+    // The composite key the profile's avatar reference points at, so an avatar can only be its owner's own asset.
+    unique('media_assets_id_owner').on(t.id, t.ownerUserId),
+    index('media_assets_owner_time').on(t.ownerUserId, t.createdAt),
+    check('media_assets_purpose', sql`${t.purpose} in ('avatar')`),
+    check('media_assets_state', sql`${t.state} in ('quarantined', 'ready', 'rejected', 'deleted')`),
+    check('media_assets_byte_size', sql`${t.byteSize} between 1 and 15728640`),
+    // coalesce: a NULL dimension must fail this check, not make it NULL (a CHECK passes on NULL).
+    check(
+      'media_assets_ready_dimensions',
+      sql`${t.state} <> 'ready' or (coalesce(${t.width}, 0) > 0 and coalesce(${t.height}, 0) > 0)`,
+    ),
+  ],
+);
+
 // AUTH-005. One row per identity, created on first save; a guest never gets one (settings are account-only).
 // Contact details (the email address) live only in auth_users and are never part of a profile.
 export const profiles = pgTable(
@@ -214,9 +260,16 @@ export const profiles = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::text[]`),
+    // The current avatar: one of this person's own ready assets (composite key below), or none.
+    avatarAssetId: uuid('avatar_asset_id'),
     updatedAt: tz('updated_at').notNull().defaultNow(),
   },
   (t) => [
+    foreignKey({
+      name: 'profiles_avatar_owned',
+      columns: [t.avatarAssetId, t.userId],
+      foreignColumns: [mediaAssets.id, mediaAssets.ownerUserId],
+    }),
     check('profiles_display_name', sql`char_length(${t.displayName}) between 1 and 64`),
     check('profiles_bio', sql`char_length(${t.bio}) <= 160`),
     // Both or neither, written so no branch can evaluate to NULL (a CHECK passes on NULL). 29 February is allowed.

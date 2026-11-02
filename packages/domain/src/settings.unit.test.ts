@@ -177,10 +177,11 @@ describe('publicProfile (contact details private by default)', () => {
     birthdayDay: 29,
     birthdayVisible: false,
     socialLinks: ['https://github.com/nusrat'],
+    avatarAssetId: null,
   };
   it('never carries a contact detail and hides the birthday unless the owner opts in', () => {
     const view = publicProfile(row);
-    expect(Object.keys(view).sort()).toEqual(['bio', 'birthday', 'displayName', 'socialLinks']);
+    expect(Object.keys(view).sort()).toEqual(['avatar', 'bio', 'birthday', 'displayName', 'socialLinks']);
     expect(view.birthday).toBeNull();
     expect(publicProfile({ ...row, birthdayVisible: true }).birthday).toEqual({ month: 2, day: 29 });
   });

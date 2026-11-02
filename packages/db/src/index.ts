@@ -5,3 +5,4 @@ export * from './repositories.ts';
 export * as schema from './schema.ts';
 export * from './invitations.ts';
 export * from './settings.ts';
+export * from './media.ts';

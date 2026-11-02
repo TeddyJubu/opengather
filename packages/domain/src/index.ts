@@ -8,3 +8,4 @@ export * from './rsvp.ts';
 export * from './sessions.ts';
 export * from './profile.ts';
 export * from './notifications.ts';
+export * from './avatar.ts';

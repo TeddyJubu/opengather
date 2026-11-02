@@ -1,6 +1,7 @@
 // AT-AUTH-004..006 e2e: the production build, real worker, PostgreSQL and Mailpit, on a 375 px phone viewport.
 // Sessions end on another device's next request; nothing signed-in survives sign-out in the browser; profile and
 // notification settings persist; a guest session never reaches settings.
+import sharp from 'sharp';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { codeFor, email, seedInvitation } from './auth-fixtures.ts';
 
@@ -243,4 +244,89 @@ test('an anonymous visitor is sent to sign in from every settings page', async (
     await page.goto(path);
     await expect(page).toHaveURL(/\/sign-in$/);
   }
+  // Same origin but no session: refused before the body is read, and a malformed image id is a plain 404.
+  const origin = new URL(page.url()).origin;
+  const upload = await page.request.post('/api/v1/me/avatar', { headers: { origin }, data: Buffer.alloc(2 * 1024 * 1024) });
+  expect(upload.status()).toBe(403);
+  // The body was never read, so the server ends the connection and says so; the next request opens a new one.
+  expect(upload.headers()['connection']).toBe('close');
+  expect((await page.request.get(`/api/v1/me/avatar/${'-'.repeat(36)}`)).status()).toBe(404);
+});
+
+test('a photo is uploaded, cleaned of location data, shown only to its owner, and bad files are refused', async ({
+  page,
+  browser,
+}) => {
+  const me = email('avatar');
+  await signIn(page, me);
+  await page.goto('/settings/profile');
+  await expect(page.getByText('Save your profile first, then you can add a photo.')).toBeVisible();
+  await page.getByLabel('Display name').fill('Photo person');
+  await page.getByRole('button', { name: 'Save profile' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Profile saved.' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('No photo yet.')).toBeVisible();
+
+  // Refused by its bytes: an SVG with a script, renamed to look like a JPEG.
+  await page.getByLabel('Choose a photo').setInputFiles({
+    name: 'holiday.jpg',
+    mimeType: 'image/jpeg',
+    buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'),
+  });
+  await page.getByRole('button', { name: 'Upload photo' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Choose a JPEG, PNG or WebP photo.' })).toBeVisible();
+  await shot(page, '13-avatar-refused');
+
+  // A camera photo with GPS coordinates in its EXIF.
+  const photo = await sharp({ create: { width: 900, height: 600, channels: 3, background: '#2a7' } })
+    .withExif({
+      IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '23/1 48/1 0/1', GPSLongitudeRef: 'E', GPSLongitude: '90/1 24/1 0/1' },
+    })
+    .jpeg()
+    .toBuffer();
+  await page.getByLabel('Choose a photo').setInputFiles({ name: 'me.jpg', mimeType: 'image/jpeg', buffer: photo });
+  await page.getByRole('button', { name: 'Upload photo' }).click();
+  // The worker re-encodes it; the page refreshes itself until the photo is ready.
+  const img = page.getByRole('img', { name: 'Your profile photo' });
+  await expect(img).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('status').filter({ hasText: 'Photo updated.' })).toBeVisible();
+  await expect(page.getByText('Processing')).toHaveCount(0);
+  // The "how others see you" preview shows the new photo too, without a reload.
+  await expect(page.getByRole('region', { name: 'How others see you' }).locator('img')).toHaveAttribute(
+    'src',
+    (await img.getAttribute('src'))!,
+  );
+  await shot(page, '14-avatar-ready');
+
+  const src = (await img.getAttribute('src'))!;
+  const res = await page.request.get(src);
+  expect(res.status()).toBe(200);
+  expect(res.headers()['content-type']).toBe('image/webp');
+  expect(res.headers()['cache-control']).toBe('private, no-store');
+  expect(res.headers()['x-content-type-options']).toBe('nosniff');
+  expect(res.headers()['cross-origin-resource-policy']).toBe('same-origin');
+  expect(res.headers()['content-security-policy']).toBe("default-src 'none'; sandbox; frame-ancestors 'none'");
+  const served = await sharp(await res.body()).metadata();
+  expect(served).toMatchObject({ format: 'webp', width: 256, height: 256 });
+  expect(served.exif).toBeUndefined();
+
+  // Someone else, signed in, gets the same answer as for an id that never existed.
+  const other = await phone(browser);
+  try {
+    await signIn(other.page, email('avatar-stranger'));
+    expect((await other.page.request.get(src)).status()).toBe(404);
+    expect((await other.page.request.get('/api/v1/me/avatar/00000000-0000-4000-8000-000000000000')).status()).toBe(404);
+  } finally {
+    await other.context.close();
+  }
+  // A cross-site upload or removal is refused before anything is read.
+  const forged = await page.request.post('/api/v1/me/avatar', { headers: { origin: 'https://evil.example' }, data: photo });
+  expect(forged.status()).toBe(403);
+  expect((await page.request.delete('/api/v1/me/avatar', { headers: { origin: 'https://evil.example' } })).status()).toBe(403);
+  await expect(img).toBeVisible();
+
+  await page.getByRole('button', { name: 'Remove photo' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Photo removed.' })).toBeVisible();
+  await expect(page.getByText('No photo yet.')).toBeVisible();
+  expect((await page.request.get(src)).status()).toBe(404);
 });

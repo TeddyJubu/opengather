@@ -7,6 +7,7 @@ export type Action =
   | 'system.recordHeartbeat'
   | 'system.deliverSignInCode'
   | 'system.decideNotification'
+  | 'system.processMedia'
   | 'account.view'
   /** AUTH-004..006: sessions, profile and notification settings. A guest session is limited to one event, never this. */
   | 'account.settings'
@@ -32,6 +33,7 @@ export function can(actor: Actor, action: Action, mode: DeploymentMode, eventId?
     case 'system.recordHeartbeat':
     case 'system.deliverSignInCode':
     case 'system.decideNotification':
+    case 'system.processMedia':
       return actor.kind === 'system';
     // ponytail: diagnostics are development-only until operator accounts exist; then gate on an operator role.
     case 'system.viewDiagnostics':

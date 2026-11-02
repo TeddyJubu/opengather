@@ -70,7 +70,7 @@ FND-006. Written 2026-10-31, before any of the workflows below exist, so their s
 
 **Verification:** SEC-04, SEC-06
 
-**Status:** in progress. AUTH-001..003 (P1-T01, ADR-027): Better Auth email codes with PostgreSQL-backed per-address and per-network budgets, identical answers for known and unknown addresses, guest sessions limited to one event, deny-by-default endpoint allowlist, and an explicit account claim without merging (`tests/auth-code.int.test.ts`, `tests/guest-auth-scope.int.test.ts`, `tests/account-claim.int.test.ts`). Session revocation (AUTH-004), email change and recent-authentication rules remain planned.
+**Status:** in progress. AUTH-001..003 (P1-T01, ADR-027): Better Auth email codes with PostgreSQL-backed per-address and per-network budgets, identical answers for known and unknown addresses, guest sessions limited to one event, deny-by-default endpoint allowlist, and an explicit account claim without merging (`tests/auth-code.int.test.ts`, `tests/guest-auth-scope.int.test.ts`, `tests/account-claim.int.test.ts`). AUTH-004 (P1-T02, ADR-029): sign out of one session or everywhere, enforced by deleting the session row so every entry point refuses it on the next request; an absolute one-day guest-session lifetime enforced by our own code, including on HTTP get-session; `no-store` on auth answers and `Clear-Site-Data` on sign-out (`tests/sessions.int.test.ts`, `e2e/settings.e2e.ts`). Email change and recent-authentication rules remain planned.
 
 ## 3. Private venues
 
@@ -143,7 +143,7 @@ FND-006. Written 2026-10-31, before any of the workflows below exist, so their s
 
 **Verification:** SEC-03, SEC-05
 
-**Status:** planned. No storage adapter exists yet.
+**Status:** planned (MED-*). AUTH-005 avatars (P1-T02, ADR-028) added a private filesystem storage adapter and a worker-side libvips decoder with byte-signature checks, size and pixel limits, quarantine and metadata stripping (`tests/avatar.int.test.ts`); the shared media pipeline, variants, albums and event media remain planned.
 
 ## 6. Messages
 

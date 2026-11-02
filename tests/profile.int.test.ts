@@ -39,6 +39,7 @@ describe('profile editing', () => {
       status: 'saved',
       preview: {
         displayName: 'তাহমিনা আক্তার',
+        avatar: null,
         bio: 'Supper clubs and long walks.',
         socialLinks: ['https://github.com/tahmina'],
         birthday: null,

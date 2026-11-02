@@ -1,6 +1,7 @@
 // AT-AUTH-004..006 visual accessibility: axe WCAG 2.2 AA on every settings page and its states (empty, validation,
 // saved, confirmation, muted, guest refusal), light and dark, at a 375 px phone width and on desktop.
 import AxeBuilder from '@axe-core/playwright';
+import sharp from 'sharp';
 import { expect, test, type Page } from '@playwright/test';
 import { codeFor, email, seedInvitation } from './auth-fixtures.ts';
 
@@ -50,6 +51,17 @@ for (const viewport of [
       await page.getByRole('button', { name: 'Save profile' }).click();
       await expect(page.getByRole('status').filter({ hasText: 'Profile saved.' })).toBeVisible();
       await noViolations(page, 'profile saved');
+      await page.reload();
+      await page.getByLabel('Choose a photo').setInputFiles({
+        name: 'me.png',
+        mimeType: 'image/png',
+        buffer: await sharp({ create: { width: 300, height: 300, channels: 3, background: '#48c' } })
+          .png()
+          .toBuffer(),
+      });
+      await page.getByRole('button', { name: 'Upload photo' }).click();
+      await expect(page.getByRole('img', { name: 'Your profile photo' })).toBeVisible({ timeout: 30_000 });
+      await noViolations(page, 'profile with photo');
 
       await page.goto('/settings/sessions');
       await noViolations(page, 'sessions single device');

@@ -338,8 +338,29 @@
       "phase": "P1",
       "title": "Session management",
       "acceptance": "Users can log out of one or all sessions; revocation is enforced by the server and sensitive responses are not cached by the PWA.",
-      "status": "planned",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T22:40:46Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 1.3.4 prebuilt); host load average 8-19 during the final runs (24-42 earlier)",
+          "summary": "AUTH-004 contract tests passed via verify:task P1-T02 (0 skipped, no waivers).",
+          "artifact_path": "artifacts/verify/P1-T02.json",
+          "command": "pnpm verify:task -- P1-T02",
+          "exit_code": 0,
+          "commit": "Working tree on top of c806378 (P1-T02 checkpoint); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T22:43:51Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 1.3.4 prebuilt); host load average 8-19 during the final runs (24-42 earlier)",
+          "summary": "AUTH-004 tests passed within the full quality suite on the final tree.",
+          "artifact_path": "artifacts/p1-t02/quality-final3.log",
+          "command": "pnpm quality:check",
+          "exit_code": 0,
+          "commit": "Working tree on top of c806378 (P1-T02 checkpoint); committed together with this evidence."
+        }
+      ]
     },
     {
       "id": "AUTH-005",
@@ -347,8 +368,29 @@
       "phase": "P1",
       "title": "Profile editing",
       "acceptance": "Users can edit display name, sanitized avatar, short bio, optional month/day birthday, and allowlisted social links; contact details are private by default.",
-      "status": "planned",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T22:40:46Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 1.3.4 prebuilt); host load average 8-19 during the final runs (24-42 earlier)",
+          "summary": "AUTH-005 contract tests passed via verify:task P1-T02 (0 skipped, no waivers).",
+          "artifact_path": "artifacts/verify/P1-T02.json",
+          "command": "pnpm verify:task -- P1-T02",
+          "exit_code": 0,
+          "commit": "Working tree on top of c806378 (P1-T02 checkpoint); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T22:43:51Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 1.3.4 prebuilt); host load average 8-19 during the final runs (24-42 earlier)",
+          "summary": "AUTH-005 tests passed within the full quality suite on the final tree.",
+          "artifact_path": "artifacts/p1-t02/quality-final3.log",
+          "command": "pnpm quality:check",
+          "exit_code": 0,
+          "commit": "Working tree on top of c806378 (P1-T02 checkpoint); committed together with this evidence."
+        }
+      ]
     },
     {
       "id": "AUTH-006",
@@ -356,8 +398,29 @@
       "phase": "P1",
       "title": "Notification preferences",
       "acceptance": "Users can control event, conversation, community, email, and push categories, and mute one event without losing required transactional receipts.",
-      "status": "planned",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T22:40:46Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 1.3.4 prebuilt); host load average 8-19 during the final runs (24-42 earlier)",
+          "summary": "AUTH-006 contract tests passed via verify:task P1-T02 (0 skipped, no waivers).",
+          "artifact_path": "artifacts/verify/P1-T02.json",
+          "command": "pnpm verify:task -- P1-T02",
+          "exit_code": 0,
+          "commit": "Working tree on top of c806378 (P1-T02 checkpoint); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T22:43:51Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 1.3.4 prebuilt); host load average 8-19 during the final runs (24-42 earlier)",
+          "summary": "AUTH-006 tests passed within the full quality suite on the final tree.",
+          "artifact_path": "artifacts/p1-t02/quality-final3.log",
+          "command": "pnpm quality:check",
+          "exit_code": 0,
+          "commit": "Working tree on top of c806378 (P1-T02 checkpoint); committed together with this evidence."
+        }
+      ]
     },
     {
       "id": "AUTH-007",
