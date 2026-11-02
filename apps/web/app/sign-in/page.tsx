@@ -1,0 +1,22 @@
+import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { codeLifetimeMinutes } from '@/server/auth';
+import { viewerKind } from '@/server/invitations';
+import { SignInForm } from './sign-in-form';
+
+export const dynamic = 'force-dynamic';
+export const metadata: Metadata = { title: 'Sign in', robots: { index: false } };
+
+export default async function SignInPage() {
+  if ((await viewerKind()) === 'account') redirect('/account');
+  return (
+    <>
+      <h1 className="text-3xl font-semibold">Sign in or create an account</h1>
+      <p className="mt-4 mb-6">
+        Enter your email and we will send a 6-digit code. If you do not have an account yet, this creates one. Invitations you
+        answered as a guest with the same email stay with you; nothing from other addresses is added.
+      </p>
+      <SignInForm codeMinutes={codeLifetimeMinutes()} />
+    </>
+  );
+}

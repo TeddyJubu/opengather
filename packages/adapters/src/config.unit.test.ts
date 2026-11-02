@@ -27,9 +27,54 @@ describe('loadConfig', () => {
       MAIL_FROM: 'Events <events@example.org>',
       MAIL_DIAGNOSTIC_TO: 'ops@example.org',
       MAIL_CAPTURE_UI_URL: 'http://127.0.0.1:58025',
+      PUBLIC_URL: 'https://events.example.org',
+      AUTH_SECRET: 'x'.repeat(32),
     });
     expect(c.mode).toBe('production');
     expect(c.mailCaptureUiUrl).toBeNull();
+  });
+
+  it('refuses production without its own auth secret and public origin, never falling back to the local secret', () => {
+    const prod = {
+      OPENGATHER_MODE: 'production',
+      DATABASE_URL: 'postgres://app:secret@db:5432/opengather',
+      SMTP_URL: 'smtps://mailer:secret@smtp.example.org:465',
+      MAIL_FROM: 'Events <events@example.org>',
+      MAIL_DIAGNOSTIC_TO: 'ops@example.org',
+      PUBLIC_URL: 'https://events.example.org',
+    };
+    expect(() => loadConfig(prod)).toThrow(/AUTH_SECRET/);
+    expect(() => loadConfig({ ...prod, AUTH_SECRET: 'too-short' })).toThrow(/AUTH_SECRET/);
+    expect(() => loadConfig({ ...prod, PUBLIC_URL: undefined, AUTH_SECRET: 'x'.repeat(32) })).toThrow(/PUBLIC_URL/);
+    // Auth cookies need https in production; only a loopback origin may use plain http (local production testing).
+    expect(() => loadConfig({ ...prod, PUBLIC_URL: 'http://events.example.org', AUTH_SECRET: 'x'.repeat(32) })).toThrow(/https/);
+    expect(loadConfig({ ...prod, PUBLIC_URL: 'http://127.0.0.1:3212', AUTH_SECRET: 'x'.repeat(32) }).publicUrl).toBe(
+      'http://127.0.0.1:3212',
+    );
+  });
+
+  it('trusts forwarded client addresses only from configured proxies', () => {
+    expect(loadConfig({ NODE_ENV: 'development' }).trustedProxies).toEqual([]);
+    expect(loadConfig({ NODE_ENV: 'development', AUTH_TRUSTED_PROXIES: '10.0.0.2, 10.0.1.0/24' }).trustedProxies).toEqual([
+      '10.0.0.2',
+      '10.0.1.0/24',
+    ]);
+    for (const bad of ['proxy.internal', '10.0.0.0/33', '10.0.0.1/8/1', '::1/129'])
+      expect(() => loadConfig({ NODE_ENV: 'development', AUTH_TRUSTED_PROXIES: bad })).toThrow(/AUTH_TRUSTED_PROXIES/);
+  });
+
+  it('uses the SECURITY.md abuse budgets by default and lets each be configured', () => {
+    expect(loadConfig({ NODE_ENV: 'development' }).authLimits).toEqual({
+      codeTtlSeconds: 600,
+      codeAttempts: 5,
+      resendDelaySeconds: 60,
+      codesPerRecipientPerHour: 5,
+      codesPerAddressPerHour: 20,
+      codesPerInstancePerHour: 1000,
+      requestsPerIpPerMinute: 10,
+    });
+    expect(loadConfig({ NODE_ENV: 'development', AUTH_CODE_ATTEMPTS: '3' }).authLimits.codeAttempts).toBe(3);
+    expect(() => loadConfig({ NODE_ENV: 'development', AUTH_CODE_ATTEMPTS: '0' })).toThrow();
   });
 
   it('refuses development or test mode inside a production Node build', () => {

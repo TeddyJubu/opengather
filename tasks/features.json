@@ -248,8 +248,19 @@
       "phase": "P1",
       "title": "Email code authentication",
       "acceptance": "A one-time email code establishes a session after verification; expired, reused, brute-forced, or wrong-purpose codes are rejected without account enumeration.",
-      "status": "planned",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T07:34:10Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "AUTH-001 contract tests passed via verify:task P1-T01.",
+          "artifact_path": "artifacts/verify/P1-T01.json",
+          "command": "pnpm verify:task -- P1-T01",
+          "exit_code": 0,
+          "commit": "Working tree on top of 29a6977 (PR 4 review fixes); committed together with this evidence."
+        }
+      ]
     },
     {
       "id": "AUTH-002",
@@ -257,8 +268,19 @@
       "phase": "P1",
       "title": "Low-friction guest RSVP",
       "acceptance": "A recipient can verify email and RSVP in a browser without installing an app or choosing a password; an event-scoped guest identity is not a global account session.",
-      "status": "planned",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T07:34:10Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "AUTH-002 contract tests passed via verify:task P1-T01.",
+          "artifact_path": "artifacts/verify/P1-T01.json",
+          "command": "pnpm verify:task -- P1-T01",
+          "exit_code": 0,
+          "commit": "Working tree on top of 29a6977 (PR 4 review fixes); committed together with this evidence."
+        }
+      ]
     },
     {
       "id": "AUTH-003",
@@ -266,8 +288,19 @@
       "phase": "P1",
       "title": "Optional account claim",
       "acceptance": "A verified guest can create an account and claim matching participation records without duplicate attendance or silently merging another person's records.",
-      "status": "planned",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T07:34:10Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "AUTH-003 contract tests passed via verify:task P1-T01.",
+          "artifact_path": "artifacts/verify/P1-T01.json",
+          "command": "pnpm verify:task -- P1-T01",
+          "exit_code": 0,
+          "commit": "Working tree on top of 29a6977 (PR 4 review fixes); committed together with this evidence."
+        }
+      ]
     },
     {
       "id": "AUTH-004",

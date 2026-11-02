@@ -3,11 +3,17 @@ import { E2E_DATABASE_URL, SMTP_URL } from './tests/env.ts';
 
 const PORT = 3211;
 export const PRODUCTION_PORT = 3212;
+// Every browser test shares one client address, so the network budget is raised; the limiter has its own
+// integration test (tests/auth-code.int.test.ts). The resend delay is shortened so a browser test can ask the same
+// address for a second code; the 60 s default is covered there too.
 const env = {
   OPENGATHER_MODE: 'test',
   OPENGATHER_ALLOW_TEST_MODE_IN_PRODUCTION_BUILD: '1',
   DATABASE_URL: E2E_DATABASE_URL,
   SMTP_URL,
+  PUBLIC_URL: `http://127.0.0.1:${PORT}`,
+  AUTH_REQUESTS_PER_IP_PER_MINUTE: '500',
+  AUTH_RESEND_DELAY_SECONDS: '8',
 };
 // A second server in real production mode proves diagnostics are denied over HTTP.
 const production = {
@@ -16,6 +22,9 @@ const production = {
   SMTP_URL,
   MAIL_FROM: 'OpenGather <no-reply@opengather.localhost>',
   MAIL_DIAGNOSTIC_TO: 'diagnostics@opengather.localhost',
+  PUBLIC_URL: `http://127.0.0.1:${PRODUCTION_PORT}`,
+  // A throwaway value for this local test server only; production deployments supply their own secret.
+  AUTH_SECRET: 'e2e-production-mode-secret-not-a-real-credential',
 };
 
 // Runs the production build (pnpm build first) plus a real worker against a disposable database.

@@ -9,26 +9,27 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 | P0-T01 (FND-001..003) | done |
 | P0-T02 (FND-004..007) | done. FND-005 proved by hosted PR run 41245339700. |
 | P0-T03 (FND-008..010) | done. Hosted CI on pull request 2 passed at `01de150` ([run 41324881321](https://github.com/TeddyJubu/opengather/actions/runs/41324881321)). |
+| P1-T01 (AUTH-001..003) | done on branch `claude/p1-t01-auth-1578e6`, pull request open, not merged. Better Auth email codes, event-scoped guest sessions, account claim, minimal invitation core (ADR-027). |
 | P0-GATE | done. Every ROADMAP P0 gate item has evidence (`tasks/backlog.json` P0-GATE `gate_items`). Investigations 1, 3 and 4 closed (ADR-025, ADR-024, ADR-023); investigation 5 moved to P1-T05 by owner decision (DECISIONS.md CC-001). Fresh review fixes R1, R2, R4..R7 landed with tests. |
 
-## Last verification (actually run)
+## Last verification (actually run, P1-T01, on top of `cbe5a2e`)
 
 | Command | Exit | Artifact |
 |---|---|---|
-| `pnpm quality:check` on unmodified `ad348dc` (gate audit) | 0 | artifacts/p0-gate/quality-check-audit.log |
-| `pnpm verify:task -- P0-T01`, `P0-T02`, `P0-T03` on `ad348dc` | 0, 0, 0 | artifacts/p0-gate/verify-P0-T01.log, verify-P0-T02.log, verify-P0-T03.log |
-| Cited commits and CI runs (`git cat-file`, `gh run view`) | 0 | artifacts/p0-gate/cited-evidence.log |
-| `pnpm quality:check` after the gate changes | 0 | artifacts/p0-gate/quality-check.log |
-| `pnpm verify:task -- P0-GATE` before the owner decision | 1 (by design: blocker recorded) | artifacts/p0-gate/verify-P0-GATE.log |
-| `python3 scripts/validate_spec.py` after CC-001 | 0 | artifacts/p0-gate/spec-check-cc001.log |
-| `pnpm verify:task -- P0-GATE` after CC-001 | 0 | artifacts/p0-gate/verify-gate-cc001.log |
-| `pnpm quality:check` after the PR 3 review fixes | 0 | artifacts/p0-gate/quality-check-pr3-review.log |
-| `python3 scripts/validate_spec.py` after the PR 3 review fixes | 0 | artifacts/p0-gate/spec-check-pr3-review.log |
-| `pnpm verify:task -- P0-GATE` after the PR 3 review fixes | 1, 1, then 0 (a chain leak fixed in the test, then a one-off 9.7s lint timing outlier) | artifacts/p0-gate/verify-gate-pr3-review-chain-leak.log, verify-gate-pr3-review-lint-timeout.log, artifacts/verify/P0-GATE.json |
+| `pnpm quality:check` run 1 | 1 (2 auth-code mail waits timed out once: the worker fetched no sign-in job for about 40 s; not reproduced since) | artifacts/p1-t01/quality-check.log |
+| `pnpm exec vitest run --project integration` (rerun) | 0 | artifacts/p1-t01/integration-rerun-1.log |
+| `pnpm quality:check` run 2 | 1 (local e2e database held the pre-regeneration migration 0001; reset with `recreateDatabase`) | artifacts/p1-t01/quality-check-2.log |
+| `pnpm quality:check` run 3 | 1 (`audit:deps`: better-auth's optional drizzle-kit peer on a production path; removed by pnpm override) | artifacts/p1-t01/quality-check-3.log |
+| `pnpm quality:check` run 4 (commit 29a6977) | 0 | artifacts/p1-t01/quality-check-4.log |
+| `pnpm quality:check` run 5 (after the PR 4 review fixes) | 0 | artifacts/p1-t01/quality-check-5.log |
+| `pnpm verify:task -- P1-T01` | 0 | artifacts/verify/P1-T01.json, artifacts/p1-t01/verify-P1-T01.log |
+| `python3 scripts/validate_spec.py` | 0 | artifacts/p1-t01/spec-check.log |
+| Negative controls on `tests/guest-auth-scope.int.test.ts` | 1, 1 (by design: 3 and 11 failures) | artifacts/p1-t01/negative-no-invitation-check.log, negative-no-allowlist.log |
+| Negative control: budget lock removed (`tests/auth-code.int.test.ts`) | 1 (by design: 2 failures) | artifacts/p1-t01/negative-no-budget-lock.log |
 
 ## Next action
 
-1. Start P1-T01 (AUTH-001..003); P0-GATE is done. It should turn `tests/fixtures/guest-auth/spike.ts` into the production module (ADR-024 constraints) with reviewed Drizzle migrations.
+1. Owner: review and merge the P1-T01 pull request, then record its hosted CI run as `ci_run` evidence on P1-T01 and AUTH-001..003. Then start P1-T02 (AUTH-004..006, session management), which also owns a shorter guest-session lifetime.
 2. P1-T05 owns bounded investigation 5 (CC-001): capture phone-size screenshots of the real invitation/editor/RSVP flow and get the owner's review before the theme set grows past the first theme. Record it as `{"kind": "owner_review", "owner_review": "investigation-5", ...}` evidence; `verify:task -- P1-T05` fails until it exists.
 
 ## Proposed follow-ups (not yet tasks)
@@ -39,13 +40,17 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 ## Known limits carried forward
 
 - `Runtime.transaction` (ADR-023) is the only supported way to enqueue a job together with business rows. Set each queue's `expireInSeconds` to its handler's real bound. Crash recovery takes that interval plus up to about 60s for pg-boss to detect the expired claim (the longer of `superviseIntervalSeconds` and `monitorIntervalSeconds`, both 60s by default), so about 960s with the 900s default.
-- The guest-scope mechanism (ADR-024) lives in `tests/fixtures/guest-auth/`; Better Auth is a root dev dependency until P1-T01.
+- Auth (ADR-027) residual risks: the instance-wide code cap is not serialised across addresses (a few extra codes under concurrency; per-network and per-address budgets are atomic); plus-addressing spreads one inbox across addresses (bounded by the instance cap); a network can spend one challenge's 5 attempts; a stranger who verifies their own address at a link gets a rightless `auth_users` row; `auth_code_requests` is pruned on write after 24 hours until a retention job exists.
+- Production needs `AUTH_TRUSTED_PROXIES` when the reverse proxy appends `X-Forwarded-For`; otherwise every client shares one budget (docs/OPERATIONS.md).
+- `pnpm-workspace.yaml` overrides `better-auth>drizzle-kit` to `-` (a CLI-only optional peer). Re-check it on each better-auth upgrade.
+- Intermittent: in one of four full runs, the in-process test worker in `tests/auth-code.int.test.ts` fetched no sign-in job for about 40 s at the start of the file, so 2 mail waits timed out. The jobs were later deleted by the queue-reset test, so the cause is unknown. The test now reports each delivery job's state on timeout; if it recurs, start from that output (fetch never happened vs. a stuck handler).
+- Anyone who ran this branch before migration 0001 was regenerated must reset the local `opengather_e2e` database (`recreateDatabase`); CI starts fresh.
 - The FND-003 lint boundary is pattern-based; dynamic `import()` built from a string is a code-review concern.
 - `/system`'s static loading shell ships in the 404 payload. The source is public and no status data leaks; the e2e test asserts that.
 - Layer waivers live in `tasks/test-contracts.json` (`layer_coverage`). Reviewers should challenge them. Current waivers: AT-FND-002 authorization, AT-FND-006 integration and authorization, AT-FND-007 unit and authorization.
 - `recreateDatabase` guards by database name only (the URL is a test constant).
 - No branch protection on `main`: a pull request can edit the workflow or `scripts/osv-diff.mjs` to pass its own checks (ADR-020). Required checks on a private repository need a paid GitHub plan or a public repository.
-- Seed users and events are data only (`packages/test-support/src/seed.ts`); there are no users or events tables yet. P1-T01 (auth) and P1-T04 (events) should insert them so later tests share the same world.
+- Seed users and events are data only (`packages/test-support/src/seed.ts`). P1-T01 added users and events tables but did not insert the seed rows; P1-T04 (events) should insert them so later tests share the same world.
 - Seed phone numbers are syntactically valid and may be real subscribers. The task that adds SMS/WhatsApp must add a domain-level guard refusing `FIXTURE_PHONE_NUMBERS` outside production (adapters cannot import test-support).
 - Skipped-hour (spring-forward gap) local times are not seeded; local-to-UTC conversion and its rejection of nonexistent times belong to CAL-02.
 - The design system is reviewed by the agent only. DESIGN_SPEC's owner design gate applies to the first invitation/editor/RSVP slice. There is no theme toggle (system preference only) until AUTH-010 display settings.

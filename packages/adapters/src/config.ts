@@ -1,6 +1,7 @@
+import { isIP } from 'node:net';
 import { z } from 'zod';
 import { resolveMode } from '@opengather/db';
-import { PRODUCT_NAME, type DeploymentMode } from '@opengather/domain';
+import { DEFAULT_AUTH_LIMITS, PRODUCT_NAME, type AuthLimits, type DeploymentMode } from '@opengather/domain';
 
 // Loopback defaults matching infra/compose.yaml, so a clean checkout runs without a .env file.
 const LOCAL = {
@@ -9,6 +10,19 @@ const LOCAL = {
   MAIL_FROM: `${PRODUCT_NAME} <no-reply@opengather.localhost>`,
   MAIL_DIAGNOSTIC_TO: 'diagnostics@opengather.localhost',
   MAIL_CAPTURE_UI_URL: 'http://127.0.0.1:58025',
+  PUBLIC_URL: 'http://127.0.0.1:3210',
+  // Local modes only: production refuses to start without its own AUTH_SECRET.
+  AUTH_SECRET: 'opengather-local-development-secret-do-not-use-in-production',
+};
+
+const LIMIT_ENV: Record<keyof AuthLimits, string> = {
+  codeTtlSeconds: 'AUTH_CODE_TTL_SECONDS',
+  codeAttempts: 'AUTH_CODE_ATTEMPTS',
+  resendDelaySeconds: 'AUTH_RESEND_DELAY_SECONDS',
+  codesPerRecipientPerHour: 'AUTH_CODES_PER_RECIPIENT_PER_HOUR',
+  codesPerAddressPerHour: 'AUTH_CODES_PER_ADDRESS_PER_HOUR',
+  codesPerInstancePerHour: 'AUTH_CODES_PER_INSTANCE_PER_HOUR',
+  requestsPerIpPerMinute: 'AUTH_REQUESTS_PER_IP_PER_MINUTE',
 };
 
 export interface Config {
@@ -19,6 +33,12 @@ export interface Config {
   diagnosticRecipient: string;
   /** Local mail-capture inbox, shown to developers only. */
   mailCaptureUiUrl: string | null;
+  /** The origin browsers use; auth cookies and origin checks are bound to it. */
+  publicUrl: string;
+  authSecret: string;
+  authLimits: AuthLimits;
+  /** Reverse-proxy addresses or CIDR ranges whose X-Forwarded-For entries are stripped to find the client. */
+  trustedProxies: string[];
 }
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
@@ -32,8 +52,34 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
       MAIL_FROM: value('MAIL_FROM'),
       MAIL_DIAGNOSTIC_TO: value('MAIL_DIAGNOSTIC_TO').pipe(z.email()),
       MAIL_CAPTURE_UI_URL: local ? z.url().default(LOCAL.MAIL_CAPTURE_UI_URL) : z.url().optional(),
+      // Production serves auth cookies over HTTPS only; plain http is allowed for a loopback origin (local testing).
+      PUBLIC_URL: value('PUBLIC_URL').pipe(
+        z
+          .url({ protocol: /^https?$/ })
+          .refine(
+            (u) => local || u.startsWith('https://') || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(u),
+            'must use https',
+          ),
+      ),
+      AUTH_SECRET: value('AUTH_SECRET').pipe(z.string().min(32)),
+      // Better Auth only warns about a malformed entry and then ignores it, which would put every client behind the
+      // proxy into one rate-limit bucket. Refuse to start instead.
+      AUTH_TRUSTED_PROXIES: z
+        .string()
+        .default('')
+        .transform((v) =>
+          v
+            .split(',')
+            .map((p) => p.trim())
+            .filter(Boolean),
+        )
+        .refine((list) => list.every(isProxyEntry), 'each entry must be an IP address or CIDR range'),
     })
     .parse(env);
+  const limit = z.coerce.number().int().positive();
+  const authLimits = Object.fromEntries(
+    Object.entries(LIMIT_ENV).map(([k, name]) => [k, limit.default(DEFAULT_AUTH_LIMITS[k as keyof AuthLimits]).parse(env[name])]),
+  ) as unknown as AuthLimits;
   return {
     mode,
     databaseUrl: e.DATABASE_URL,
@@ -41,5 +87,16 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     mailFrom: e.MAIL_FROM,
     diagnosticRecipient: e.MAIL_DIAGNOSTIC_TO,
     mailCaptureUiUrl: local ? (e.MAIL_CAPTURE_UI_URL ?? null) : null,
+    publicUrl: e.PUBLIC_URL,
+    authSecret: e.AUTH_SECRET,
+    authLimits,
+    trustedProxies: e.AUTH_TRUSTED_PROXIES,
   };
+}
+
+function isProxyEntry(entry: string): boolean {
+  const [ip = '', prefix, ...rest] = entry.split('/');
+  const family = isIP(ip);
+  if (!family || rest.length) return false;
+  return prefix === undefined || (/^\d+$/.test(prefix) && Number(prefix) <= (family === 4 ? 32 : 128));
 }

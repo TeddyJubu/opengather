@@ -1,3 +1,5 @@
+import type { Tx } from '@opengather/db';
+
 export interface EmailMessage {
   to: string;
   subject: string;
@@ -13,4 +15,24 @@ export interface EmailPort {
 
 export interface JobQueue {
   enqueue(name: string, data: object): Promise<string>;
+}
+
+export type Transaction = <T>(fn: (tx: Tx, enqueue: (name: string, data: object) => Promise<string>) => Promise<T>) => Promise<T>;
+
+/** Reads the currently valid sign-in code for an address from the auth library, or null if none is valid. */
+export interface SignInCodes {
+  current(email: string): Promise<string | null>;
+}
+
+/** docs/SECURITY.md "Initial abuse budgets"; every value is configurable (loadConfig). */
+export interface AuthLimits {
+  codeTtlSeconds: number;
+  codeAttempts: number;
+  resendDelaySeconds: number;
+  /** Per address and requesting network. */
+  codesPerRecipientPerHour: number;
+  /** Per address across all networks: the email-bombing ceiling. */
+  codesPerAddressPerHour: number;
+  codesPerInstancePerHour: number;
+  requestsPerIpPerMinute: number;
 }

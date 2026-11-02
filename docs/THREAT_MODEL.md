@@ -44,7 +44,7 @@ FND-006. Written 2026-10-31, before any of the workflows below exist, so their s
 
 **Verification:** SEC-03, SEC-04, SEC-06
 
-**Status:** planned. No guest-link workflow exists yet. The guest-scope spike (P0 investigation 3) is closed by ADR-024 (`tests/guest-auth-scope.int.test.ts`); INV-001 builds on that mechanism.
+**Status:** in progress. AUTH-002 (P1-T01, ADR-027): an invitation link names the event but authenticates nobody; a verified email code plus a server-side invitation lookup grants a session scoped to that one event, and every RSVP rechecks the invitation (`tests/guest-auth-scope.int.test.ts`, `tests/guest-rsvp.int.test.ts`). No invitation tokens exist yet; INV-001 adds them on this mechanism.
 
 ## 2. Authentication
 
@@ -70,7 +70,7 @@ FND-006. Written 2026-10-31, before any of the workflows below exist, so their s
 
 **Verification:** SEC-04, SEC-06
 
-**Status:** planned. No authentication exists yet; every request is anonymous.
+**Status:** in progress. AUTH-001..003 (P1-T01, ADR-027): Better Auth email codes with PostgreSQL-backed per-address and per-network budgets, identical answers for known and unknown addresses, guest sessions limited to one event, deny-by-default endpoint allowlist, and an explicit account claim without merging (`tests/auth-code.int.test.ts`, `tests/guest-auth-scope.int.test.ts`, `tests/account-claim.int.test.ts`). Session revocation (AUTH-004), email change and recent-authentication rules remain planned.
 
 ## 3. Private venues
 
