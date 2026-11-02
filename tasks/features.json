@@ -259,6 +259,16 @@
           "command": "pnpm verify:task -- P1-T01",
           "exit_code": 0,
           "commit": "Working tree on top of 29a6977 (PR 4 review fixes); committed together with this evidence."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-02T17:30:10Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 4",
+          "summary": "AUTH-001 contract tests passed in hosted CI (full pnpm quality:check) on pull request 4 at 5b69866; also green on main at merge commit dbeef1f (run 41426655787).",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41407215496",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41407215496",
+          "exit_code": 0,
+          "commit": "5b69866"
         }
       ]
     },
@@ -279,6 +289,16 @@
           "command": "pnpm verify:task -- P1-T01",
           "exit_code": 0,
           "commit": "Working tree on top of 29a6977 (PR 4 review fixes); committed together with this evidence."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-02T17:30:10Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 4",
+          "summary": "AUTH-002 contract tests passed in hosted CI (full pnpm quality:check) on pull request 4 at 5b69866; also green on main at merge commit dbeef1f (run 41426655787).",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41407215496",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41407215496",
+          "exit_code": 0,
+          "commit": "5b69866"
         }
       ]
     },
@@ -299,6 +319,16 @@
           "command": "pnpm verify:task -- P1-T01",
           "exit_code": 0,
           "commit": "Working tree on top of 29a6977 (PR 4 review fixes); committed together with this evidence."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-02T17:30:10Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 4",
+          "summary": "AUTH-003 contract tests passed in hosted CI (full pnpm quality:check) on pull request 4 at 5b69866; also green on main at merge commit dbeef1f (run 41426655787).",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41407215496",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41407215496",
+          "exit_code": 0,
+          "commit": "5b69866"
         }
       ]
     },

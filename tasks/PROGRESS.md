@@ -15,7 +15,7 @@
 
 | Task | Features | Status | Evidence |
 |---|---|---|---|
-| P1-T01 | AUTH-001, AUTH-002, AUTH-003 | done | `pnpm quality:check` exit 0 (184 unit, 111 integration, 37 e2e, 16 axe; prod audit clean), `pnpm verify:task -- P1-T01` exit 0 (29 unit, 58 integration, 7 e2e, 8 axe, 0 skipped, no waivers), `python3 scripts/validate_spec.py` exit 0. Negative controls: no invitation check fails 3 scope tests, no endpoint allowlist fails 11. Screenshots reviewed at 375 px. Fresh-context review: 1 important, 4 moderate, 4 low findings and 6 test gaps, all fixed with tests or answered (ADR-027). PR 4 bot review: 12 of 14 findings fixed (including an atomic code budget), 2 declined with reasons. Logs in `artifacts/p1-t01/`. Hosted CI runs on the pull request. |
+| P1-T01 | AUTH-001, AUTH-002, AUTH-003 | done | `pnpm quality:check` exit 0 (184 unit, 111 integration, 37 e2e, 16 axe; prod audit clean), `pnpm verify:task -- P1-T01` exit 0 (29 unit, 58 integration, 7 e2e, 8 axe, 0 skipped, no waivers), `python3 scripts/validate_spec.py` exit 0. Negative controls: no invitation check fails 3 scope tests, no endpoint allowlist fails 11. Screenshots reviewed at 375 px. Fresh-context review: 1 important, 4 moderate, 4 low findings and 6 test gaps, all fixed with tests or answered (ADR-027). PR 4 bot review: 12 of 14 findings fixed (including an atomic code budget), 2 declined with reasons. Logs in `artifacts/p1-t01/`. Pull request 4 merged at `dbeef1f`; hosted CI succeeded on the final PR head `5b69866` ([run 41407215496](https://github.com/TeddyJubu/opengather/actions/runs/41407215496)) and on `main` after the merge ([run 41426655787](https://github.com/TeddyJubu/opengather/actions/runs/41426655787)). |
 
 ## What exists and runs
 

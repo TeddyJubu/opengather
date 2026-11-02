@@ -9,7 +9,7 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 | P0-T01 (FND-001..003) | done |
 | P0-T02 (FND-004..007) | done. FND-005 proved by hosted PR run 41245339700. |
 | P0-T03 (FND-008..010) | done. Hosted CI on pull request 2 passed at `01de150` ([run 41324881321](https://github.com/TeddyJubu/opengather/actions/runs/41324881321)). |
-| P1-T01 (AUTH-001..003) | done on branch `claude/p1-t01-auth-1578e6`, pull request open, not merged. Better Auth email codes, event-scoped guest sessions, account claim, minimal invitation core (ADR-027). |
+| P1-T01 (AUTH-001..003) | done. Pull request 4 merged to `main` at `dbeef1f` (2026-11-02). Hosted CI passed on the final PR head `5b69866` ([run 41407215496](https://github.com/TeddyJubu/opengather/actions/runs/41407215496)) and on `main` after the merge ([run 41426655787](https://github.com/TeddyJubu/opengather/actions/runs/41426655787)). Better Auth email codes, event-scoped guest sessions, account claim, minimal invitation core (ADR-027). |
 | P0-GATE | done. Every ROADMAP P0 gate item has evidence (`tasks/backlog.json` P0-GATE `gate_items`). Investigations 1, 3 and 4 closed (ADR-025, ADR-024, ADR-023); investigation 5 moved to P1-T05 by owner decision (DECISIONS.md CC-001). Fresh review fixes R1, R2, R4..R7 landed with tests. |
 
 ## Last verification (actually run, P1-T01, on top of `cbe5a2e`)
@@ -29,7 +29,7 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 
 ## Next action
 
-1. Owner: review and merge the P1-T01 pull request, then record its hosted CI run as `ci_run` evidence on P1-T01 and AUTH-001..003. Then start P1-T02 (AUTH-004..006, session management), which also owns a shorter guest-session lifetime.
+1. Start P1-T02 (AUTH-004..006, session management), which also owns a shorter guest-session lifetime. (P1-T01's hosted CI runs are recorded as `ci_run` evidence on P1-T01, AUTH-001..003 and AT-AUTH-001..003.)
 2. P1-T05 owns bounded investigation 5 (CC-001): capture phone-size screenshots of the real invitation/editor/RSVP flow and get the owner's review before the theme set grows past the first theme. Record it as `{"kind": "owner_review", "owner_review": "investigation-5", ...}` evidence; `verify:task -- P1-T05` fails until it exists.
 
 ## Proposed follow-ups (not yet tasks)

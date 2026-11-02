@@ -1119,6 +1119,26 @@
           "command": "independent static review of the P1-T01 auth and permission diff",
           "exit_code": 0,
           "commit": "Working tree on top of cbe5a2e (P1-T01); committed together with this evidence."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-02T17:30:10Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 4",
+          "summary": "Hosted pull-request run succeeded at 5b69866, the final PR 4 head (after the review fixes). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review (OSV-Scanner lockfile diff) passed with the Better Auth dependencies and the better-auth>drizzle-kit override.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41407215496",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41407215496",
+          "exit_code": 0,
+          "commit": "5b69866"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-02T17:30:10Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 4)",
+          "summary": "Hosted push run on main succeeded at merge commit dbeef1f (PR 4 merged 2026-11-02T10:10:34Z). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41426655787",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41426655787",
+          "exit_code": 0,
+          "commit": "dbeef1f"
         }
       ],
       "blockers": [],
