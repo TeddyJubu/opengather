@@ -9,7 +9,7 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 | P0-T01 (FND-001..003) | done |
 | P0-T02 (FND-004..007) | done. FND-005 proved by hosted PR run 41245339700. |
 | P0-T03 (FND-008..010) | done. Hosted CI on pull request 2 passed at `01de150` ([run 41324881321](https://github.com/TeddyJubu/opengather/actions/runs/41324881321)). |
-| P0-GATE | **blocked** on bounded investigation 5 (design slice), an owner decision. Everything else in the ROADMAP P0 gate has evidence (`tasks/backlog.json` P0-GATE `gate_items`). Investigations 1, 3 and 4 closed (ADR-025, ADR-024, ADR-023); fresh review fixes R1, R2, R4..R7 landed with tests. |
+| P0-GATE | done. Every ROADMAP P0 gate item has evidence (`tasks/backlog.json` P0-GATE `gate_items`). Investigations 1, 3 and 4 closed (ADR-025, ADR-024, ADR-023); investigation 5 moved to P1-T05 by owner decision (DECISIONS.md CC-001). Fresh review fixes R1, R2, R4..R7 landed with tests. |
 
 ## Last verification (actually run)
 
@@ -19,12 +19,14 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 | `pnpm verify:task -- P0-T01`, `P0-T02`, `P0-T03` on `ad348dc` | 0, 0, 0 | artifacts/p0-gate/verify-P0-T0N.log |
 | Cited commits and CI runs (`git cat-file`, `gh run view`) | 0 | artifacts/p0-gate/cited-evidence.log |
 | `pnpm quality:check` after the gate changes | 0 | artifacts/p0-gate/quality-check.log |
-| `pnpm verify:task -- P0-GATE` | 1 (by design: blocker recorded) | artifacts/verify/P0-GATE.json |
+| `pnpm verify:task -- P0-GATE` before the owner decision | 1 (by design: blocker recorded) | artifacts/p0-gate/verify-P0-GATE.log |
+| `python3 scripts/validate_spec.py` after CC-001 | 0 | artifacts/p0-gate/spec-check-cc001.log |
+| `pnpm verify:task -- P0-GATE` after CC-001 | 0 | artifacts/verify/P0-GATE.json, artifacts/p0-gate/verify-gate-cc001.log |
 
 ## Next action
 
-1. **Owner:** decide investigation 5. Either (a) move it into the first P1 invitation/editor/RSVP slice, whose owner screenshot review is already the P1 exit criterion, or (b) keep it in P0 and ask for a static mobile design prototype to review now. On (a), record the change in DECISIONS.md, clear the P0-GATE blocker and re-run `pnpm verify:task -- P0-GATE`.
-2. P1-T01 (AUTH-001..003) depends on P0-GATE. Do not start it until the gate is done. When it starts, it should turn `tests/fixtures/guest-auth/spike.ts` into the production module (ADR-024 constraints) with reviewed Drizzle migrations.
+1. Start P1-T01 (AUTH-001..003); P0-GATE is done. It should turn `tests/fixtures/guest-auth/spike.ts` into the production module (ADR-024 constraints) with reviewed Drizzle migrations.
+2. P1-T05 owns bounded investigation 5 (CC-001): capture phone-size screenshots of the real invitation/editor/RSVP flow and get the owner's review before the theme set grows past the first theme. Record it as `{"kind": "owner_review", "owner_review": "investigation-5", ...}` evidence; `verify:task -- P1-T05` fails until it exists.
 
 ## Proposed follow-ups (not yet tasks)
 
@@ -56,4 +58,4 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 
 ## Outstanding owner decisions
 
-Working name and license (AGPL-3.0-only recommended; note the LGPL libvips item in docs/VERSIONS.md), git init/first commit, hosting, real email sender, payments, messaging, native accounts, branch protection. Investigation 5 (design slice) blocks P0-GATE.
+Working name and license (AGPL-3.0-only recommended; note the LGPL libvips item in docs/VERSIONS.md), git init/first commit, hosting, real email sender, payments, messaging, native accounts, branch protection. Investigation 5 (design slice) review, owned by P1-T05.

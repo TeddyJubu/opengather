@@ -144,6 +144,18 @@ describe('verify:task', () => {
     expect(output).not.toContain('$ pnpm exec vitest');
   });
 
+  it('holds an owner-review criterion open until its review evidence is recorded', () => {
+    const review = { criterion: 'owner judges the design slice', owner_review: 'investigation-5' };
+    const pending = verifyFixture('FIXTURE-REVIEW', [], [review]);
+    expect(pending.status).toBe(1);
+    expect(pending.output).toContain('Awaiting owner review: investigation-5');
+    expect(pending.output).not.toContain('has no test contract');
+    const recorded = verifyFixture('FIXTURE-REVIEW', [], [review], {
+      fields: { evidence: [{ kind: 'owner_review', owner_review: 'investigation-5' }] },
+    });
+    expect(recorded.output).not.toContain('Awaiting owner review');
+  });
+
   it('fails when a mapped file is never collected, even if another file in the run passes', () => {
     const dir = join(root, `node_modules/.og-fixture-${process.pid}`);
     const ghost = relative(root, join(dir, 'ghost.unit.test.ts'));

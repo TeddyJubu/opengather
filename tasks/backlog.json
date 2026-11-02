@@ -578,7 +578,7 @@
       "phase": "P0",
       "kind": "phase_gate",
       "title": "P0 independent acceptance gate",
-      "status": "blocked",
+      "status": "done",
       "feature_ids": [],
       "depends_on": [
         "P0-T01",
@@ -694,22 +694,41 @@
           "recorded_at": "2026-11-01T18:35:00Z",
           "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
           "summary": "verify:task P0-GATE: P0-T01, P0-T02 and P0-T03 re-verified (all passed); the gate's own tests passed (39 unit, 33 integration, 6 e2e, 0 skipped). Exit 1 solely because the investigation 5 blocker is recorded. This is the expected result while the gate is blocked, not a pass.",
-          "artifact_path": "artifacts/verify/P0-GATE.json",
+          "artifact_path": "artifacts/p0-gate/verify-P0-GATE.log",
           "command": "pnpm verify:task -- P0-GATE",
           "exit_code": 1,
           "commit": "Working tree on top of ad348dc (main after PR 2); committed together with this evidence."
-        }
-      ],
-      "blockers": [
+        },
         {
-          "summary": "Bounded P0 investigation 5 (design slice) is open: no real mobile invitation/editor/RSVP flow exists and no owner visual review has happened.",
-          "reason": "DECISIONS.md lists it as a bounded P0 investigation; the flow needs P1 scope (auth AUTH-001..003, events, invitations), and the visual review is a human gate (ROADMAP 'Human gates').",
-          "evidence": "docs/DECISIONS.md 'Bounded P0 investigations' item 5; docs/ROADMAP.md P1 exit already requires 'owner reviews screenshots'.",
-          "required": "Owner decision under change control: either (a) move investigation 5 into the first P1 invitation/editor/RSVP slice, whose owner screenshot review is the P1 exit criterion, so P0-GATE can close; or (b) keep it in P0 and have the agent build a static mobile design prototype now for the owner to review.",
-          "owner": "Project owner",
-          "next_action": "Owner chooses (a) or (b). On (a), record the change in DECISIONS.md, clear this blocker and re-run pnpm verify:task -- P0-GATE."
+          "kind": "decision",
+          "recorded_at": "2026-11-02T03:00:00Z",
+          "environment": "Tracker and docs only",
+          "summary": "Owner chose to move bounded investigation 5 (design slice) to P1 (relayed by the coordinating session). Recorded as docs/DECISIONS.md CC-001; P1-T05 owns it as an owner_review acceptance criterion; the P0-GATE blocker is removed. Investigation 5 is not satisfied in P0.",
+          "artifact_path": "docs/DECISIONS.md",
+          "commit": "Working tree on top of 50536e2 (PR 3); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T03:00:30Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "Spec validator after CC-001: no errors.",
+          "artifact_path": "artifacts/p0-gate/spec-check-cc001.log",
+          "command": "python3 scripts/validate_spec.py",
+          "exit_code": 0,
+          "commit": "Working tree on top of 50536e2 (PR 3); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T03:07:29Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "verify:task P0-GATE after CC-001: P0-T01, P0-T02 and P0-T03 re-verified (all passed); the gate's own tests passed (39 unit, 34 integration incl. the new owner_review tracker test, 6 e2e, 0 skipped); no problems recorded.",
+          "artifact_path": "artifacts/verify/P0-GATE.json",
+          "command": "pnpm verify:task -- P0-GATE",
+          "exit_code": 0,
+          "commit": "Working tree on top of 50536e2 (PR 3); committed together with this evidence."
         }
       ],
+      "blockers": [],
       "review": {
         "status": "passed",
         "findings": [
@@ -842,8 +861,8 @@
         },
         {
           "item": "Verified technical decisions: investigation 5 (design slice with visual review)",
-          "evidence": "Not done: needs a real mobile invitation/editor/RSVP flow and the owner's visual review.",
-          "status": "blocked"
+          "evidence": "Moved to P1-T05 by owner decision on 2026-11-02 (docs/DECISIONS.md CC-001); P1-T05 holds it as an owner_review acceptance criterion. Not satisfied in P0.",
+          "status": "moved"
         }
       ]
     },
@@ -1131,6 +1150,10 @@
           "feature_id": "EVT-006",
           "criterion": "Provide at least 12 original preset themes and readable title-font choices with live mobile/desktop preview.",
           "test_contract_id": "AT-EVT-006"
+        },
+        {
+          "criterion": "Bounded investigation 5 (moved from P0 by CC-001): the owner has reviewed screenshots of one real mobile invitation/editor/RSVP flow with original assets (host editing a draft, the invitation as a guest sees it on a phone, guest verification and RSVP) before the theme set expands beyond the first theme, and the review is recorded as owner_review evidence.",
+          "owner_review": "investigation-5"
         }
       ],
       "implementation_checklist": [

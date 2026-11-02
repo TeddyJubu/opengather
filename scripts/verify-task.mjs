@@ -3,6 +3,7 @@
 // Resolves the task's acceptance contracts to their implemented test paths, runs them with the right runner,
 // and reports passed/failed per contract. Fails on: a contract with no tests, a required layer with neither tests nor a
 // recorded waiver, an acceptance criterion without a contract, any skipped test, or a runner that ran zero tests.
+// A criterion carrying `owner_review` needs a matching `{kind: "owner_review", owner_review}` evidence entry instead.
 // A phase gate (kind "phase_gate") has no feature contracts. It runs its own `gate_test_paths`, re-verifies every
 // dependency now (each must be done), and fails while any blocker is recorded on it.
 import { spawnSync } from 'node:child_process';
@@ -99,9 +100,13 @@ const run = (argv, env = {}) => {
 
 const isGate = task.kind === 'phase_gate';
 const problems = [];
-if (!isGate)
-  for (const a of task.acceptance)
-    if (!a.test_contract_id) problems.push(`Acceptance criterion has no test contract: ${a.criterion}`);
+for (const a of task.acceptance) {
+  // A human gate (ROADMAP "Human gates") is met only by a recorded owner_review evidence entry, never by a test.
+  if (a.owner_review) {
+    if (!(task.evidence ?? []).some((e) => e.kind === 'owner_review' && e.owner_review === a.owner_review))
+      problems.push(`Awaiting owner review: ${a.owner_review}`);
+  } else if (!isGate && !a.test_contract_id) problems.push(`Acceptance criterion has no test contract: ${a.criterion}`);
+}
 const mapped = isGate
   ? [{ id: taskId, implemented_test_paths: task.gate_test_paths ?? [] }]
   : task.acceptance

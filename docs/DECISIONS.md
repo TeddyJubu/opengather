@@ -28,7 +28,7 @@ The agent must record sources, supported versions, findings, test evidence and a
 2. **Dependency compatibility:** Pin maintained stable Next.js/React, Node LTS, PostgreSQL, Drizzle, auth, job queue, UI and test versions after checking actual compatibility and advisories. Do not choose a prerelease merely because it is newer.
 3. **Guest auth scope:** Build a small real verification/session test. Prove a guest internal identity cannot access full-account or other-event capabilities. Use supported library extensibility, not custom cryptography. Record any UX/implementation constraint.
 4. **Durable jobs:** Prove business commit/outbox dispatch/retry recovery with a worker crash. Pick supported pg-boss transaction/connection integration or the explicit outbox dispatcher; no undocumented internal APIs.
-5. **Design slice:** Implement one real mobile invitation/editor/RSVP flow with original assets and obtain a visual review before expanding themes/screens.
+5. **Design slice:** Implement one real mobile invitation/editor/RSVP flow with original assets and obtain a visual review before expanding themes/screens. *Moved to P1-T05 by change CC-001 (2026-11-02); the requirement is unchanged.*
 
 ## Owner decisions before external activation
 
@@ -63,7 +63,7 @@ The agent must record sources, supported versions, findings, test evidence and a
 | ADR-025 | Investigation 1 (fork versus build) resolved: **independent implementation, no code reused.** Convite has no tests and leaks guest contact data; Cactoide has no tests, racy capacity and no time zones; Hi.Events is PHP/Laravel ticketing with a Section 7(b) "Powered by Hi.Events" footer requirement, proprietary `ee/` features and a generative-AI dependency; Gathio is MongoDB. | `docs/investigations/fork-vs-build.md` (exact SHAs, sources, method). Any later copied code needs file-level provenance, original notices and a license-compatibility check. |
 | ADR-026 | Every response carries a baseline CSP (`frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`. | `e2e/production.e2e.ts`. Script and style sources need per-request nonces for Next's inline scripts; add them with the first user-content feature (docs/SECURITY.md XSS row). |
 
-Bounded P0 investigations: 1, 2, 3 and 4 are resolved (ADR-025, ADR-014, ADR-024, ADR-023). **5 (design slice) is open** and blocks P0-GATE: it needs a real mobile invitation/editor/RSVP flow and the owner's visual review (tasks/backlog.json P0-GATE blockers).
+Bounded P0 investigations: 1, 2, 3 and 4 are resolved (ADR-025, ADR-014, ADR-024, ADR-023). 5 (design slice) moved to P1-T05 by owner decision (change CC-001 below); it no longer blocks P0-GATE.
 
 The spec validator (`scripts/validate_spec.py`) now skips `node_modules`, `.next` and `artifacts` when checking Markdown links. Vendored package READMEs are not specification documents. The checks on specification files are unchanged.
 
@@ -72,3 +72,7 @@ The spec validator (`scripts/validate_spec.py`) now skips `node_modules`, `.next
 A requirement may change when its acceptance criteria are contradictory, unsafe, unsupported or no longer valuable. Record the problem, evidence, proposed behavior, affected IDs/tests, migration impact and owner decision where scope changes materially. Never erase the original requirement silently or relabel a blocked feature as delivered.
 
 Keep this log compact. The current decision belongs here; the full debugging transcript does not.
+
+| ID | Change | Problem and evidence | Affected IDs and tests | Owner decision |
+|---|---|---|---|---|
+| CC-001 | Bounded P0 investigation 5 (design slice) moves from P0-GATE to the first P1 slice where the mobile invitation/editor/RSVP flow exists: P1-T05, before the theme set expands (EVT-006). The requirement text above is unchanged. | A real flow needs P1 scope (AUTH-001..003, EVT-001..006), and the visual review is a human gate. The P1 exit criterion (docs/ROADMAP.md) already requires the owner's screenshot review, so P0 needs no throwaway prototype. | P0-GATE blocker removed. P1-T05 gains an `owner_review: investigation-5` criterion, which `verify:task` holds open until an `owner_review` evidence entry is recorded (tests/tracker.int.test.ts). No migration impact. | Project owner chose "Move it to P1", recorded 2026-11-02. |
