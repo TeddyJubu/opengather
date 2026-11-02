@@ -73,7 +73,7 @@ for (const viewport of [
       await noViolations(page, 'notifications empty mutes');
       await page.goto(`/e/${slug}`);
       await page.getByRole('button', { name: 'Mute this event' }).click();
-      await expect(page.getByRole('button', { name: 'Unmute this event' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Mute this event', pressed: true })).toBeVisible();
       await noViolations(page, 'event muted');
       await page.goto('/settings/notifications');
       await page.getByRole('group', { name: 'Events' }).getByLabel('Email').uncheck();

@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import type { ProfileErrors, ProfileField, ProfileForm, ProfileRules, PublicProfile } from '@/server/settings';
 import { ErrorSummary } from '@/ui/error-summary';
@@ -89,6 +90,7 @@ export function ProfileEditor({
   initialPreview: PublicProfile | null;
   rules: ProfileRules;
 }) {
+  const router = useRouter();
   const [f, setF] = useState<ProfileForm>({
     ...initial,
     socialLinks: [...initial.socialLinks, '', '', '', '', ''].slice(0, LIMITS.links),
@@ -119,6 +121,8 @@ export function ProfileEditor({
       setInvalidLinks([]);
       setPreview(r.preview);
       setMessage({ tone: 'ok', text: 'Profile saved.' });
+      // The photo section is server-rendered and needs a saved profile: refresh it, so a first save enables it.
+      router.refresh();
     } else if (r.status === 'invalid') {
       setErrors(r.errors);
       setInvalidLinks(r.invalidLinks);

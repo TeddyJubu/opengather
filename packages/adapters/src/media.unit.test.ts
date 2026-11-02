@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { createFileStorage } from './media.ts';
+import { assertPrivateStorage, createFileStorage } from './media.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'opengather-storage-unit-'));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -42,5 +42,17 @@ describe('createFileStorage', () => {
     mkdirSync(join(root, 'avatars', id, 'original'), { recursive: true });
     await expect(storage.put(`avatars/${id}/original`, new Uint8Array([1]))).rejects.toThrow();
     expect(readdirSync(join(root, 'avatars', id))).toEqual(['original']);
+  });
+});
+
+describe('assertPrivateStorage', () => {
+  const served = ['/srv/app/public', '/srv/app/.next'];
+  it('refuses a media root inside, or equal to, a web-served directory', () => {
+    for (const root of ['/srv/app/public', '/srv/app/public/media', '/srv/app/public/../public/x', '/srv/app/.next/cache'])
+      expect(() => assertPrivateStorage(root, served), root).toThrow(/web-served/);
+  });
+  it('accepts a root outside them, including a sibling whose name only starts the same', () => {
+    for (const root of ['/var/lib/opengather/media', '/srv/app/public-media', '/srv/app/data'])
+      expect(() => assertPrivateStorage(root, served), root).not.toThrow();
   });
 });

@@ -24,8 +24,17 @@ async function signIn(page: Page, address: string, nth = 1) {
   await expect(page).toHaveURL(/\/account$/);
 }
 
+/**
+ * A second device: another browser on another network (a documentation-range address, sent as the single
+ * X-Forwarded-For value the server reads without a proxy list). Same person, so a real phone would not share the
+ * laptop's per-network resend delay either.
+ */
 async function phone(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ viewport: { width: 375, height: 812 }, userAgent: PHONE_UA });
+  const context = await browser.newContext({
+    viewport: { width: 375, height: 812 },
+    userAgent: PHONE_UA,
+    extraHTTPHeaders: { 'x-forwarded-for': '203.0.113.7' },
+  });
   return { context, page: await context.newPage() };
 }
 
@@ -206,7 +215,7 @@ test('notification choices persist, and one event can be muted and unmuted', asy
   await page.goto(`/e/${slug}`);
   await page.getByRole('button', { name: 'Mute this event' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Muted. You will still get receipts' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Unmute this event' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Mute this event', pressed: true })).toBeVisible();
   await shot(page, '10-event-muted');
 
   await page.goto('/settings/notifications');
@@ -228,7 +237,7 @@ test('a guest confirmed for one invitation can mute it but cannot open settings'
   await page.getByLabel('6-digit code').fill(await codeFor(guest));
   await page.getByRole('button', { name: 'Confirm and open invitation' }).click();
   await page.getByRole('button', { name: 'Mute this event' }).click();
-  await expect(page.getByRole('button', { name: 'Unmute this event' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Mute this event', pressed: true })).toBeVisible();
 
   for (const path of ['/settings', '/settings/profile', '/settings/sessions', '/settings/notifications']) {
     await page.goto(path);
@@ -264,7 +273,7 @@ test('a photo is uploaded, cleaned of location data, shown only to its owner, an
   await page.getByLabel('Display name').fill('Photo person');
   await page.getByRole('button', { name: 'Save profile' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Profile saved.' })).toBeVisible();
-  await page.reload();
+  // No reload: saving the first profile makes the photo form available at once.
   await expect(page.getByText('No photo yet.')).toBeVisible();
 
   // Refused by its bytes: an SVG with a script, renamed to look like a JPEG.

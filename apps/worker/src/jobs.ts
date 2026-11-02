@@ -1,4 +1,4 @@
-import type { Runtime } from '@opengather/adapters';
+import type { Job, JobResult, Runtime } from '@opengather/adapters';
 import {
   AVATAR_JOB,
   DIAGNOSTIC_EMAIL_JOB,
@@ -8,6 +8,28 @@ import {
   deliverSignInCode,
   processAvatar,
 } from '@opengather/domain';
+
+// pg-boss's default worker takes one job per 2 s poll, so a person's sign-in code waited behind every code asked for
+// just before it (20 sign-ins: about 40 s). Fetch in batches and keep fetching while batches come back full; settle
+// each job on its own, so one failure is retried alone and never re-sends the rest of its batch.
+const BURST = { batchSize: 10, burstWhenBatchFull: true, perJobResults: true } as const;
+
+/** Runs each job in turn and reports each outcome. A failure stores only the error class and code (no message). */
+async function settleEach<T>(jobs: Job<T>[], run: (job: Job<T>) => Promise<unknown>): Promise<JobResult[]> {
+  const results: JobResult[] = [];
+  for (const job of jobs) {
+    try {
+      await run(job);
+      results.push({ id: job.id, status: 'completed' });
+    } catch (err) {
+      // A query error arrives wrapped by Drizzle, with the PostgreSQL code on its cause.
+      const e = err as { name?: unknown; code?: unknown; cause?: { code?: unknown } };
+      const output = { error: err instanceof Error ? err.name : 'unknown', code: e.code ?? e.cause?.code ?? null };
+      results.push({ id: job.id, status: 'failed', output });
+    }
+  }
+  return results;
+}
 
 export async function registerJobs(rt: Runtime): Promise<void> {
   await rt.ready();
@@ -19,13 +41,13 @@ export async function registerJobs(rt: Runtime): Promise<void> {
 }
 
 export async function registerSignInCodeJob(rt: Runtime): Promise<void> {
-  await rt.boss.work<{ requestId: string }>(SIGN_IN_CODE_JOB, async (jobs) => {
-    for (const job of jobs) await deliverSignInCode(rt.deps, WORKER, job.data.requestId);
-  });
+  await rt.boss.work<{ requestId: string }>(SIGN_IN_CODE_JOB, BURST, (jobs) =>
+    settleEach(jobs, (job) => deliverSignInCode(rt.deps, WORKER, job.data.requestId)),
+  );
 }
 
 export async function registerAvatarJob(rt: Runtime): Promise<void> {
-  await rt.boss.work<{ assetId: string }>(AVATAR_JOB, async (jobs) => {
-    for (const job of jobs) await processAvatar(rt.deps, WORKER, job.data.assetId);
-  });
+  await rt.boss.work<{ assetId: string }>(AVATAR_JOB, BURST, (jobs) =>
+    settleEach(jobs, (job) => processAvatar(rt.deps, WORKER, job.data.assetId)),
+  );
 }

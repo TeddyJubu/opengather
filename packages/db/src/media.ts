@@ -6,6 +6,17 @@ type Q = Db | Tx;
 export type MediaAssetRow = typeof mediaAssets.$inferSelect;
 
 // ---- Avatar media (AUTH-005, ADR-028). Rows are never hard-deleted while their owner exists: state 'deleted'. ----
+// Lock order, on every path: the per-person upload lock, then the profile row, then asset rows. One order means no
+// two avatar transactions can each hold what the other waits for.
+
+/** Locks the owner's profile row (the second lock in the order above). */
+export async function lockProfileRow(tx: Tx, userId: string): Promise<void> {
+  await tx.select({ id: profiles.userId }).from(profiles).where(eq(profiles.userId, userId)).for('update');
+}
+
+/** Newer by creation time, then by id: the same order `latestAvatarAsset` reports, so ties resolve identically. */
+const newer = (a: MediaAssetRow, b: MediaAssetRow) =>
+  a.createdAt.getTime() !== b.createdAt.getTime() ? a.createdAt > b.createdAt : a.id > b.id;
 
 /** Serialises one person's uploads, so the hourly budget check and the insert are atomic (as with sign-in codes). */
 export async function lockAvatarUploads(tx: Tx, userId: string): Promise<void> {
@@ -83,7 +94,7 @@ export async function adoptAvatar(tx: Tx, userId: string, assetId: string): Prom
   if (profile.current) {
     const current = await findMediaAsset(tx, profile.current);
     const candidate = await findMediaAsset(tx, assetId);
-    if (current && candidate && current.createdAt > candidate.createdAt) return assetId;
+    if (current && candidate && newer(current, candidate)) return assetId;
   }
   await tx.update(profiles).set({ avatarAssetId: assetId }).where(eq(profiles.userId, userId));
   return profile.current;

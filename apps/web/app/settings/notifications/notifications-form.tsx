@@ -82,7 +82,8 @@ export function NotificationsForm({
     <>
       <form onSubmit={save} className="grid gap-6" aria-busy={pending === 'prefs'}>
         {CATEGORIES.map((c) => (
-          <fieldset key={c.key} className="grid gap-2 rounded-md border border-border bg-surface p-4">
+          // Locked while saving: the answer replaces the choices, so an edit made meanwhile would be silently lost.
+          <fieldset key={c.key} disabled={pending !== null} className="grid gap-2 rounded-md border border-border bg-surface p-4">
             <legend className="px-1 font-semibold">{c.label}</legend>
             <p className="text-[0.9375rem] text-text-muted">{c.hint}</p>
             <div className="flex flex-wrap gap-x-6">

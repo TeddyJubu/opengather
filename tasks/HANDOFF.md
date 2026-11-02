@@ -13,7 +13,7 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 | P1-T02 (AUTH-004..006) | done in its pull request (branch `claude/p1-t02-sessions-8ba214`). Sessions (sign out one or everywhere, one-day guest lifetime), profile with a worker-sanitised avatar, notification preferences and per-event mute (ADR-028, ADR-029). Record hosted CI as `ci_run` evidence after the merge, as for P1-T01. |
 | P0-GATE | done. Every ROADMAP P0 gate item has evidence (`tasks/backlog.json` P0-GATE `gate_items`). Investigations 1, 3 and 4 closed (ADR-025, ADR-024, ADR-023); investigation 5 moved to P1-T05 by owner decision (DECISIONS.md CC-001). Fresh review fixes R1, R2, R4..R7 landed with tests. |
 
-## Last verification (actually run, P1-T02, working tree on top of checkpoint `c806378`)
+## Last verification (actually run, P1-T02, working tree on top of PR 5 head `b5424e1`)
 
 | Command | Exit | Artifact |
 |---|---|---|
@@ -22,8 +22,10 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 | `pnpm verify:task -- P1-T02` run 1 | 1 (4 browser sign-in waits timed out at load 30-42; rerun unchanged at load 11 passed) | artifacts/p1-t02/verify-P1-T02.log |
 | `pnpm verify:task -- P1-T02` run 3 | 1 (ECONNRESET after an upload refused before its body was read; fixed with `Connection: close`) | artifacts/p1-t02/verify-final.log |
 | `pnpm quality:check` run 5 | 1 (the P1-T01 intermittent: delivery job `created`, `started_on` null, never fetched in 20 s; no pg-boss error logged) | artifacts/p1-t02/quality-final2.log |
-| `pnpm verify:task -- P1-T02` final | 0 (45 unit, 50 integration, 9 e2e, 8 axe, 0 skipped, no waivers) | artifacts/verify/P1-T02.json, artifacts/p1-t02/verify-final2.log |
-| `pnpm quality:check` final | 0 (220 unit, 161 integration, 46 e2e, 24 axe; prod audit clean) | artifacts/p1-t02/quality-final3.log |
+| Hosted CI on PR 5 at `b5424e1` ([run 41540889137](https://github.com/TeddyJubu/opengather/actions/runs/41540889137)) | 1 (2 sign-in mail waits: a FIFO backlog of delivery jobs behind a one-job-per-2 s worker; reproduced with `--no-cache` file order, fixed with burst fetching, see Known limits) | run log |
+| `pnpm verify:task -- P1-T02` run after the PR 5 fixes | 1 (a two-device test shared one network, so the 8 s resend delay ate its 30 s budget; the second device now uses its own network) | artifacts/p1-t02/verify-pr5-fix.log |
+| `pnpm verify:task -- P1-T02` final | 0 (47 unit, 52 integration, 9 e2e, 8 axe, 0 skipped, no waivers) | artifacts/verify/P1-T02.json, artifacts/p1-t02/verify-pr5-fix2.log |
+| `pnpm quality:check` final | 0 (222 unit, 165 integration, 46 e2e, 24 axe; prod audit clean) | artifacts/p1-t02/quality-pr5-fix2.log |
 | `python3 scripts/validate_spec.py` (after the tracker edits) | 0 | artifacts/p1-t02/spec-check.log |
 | 10 negative controls (one mutation each, restored) | 1 each, by design | artifacts/p1-t02/negative-*.log |
 
@@ -51,7 +53,7 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 - Auth (ADR-027) residual risks: the instance-wide code cap is not serialised across addresses (a few extra codes under concurrency; per-network and per-address budgets are atomic); plus-addressing spreads one inbox across addresses (bounded by the instance cap); a network can spend one challenge's 5 attempts; a stranger who verifies their own address at a link gets a rightless `auth_users` row; `auth_code_requests` is pruned on write after 24 hours until a retention job exists.
 - Production needs `AUTH_TRUSTED_PROXIES` when the reverse proxy appends `X-Forwarded-For`; otherwise every client shares one budget (docs/OPERATIONS.md).
 - `pnpm-workspace.yaml` overrides `better-auth>drizzle-kit` to `-` (a CLI-only optional peer). Re-check it on each better-auth upgrade.
-- Intermittent: in one of four full runs in P1-T01, and once more in P1-T02 (`artifacts/p1-t02/quality-final2.log`), the in-process test worker in `tests/auth-code.int.test.ts` fetched no sign-in job at the start of the file, so the first mail wait timed out. The P1-T02 occurrence answers the open question: the job stayed `created` with `started_on` null (the fetch never happened; not a stuck handler), and no pg-boss error was logged. Next step: log the worker runtime's first `work()` poll (time and result) in that file, and check whether `registerJobs` returns before pg-boss's first fetch is scheduled.
+- Resolved in P1-T02 (ADR-029): the P1-T01 intermittent where `tests/auth-code.int.test.ts`'s first mail waits timed out with the job `created` and never fetched. Cause: a FIFO backlog. Integration files that sign many people in without a worker (now including the P1-T02 suites) leave delivery jobs queued; pg-boss's default worker takes one job per 2 s poll, so the test's job sat behind about 20 others (about 40 s). Reproduced deterministically by running `tests/avatar.int.test.ts` then `tests/auth-code.int.test.ts` with `--no-cache` (CI's size order), fixed by burst fetching with per-job settlement in `apps/worker/src/jobs.ts`, and pinned by two tests in `tests/auth-code.int.test.ts` (a 20-job burst drains in under 5 s; a failed job is retried alone). Two other hypotheses (pg-boss's NOTIFY backstop; cross-queue serialisation) were tested and ruled out first (`artifacts/p1-t02/experiment-cross-queue.txt`).
 - Anyone who ran this branch before migration 0001 was regenerated must reset the local `opengather_e2e` database (`recreateDatabase`); CI starts fresh.
 - The FND-003 lint boundary is pattern-based; dynamic `import()` built from a string is a code-review concern.
 - `/system`'s static loading shell ships in the 404 payload. The source is public and no status data leaks; the e2e test asserts that.

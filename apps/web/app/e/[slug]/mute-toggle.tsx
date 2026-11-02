@@ -52,7 +52,8 @@ export function MuteToggle({ slug, muted: initial }: { slug: string; muted: bool
           : 'You get this event’s updates, following your notification settings.'}
       </p>
       <Button variant="secondary" aria-pressed={muted} disabled={pending} onClick={toggle}>
-        {pending ? 'Saving…' : muted ? 'Unmute this event' : 'Mute this event'}
+        {/* One stable name for a toggle: assistive tech announces "pressed" for muted. The text above says the state. */}
+        {pending ? 'Saving…' : 'Mute this event'}
       </Button>
       <p role="status" className={`mt-2 min-h-6 ${message?.tone === 'error' ? 'font-semibold text-danger' : ''}`}>
         {message?.text}

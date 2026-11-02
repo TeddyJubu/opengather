@@ -178,10 +178,13 @@ describe('publicProfile (contact details private by default)', () => {
     birthdayVisible: false,
     socialLinks: ['https://github.com/nusrat'],
     avatarAssetId: null,
+    // A contact detail riding along on the stored row: the public view must drop it, not copy it.
+    email: 'nusrat+PRIVATE-MARKER@example.test',
   };
   it('never carries a contact detail and hides the birthday unless the owner opts in', () => {
     const view = publicProfile(row);
     expect(Object.keys(view).sort()).toEqual(['avatar', 'bio', 'birthday', 'displayName', 'socialLinks']);
+    expect(JSON.stringify(view)).not.toContain('PRIVATE-MARKER');
     expect(view.birthday).toBeNull();
     expect(publicProfile({ ...row, birthdayVisible: true }).birthday).toEqual({ month: 2, day: 29 });
   });

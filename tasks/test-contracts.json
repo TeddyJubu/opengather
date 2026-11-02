@@ -695,13 +695,13 @@
       "execution_evidence": [
         {
           "kind": "command",
-          "recorded_at": "2026-11-02T22:40:46Z",
-          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 1.3.4 prebuilt); host load average 8-19 during the final runs (24-42 earlier)",
+          "recorded_at": "2026-11-02T23:27:24Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 8.18.7 prebuilt); host load average 6-12 during the final runs (24-42 earlier)",
           "summary": "AT-AUTH-004 tests passed via verify:task P1-T02 (0 skipped, no waivers).",
           "artifact_path": "artifacts/verify/P1-T02.json",
           "command": "pnpm verify:task -- P1-T02",
           "exit_code": 0,
-          "commit": "Working tree on top of c806378 (P1-T02 checkpoint); committed together with this evidence."
+          "commit": "Working tree on top of b5424e1 (PR 5 head after the first push); committed together with this evidence."
         }
       ],
       "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
@@ -751,13 +751,13 @@
       "execution_evidence": [
         {
           "kind": "command",
-          "recorded_at": "2026-11-02T22:40:46Z",
-          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 1.3.4 prebuilt); host load average 8-19 during the final runs (24-42 earlier)",
+          "recorded_at": "2026-11-02T23:27:24Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 8.18.7 prebuilt); host load average 6-12 during the final runs (24-42 earlier)",
           "summary": "AT-AUTH-005 tests passed via verify:task P1-T02 (0 skipped, no waivers).",
           "artifact_path": "artifacts/verify/P1-T02.json",
           "command": "pnpm verify:task -- P1-T02",
           "exit_code": 0,
-          "commit": "Working tree on top of c806378 (P1-T02 checkpoint); committed together with this evidence."
+          "commit": "Working tree on top of b5424e1 (PR 5 head after the first push); committed together with this evidence."
         }
       ],
       "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
@@ -807,13 +807,13 @@
       "execution_evidence": [
         {
           "kind": "command",
-          "recorded_at": "2026-11-02T22:40:46Z",
-          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 1.3.4 prebuilt); host load average 8-19 during the final runs (24-42 earlier)",
+          "recorded_at": "2026-11-02T23:27:24Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 8.18.7 prebuilt); host load average 6-12 during the final runs (24-42 earlier)",
           "summary": "AT-AUTH-006 tests passed via verify:task P1-T02 (0 skipped, no waivers).",
           "artifact_path": "artifacts/verify/P1-T02.json",
           "command": "pnpm verify:task -- P1-T02",
           "exit_code": 0,
-          "commit": "Working tree on top of c806378 (P1-T02 checkpoint); committed together with this evidence."
+          "commit": "Working tree on top of b5424e1 (PR 5 head after the first push); committed together with this evidence."
         }
       ],
       "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",

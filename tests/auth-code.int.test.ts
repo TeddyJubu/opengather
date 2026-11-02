@@ -313,4 +313,46 @@ describe('delivery through the outbox', () => {
   it('refuses the delivery handler to anyone but the worker', async () => {
     await expect(deliverSignInCode(rt.deps, { kind: 'anonymous' }, 'x')).rejects.toThrow(/Forbidden/);
   });
+  // One job per 2 s poll (pg-boss's default) put a person's code behind every other code requested just before it:
+  // after 20 sign-ins, about 40 s. Burst fetching drains a backlog at handler speed (P1-T02).
+  it('drains a burst of code requests in seconds, not one per poll', async () => {
+    await rt.ready();
+    const ids = await Promise.all(
+      Array.from({ length: 20 }, () => rt.boss.send(SIGN_IN_CODE_JOB, { requestId: crypto.randomUUID() })),
+    );
+    const started = Date.now();
+    // Unknown request ids: each handler call finds nothing to send and completes at once.
+    for (;;) {
+      const [done] = await rows<{ n: number }>(
+        sql`select count(*)::int as n from pgboss.job where id in ${ids} and state = 'completed'`,
+      );
+      if (done!.n === ids.length) break;
+      expect(Date.now() - started, `${done!.n}/${ids.length} completed`).toBeLessThan(5_000);
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  });
+
+  it('retries a failed delivery on its own, never re-running the rest of its batch', async () => {
+    // A malformed request id makes the handler's query fail; the other jobs in the same fetch must still complete.
+    await rt.ready();
+    const bad = await rt.boss.send(SIGN_IN_CODE_JOB, { requestId: 'not-a-uuid' }, { retryLimit: 0 });
+    const good = await Promise.all(
+      Array.from({ length: 5 }, () => rt.boss.send(SIGN_IN_CODE_JOB, { requestId: crypto.randomUUID() })),
+    );
+    const deadline = Date.now() + 10_000;
+    for (;;) {
+      const states = await rows<{ id: string; state: string; retry_count: number; output: unknown }>(
+        sql`select id, state, retry_count, output from pgboss.job where id in ${[bad, ...good]}`,
+      );
+      const byId = new Map(states.map((r) => [r.id, r]));
+      if (byId.get(bad!)?.state === 'failed' && good.every((id) => byId.get(id!)?.state === 'completed')) {
+        expect(good.every((id) => byId.get(id!)!.retry_count === 0)).toBe(true);
+        // Only the error class and code are stored, never a message that could quote an address.
+        expect(byId.get(bad!)!.output).toEqual({ error: expect.any(String), code: '22P02' });
+        return;
+      }
+      expect(Date.now(), JSON.stringify(states.map((r) => r.state))).toBeLessThan(deadline);
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  });
 });

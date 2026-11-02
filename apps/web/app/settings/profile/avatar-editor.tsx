@@ -19,9 +19,11 @@ const UPLOAD: Record<string, string> = {
   denied: 'Your session has ended, so the photo was not uploaded. Sign in again.',
   error: 'The photo could not be uploaded. Try again.',
 };
-// Poll the page while the worker processes the photo: every 2 s, for up to 30 s.
+// Poll the page while the worker processes the photo: every 2 s for the first 30 s, then every 10 s until the server
+// reports it ready, refused or stalled (after 10 minutes), so a slow or retried job never leaves the page stuck.
 const POLL_MS = 2000;
 const POLL_TIMES = 15;
+const SLOW_POLL_MS = 10_000;
 
 type Message = { tone: 'ok' | 'error'; text: string } | null;
 
@@ -35,11 +37,14 @@ export function AvatarEditor({ status, maxBytes }: { status: AvatarStatus | null
   const [uploaded, setUploaded] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!status?.pending || polls.current >= POLL_TIMES) return;
-    const t = setTimeout(() => {
-      polls.current += 1;
-      router.refresh();
-    }, POLL_MS);
+    if (!status?.pending) return;
+    const t = setTimeout(
+      () => {
+        polls.current += 1;
+        router.refresh();
+      },
+      polls.current < POLL_TIMES ? POLL_MS : SLOW_POLL_MS,
+    );
     return () => clearTimeout(t);
   }, [status, router]);
 
@@ -48,6 +53,8 @@ export function AvatarEditor({ status, maxBytes }: { status: AvatarStatus | null
   async function upload(e: FormEvent) {
     e.preventDefault();
     if (pending) return;
+    // A new attempt replaces any earlier success, so "Photo updated." can only ever describe this one.
+    setUploaded(null);
     const file = input.current?.files?.[0];
     if (!file) return setMessage({ tone: 'error', text: 'Choose a photo first.' });
     // A size hint only; the server enforces the limit and checks the bytes themselves.
@@ -80,6 +87,7 @@ export function AvatarEditor({ status, maxBytes }: { status: AvatarStatus | null
 
   async function remove() {
     if (pending) return;
+    setUploaded(null);
     if (!navigator.onLine)
       return setMessage({
         tone: 'error',
@@ -161,7 +169,7 @@ export function AvatarEditor({ status, maxBytes }: { status: AvatarStatus | null
         </div>
       </form>
       <p role="status" className={`min-h-6 ${message?.tone === 'error' ? 'font-semibold text-danger' : ''}`}>
-        {uploaded && status.current === uploaded ? 'Photo updated.' : message?.text}
+        {message?.tone !== 'error' && uploaded && status.current === uploaded ? 'Photo updated.' : message?.text}
       </p>
     </div>
   );

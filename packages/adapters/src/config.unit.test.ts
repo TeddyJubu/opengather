@@ -1,3 +1,4 @@
+import { isAbsolute } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from './config.ts';
 
@@ -69,7 +70,9 @@ describe('loadConfig', () => {
     expect(() => loadConfig(prod)).toThrow(/STORAGE_ROOT/);
     // Relative paths would resolve differently in the web and worker processes, so they never see the same files.
     expect(() => loadConfig({ ...prod, STORAGE_ROOT: 'data/media' })).toThrow(/STORAGE_ROOT/);
-    expect(loadConfig({ NODE_ENV: 'development' }).storageRoot).toMatch(/^\/.*opengather-media$/);
+    const local = loadConfig({ NODE_ENV: 'development' }).storageRoot;
+    expect(isAbsolute(local)).toBe(true);
+    expect(local.endsWith('opengather-media')).toBe(true);
   });
 
   it('trusts forwarded client addresses only from configured proxies', () => {

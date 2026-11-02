@@ -9,6 +9,7 @@ import {
   latestAvatarAsset,
   lockAvatarUploads,
   lockMediaAsset,
+  lockProfileRow,
   markMediaDeleted,
   markMediaReady,
   markMediaRejected,
@@ -96,7 +97,14 @@ export async function uploadAvatar(deps: SystemDeps, actor: Actor, bytes: Uint8A
 export async function processAvatar(deps: SystemDeps, actor: Actor, assetId: string): Promise<'ready' | 'rejected' | 'skipped'> {
   authorize(actor, 'system.processMedia', deps.mode);
   const asset = await findMediaAsset(deps.db, assetId);
-  if (!asset || asset.state !== 'quarantined') return 'skipped';
+  if (!asset) return 'skipped';
+  if (asset.state !== 'quarantined') {
+    // A retry after a crash between the commit below and the clean-up: the original (with its metadata) must not
+    // outlive processing. A ready photo keeps its variant; any other finished state has none to keep.
+    await deps.storage.remove(originalKey(assetId));
+    if (asset.state !== 'ready') await deps.storage.remove(avatarKey(assetId));
+    return 'skipped';
+  }
   const original = await deps.storage.get(originalKey(assetId));
   // A quarantined asset without its file is an infrastructure fault (for example web and worker not sharing
   // STORAGE_ROOT), not a bad photo: fail so the job retries, and the page reports it as stalled if it never recovers.
@@ -105,6 +113,8 @@ export async function processAvatar(deps: SystemDeps, actor: Actor, assetId: str
   if (out.ok) await deps.storage.put(avatarKey(assetId), out.bytes);
   const now = deps.now();
   const outcome = await deps.db.transaction(async (tx) => {
+    // Lock order (packages/db/src/media.ts): profile, then asset. removeAvatar takes the same order.
+    await lockProfileRow(tx, asset.ownerUserId);
     const locked = await lockMediaAsset(tx, assetId);
     // Gone or cancelled while it was being decoded: the variant written above belongs to nothing.
     if (!locked || locked.state === 'deleted') return { state: 'skipped' as const, superseded: null, orphan: true };
@@ -136,6 +146,9 @@ export async function removeAvatar(deps: SystemDeps, actor: Actor): Promise<{ re
   const { userId } = requireAccount(actor, deps.mode);
   const now = deps.now();
   const { removed, cancelled } = await deps.db.transaction(async (tx) => {
+    // The upload lock first, so an upload still committing cannot slip past the cancellation below and be adopted
+    // later; then the profile and asset rows, in the shared order.
+    await lockAvatarUploads(tx, userId);
     const current = await clearAvatar(tx, userId);
     if (current) await markMediaDeleted(tx, current, now);
     return { removed: current, cancelled: await cancelPendingAvatars(tx, userId, now) };

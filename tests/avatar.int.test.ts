@@ -247,6 +247,37 @@ describe('avatar failure paths', () => {
     expect(outcome).toBe('rejected');
   });
 
+  it('a retried job for a finished photo still deletes an original a crash left behind', async () => {
+    const actor = await withProfile();
+    const png = new Uint8Array(await smallPng());
+    const { id } = await uploadAndProcess(actor, png);
+    // A crash after the processing transaction committed, before the original was deleted:
+    await rt.deps.storage.put(`avatars/${id}/original`, png);
+    expect(files(id)).toEqual(['avatar.webp', 'original']);
+    expect(await processAvatar(rt.deps, WORKER, id)).toBe('skipped');
+    expect(files(id)).toEqual(['avatar.webp']);
+    expect(await readAvatar(rt.deps, actor, id)).not.toBeNull();
+  });
+
+  it('two uploads created in the same millisecond resolve to the one reported as newest (higher id)', async () => {
+    const actor = await withProfile();
+    const now = rt.deps.now;
+    const fixed = now();
+    rt.deps.now = () => fixed;
+    try {
+      const a = await uploadAvatar(rt.deps, actor, new Uint8Array(await smallPng('#123')));
+      const b = await uploadAvatar(rt.deps, actor, new Uint8Array(await smallPng('#456')));
+      if (a.status !== 'processing' || b.status !== 'processing') throw new Error('refused');
+      const [winner, loser] = a.assetId > b.assetId ? [a.assetId, b.assetId] : [b.assetId, a.assetId];
+      // The winner finishes first; the loser finishing last must not replace it.
+      await processAvatar(rt.deps, WORKER, winner);
+      await processAvatar(rt.deps, WORKER, loser);
+      expect((await loadProfile(rt.deps, actor)).avatar?.current).toBe(winner);
+    } finally {
+      rt.deps.now = now;
+    }
+  });
+
   it('a malformed or unknown image id is simply not found', async () => {
     const actor = await withProfile();
     for (const id of ['-'.repeat(36), 'not-a-uuid', '../../etc/passwd', '00000000-0000-4000-8000-000000000000'])
