@@ -42,6 +42,7 @@ Recorded 2026-10-31 for P0-T01 (FND-002); UI dependencies added 2026-11-01 for P
 | `nodemailer` | 10.2.1 | MIT-0 | adapters | SMTP transport |
 | `zod` | 4.6.7 | MIT | adapters | Environment validation |
 | `drizzle-kit` | 0.31.11 | MIT | db (dev) | Generates reviewable SQL migrations |
+| `better-auth` | 1.7.13 | MIT | dev (root tests) | Email-OTP identity and sessions. P0 guest-scope spike only (`tests/guest-auth-scope.int.test.ts`, ADR-024); P1-T01 moves it to a runtime package. 1.7.15 was 1 day old on 2026-11-02 and 1.7.14 sat on the 7-day line. 1.7.13 is past every published advisory, including GHSA-965c-763c-88jm and GHSA-r4xp-prcw-77qf (fixed in 1.7.7) and GHSA-qq9h-g4jm-xgf3, the email-OTP pre-account hijack (fixed in 1.6.22). The advisory history is long; re-check before each upgrade. |
 | `typescript` | 6.0.3 | Apache-2.0 | dev | TypeScript 7.0.2 is newer, but `typescript-eslint` 8.72 supports only `<6.1.0`. Revisit when it adds 7.x. |
 | `typescript-eslint` | 8.72.0 | MIT | dev | Type-aware lint |
 | `eslint` | 10.13.0 | MIT | dev | Lint and import boundaries |

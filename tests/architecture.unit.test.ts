@@ -32,6 +32,9 @@ describe('import boundaries', () => {
     ['apps/worker/src/x.ts', "import { sql } from 'drizzle-orm';"],
     ['apps/worker/src/x.ts', "import { latestWorkerHeartbeat } from '@opengather/db';"],
     ['apps/web/app/x/page.tsx', "import { runtime } from '@/server/runtime';"],
+    // P0-GATE review R6: the explicit extension (allowed by allowImportingTsExtensions) must not slip past the rule.
+    ['apps/web/app/x/page.tsx', "import { runtime } from '@/server/runtime.ts';"],
+    ['apps/web/app/x/page.tsx', "import { runtime } from '../../src/server/runtime.ts';"],
     ['apps/web/app/x/page.tsx', "import { createDb } from '../../../../packages/db/src/client.ts';"],
     ['apps/web/app/x/page.tsx', "const db = require('@opengather/db');"],
     ['apps/web/app/x/page.tsx', 'export const leak = (rt: { deps: { db: unknown } }) => rt.deps.db;'],

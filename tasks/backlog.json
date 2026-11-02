@@ -578,7 +578,7 @@
       "phase": "P0",
       "kind": "phase_gate",
       "title": "P0 independent acceptance gate",
-      "status": "planned",
+      "status": "done",
       "feature_ids": [],
       "depends_on": [
         "P0-T01",
@@ -608,12 +608,383 @@
         "pnpm verify:task -- P0-GATE"
       ],
       "command_status": "required_to_implement_in_P0_not_supplied_as_application_scripts",
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-01T17:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "Audit: full quality:check on unmodified ad348dc passed with the recorded counts (158 unit, 39 integration, 27 e2e, 8 axe; prod audit clean, 2 accepted moderate dev advisories).",
+          "artifact_path": "artifacts/p0-gate/quality-check-audit.log",
+          "command": "pnpm quality:check",
+          "exit_code": 0,
+          "commit": "ad348dc"
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-01T17:55:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "Audit: verify:task re-run for P0-T01, P0-T02 and P0-T03 on unmodified ad348dc; all passed with 0 skipped and only the recorded waivers.",
+          "artifact_path": "artifacts/p0-gate/verify-P0-T01.log",
+          "command": "pnpm verify:task -- P0-T01; pnpm verify:task -- P0-T02; pnpm verify:task -- P0-T03",
+          "exit_code": 0,
+          "commit": "ad348dc"
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-01T18:10:50Z",
+          "environment": "gh CLI against private repository TeddyJubu/opengather; local git",
+          "summary": "Every commit cited in P0-T01..T03 evidence exists, and CI runs 41245339700, 41324881321 and 41333938065 (push to main at ad348dc) concluded success at the cited heads. main has no branch protection.",
+          "artifact_path": "artifacts/p0-gate/cited-evidence.log",
+          "command": "git cat-file -t <sha>; gh run view <id> -R TeddyJubu/opengather",
+          "exit_code": 0,
+          "commit": "ad348dc"
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-01T18:03:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "Investigation 4 negative control: with enqueue moved outside the transaction, tests/outbox-crash.int.test.ts fails 3 of 4 (rollback, crash-before-commit, crash-mid-job). Restored afterwards.",
+          "artifact_path": "artifacts/p0-gate/outbox-negative-control.log",
+          "command": "pnpm exec vitest run --project integration tests/outbox-crash.int.test.ts (fromDrizzle removed)",
+          "exit_code": 1,
+          "commit": "Working tree on top of ad348dc (main after PR 2); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T03:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "Investigation 3 negative control (deny-by-default hooks.before middleware disabled): 7 of 13 guest-scope tests fail. Fixture restored afterwards. Re-run after the PR 3 review because the original entry pointed at the test source, not the run output.",
+          "artifact_path": "artifacts/p0-gate/guest-auth-negative-no-deny-hook.log",
+          "command": "pnpm exec vitest run tests/guest-auth-scope.int.test.ts (mutated: deny-by-default hooks.before middleware disabled)",
+          "exit_code": 1,
+          "commit": "Working tree on top of 92e8488 (PR 3 review fixes); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T03:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "Investigation 3 negative control (invite path no longer narrows an account holder): 1 of 13 guest-scope tests fail. Fixture restored afterwards. Re-run after the PR 3 review because the original entry pointed at the test source, not the run output.",
+          "artifact_path": "artifacts/p0-gate/guest-auth-negative-no-narrowing.log",
+          "command": "pnpm exec vitest run tests/guest-auth-scope.int.test.ts (mutated: invite path no longer narrows an account holder)",
+          "exit_code": 1,
+          "commit": "Working tree on top of 92e8488 (PR 3 review fixes); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T03:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "Investigation 3 negative control (invitation lookup bypassed, so the body chooses the event): 1 of 13 guest-scope tests fail. Fixture restored afterwards. Re-run after the PR 3 review because the original entry pointed at the test source, not the run output.",
+          "artifact_path": "artifacts/p0-gate/guest-auth-negative-no-invitation-check.log",
+          "command": "pnpm exec vitest run tests/guest-auth-scope.int.test.ts (mutated: invitation lookup bypassed, so the body chooses the event)",
+          "exit_code": 1,
+          "commit": "Working tree on top of 92e8488 (PR 3 review fixes); committed together with this evidence."
+        },
+        {
+          "kind": "independent_review",
+          "recorded_at": "2026-11-01T17:58:00Z",
+          "environment": "Fresh-context read-only reviewer agent (feature-dev:code-reviewer), static review of the whole P0 codebase at ad348dc",
+          "summary": "0 release-blocking, 3 important, 4 moderate, 6 low. Fixed with tests: R1, R2, R4, R5, R6, R7. Accepted or deferred with reasons: R3, R8..R13. The reviewer did not re-review the fixes.",
+          "artifact_path": "tasks/backlog.json#P0-GATE.review",
+          "command": "independent static review of the P0 codebase",
+          "exit_code": 0,
+          "commit": "ad348dc"
+        },
+        {
+          "kind": "research",
+          "recorded_at": "2026-11-01T18:00:00Z",
+          "environment": "Fresh-context research agent; gh API and shallow clones read as untrusted data; nothing executed from them",
+          "summary": "Investigation 1: Convite, Cactoide, Hi.Events and Gathio inspected at exact SHAs (license, stack, tests, maintenance, advisories, attendance model). Recommendation: independent build; no code reused. The gate session re-checked the license and dependency claims against the clones.",
+          "artifact_path": "docs/investigations/fork-vs-build.md",
+          "command": "gh api repos/...; git clone --depth 1",
+          "exit_code": 0,
+          "commit": "Working tree on top of ad348dc (main after PR 2); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-01T18:20:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "quality:check after the gate changes: format, spec, lint, typecheck, 161 unit, 60 integration (real PostgreSQL, real pg-boss, SIGKILLed child processes, real Better Auth), build, 30 e2e (incl. security headers), 8 axe, dependency audit (prod clean; 2 accepted moderate dev-only advisories).",
+          "artifact_path": "artifacts/p0-gate/quality-check.log",
+          "command": "pnpm quality:check",
+          "exit_code": 0,
+          "commit": "Working tree on top of ad348dc (main after PR 2); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-01T18:35:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "verify:task P0-GATE: P0-T01, P0-T02 and P0-T03 re-verified (all passed); the gate's own tests passed (39 unit, 33 integration, 6 e2e, 0 skipped). Exit 1 solely because the investigation 5 blocker is recorded. This is the expected result while the gate is blocked, not a pass.",
+          "artifact_path": "artifacts/p0-gate/verify-P0-GATE.log",
+          "command": "pnpm verify:task -- P0-GATE",
+          "exit_code": 1,
+          "commit": "Working tree on top of ad348dc (main after PR 2); committed together with this evidence."
+        },
+        {
+          "kind": "decision",
+          "recorded_at": "2026-11-02T03:00:00Z",
+          "environment": "Tracker and docs only",
+          "summary": "Owner chose to move bounded investigation 5 (design slice) to P1 (relayed by the coordinating session). Recorded as docs/DECISIONS.md CC-001; P1-T05 owns it as an owner_review acceptance criterion; the P0-GATE blocker is removed. Investigation 5 is not satisfied in P0.",
+          "artifact_path": "docs/DECISIONS.md",
+          "commit": "Working tree on top of 50536e2 (PR 3); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T03:00:30Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "Spec validator after CC-001: no errors.",
+          "artifact_path": "artifacts/p0-gate/spec-check-cc001.log",
+          "command": "python3 scripts/validate_spec.py",
+          "exit_code": 0,
+          "commit": "Working tree on top of 50536e2 (PR 3); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T03:07:29Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "verify:task P0-GATE after CC-001: P0-T01, P0-T02 and P0-T03 re-verified (all passed); the gate's own tests passed (39 unit, 34 integration incl. the new owner_review tracker test, 6 e2e, 0 skipped); no problems recorded.",
+          "artifact_path": "artifacts/verify/P0-GATE.json",
+          "command": "pnpm verify:task -- P0-GATE",
+          "exit_code": 0,
+          "commit": "Working tree on top of 50536e2 (PR 3); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T03:50:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "Migrate CLI negative control: with the HEAD migrate-cli (OPENGATHER_MODE only), the new CLI tests fail 2 of 6 (it created a missing database under NODE_ENV=production with OPENGATHER_MODE=development, and refused to create one under NODE_ENV=development). Restored; the stray database was dropped.",
+          "artifact_path": "artifacts/p0-gate/migrate-cli-negative-control.log",
+          "command": "pnpm exec vitest run tests/db-resilience.int.test.ts (HEAD migrate-cli.ts)",
+          "exit_code": 1,
+          "commit": "Working tree on top of 92e8488 (PR 3 review fixes); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T03:24:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "quality:check after the PR 3 review fixes: format, spec, lint, typecheck, 161 unit, 66 integration, build, 30 e2e, 8 axe, dependency audit (prod clean; 2 accepted moderate dev-only advisories). Ran before the one-line VERIFY_TASK_CHAIN reset in tests/tracker.int.test.ts below.",
+          "artifact_path": "artifacts/p0-gate/quality-check-pr3-review.log",
+          "command": "pnpm quality:check",
+          "exit_code": 0,
+          "commit": "Working tree on top of 92e8488 (PR 3 review fixes); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T03:29:10Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "verify:task P0-GATE failed: the new cycle guard's VERIFY_TASK_CHAIN leaked from the gate run into the tracker test's fixture runs (inside P0-T02), so the cycle test saw an extra P0-GATE link. Fixed by resetting the chain in verifyFixture; checked with VERIFY_TASK_CHAIN=P0-GATE set (16 of 16 pass).",
+          "artifact_path": "artifacts/p0-gate/verify-gate-pr3-review-chain-leak.log",
+          "command": "pnpm verify:task -- P0-GATE",
+          "exit_code": 1,
+          "commit": "Working tree on top of 92e8488 (PR 3 review fixes); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T03:32:53Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "verify:task P0-GATE failed on a timing outlier: the first ESLint lint in tests/architecture.unit.test.ts took 9.7s against the 5s unit timeout (0.4-1.0s in every other recorded run). All three dependencies passed. Re-run unchanged below; the timeout was not raised.",
+          "artifact_path": "artifacts/p0-gate/verify-gate-pr3-review-lint-timeout.log",
+          "command": "pnpm verify:task -- P0-GATE",
+          "exit_code": 1,
+          "commit": "Working tree on top of 92e8488 (PR 3 review fixes); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T03:33:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "Spec validator after the PR 3 review fixes: no errors.",
+          "artifact_path": "artifacts/p0-gate/spec-check-pr3-review.log",
+          "command": "python3 scripts/validate_spec.py",
+          "exit_code": 0,
+          "commit": "Working tree on top of 92e8488 (PR 3 review fixes); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T03:35:07Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "verify:task P0-GATE after the PR 3 review fixes: P0-T01, P0-T02, P0-T03 re-verified (all passed); the gate's own tests passed (39 unit, 39 integration, 6 e2e, 0 skipped); no problems.",
+          "artifact_path": "artifacts/verify/P0-GATE.json",
+          "command": "pnpm verify:task -- P0-GATE",
+          "exit_code": 0,
+          "commit": "Working tree on top of 92e8488 (PR 3 review fixes); committed together with this evidence."
+        }
+      ],
       "blockers": [],
       "review": {
-        "status": "not_started",
-        "findings": []
-      }
+        "status": "passed",
+        "findings": [
+          {
+            "severity": "important",
+            "finding": "R1: the pg pool had no 'error' listener; an idle connection killed by PostgreSQL crashes web and worker.",
+            "resolution": "createDb logs pool errors; tests/db-resilience.int.test.ts terminates a pooled backend (fails with an unhandled error without the fix)."
+          },
+          {
+            "severity": "important",
+            "finding": "R2: an unset OPENGATHER_MODE with no NODE_ENV (a bare `node src/main.ts`) resolved to development: loopback fallbacks, no requireTLS, diagnostics authorised.",
+            "resolution": "Unset mode is production unless NODE_ENV is development or test; the worker dev script sets NODE_ENV=development; ADR-017 amended; unit test added."
+          },
+          {
+            "severity": "important",
+            "finding": "R3: validate_spec.py never opens artifacts/verify/<ID>.json (gitignored), so a done task can be faked by JSON edits.",
+            "resolution": "Accepted for P0 with mitigation: this gate re-ran every verify:task from a clean audit, and verify:task P0-GATE now re-verifies each dependency. Durable fix (CI re-verification or committed report hashes) is proposed as a P1 tracker task; recorded in HANDOFF."
+          },
+          {
+            "severity": "moderate",
+            "finding": "R4: the migrate CLI auto-created a missing database in any mode.",
+            "resolution": "Creation only with createIfMissing (dev/test mode, recreateDatabase); integration test proves a typo'd database is not created."
+          },
+          {
+            "severity": "moderate",
+            "finding": "R5: no pool connect timeout; /api/v1/health could hang on a silent database.",
+            "resolution": "connectionTimeoutMillis 5s; test against a TCP server that never answers reports degraded in under 8s."
+          },
+          {
+            "severity": "moderate",
+            "finding": "R6: the runtime-import ban was bypassed by an explicit .ts extension.",
+            "resolution": "Confirmed with two failing architecture test cases, then the pattern now covers runtime.*."
+          },
+          {
+            "severity": "moderate",
+            "finding": "R7: no security response headers.",
+            "resolution": "Baseline CSP (frame-ancestors, base-uri, object-src, form-action), X-Frame-Options, nosniff, Referrer-Policy no-referrer on every response; production e2e asserts them. Script/style CSP with nonces is left to the first user-content feature (SECURITY.md)."
+          },
+          {
+            "severity": "low",
+            "finding": "R8: no production-mode POST/RSC denial test for the diagnostic server action.",
+            "resolution": "Accepted: authorize() runs before enqueue (system.int.test.ts covers the denied actor); add an HTTP-level test with the first non-diagnostic server action."
+          },
+          {
+            "severity": "low",
+            "finding": "R9: the e2e test-mode escape hatch ships in production code.",
+            "resolution": "Accepted as documented in ADR-017/THREAT_MODEL; revisit when an operator role exists."
+          },
+          {
+            "severity": "low",
+            "finding": "R10: heartbeat rows are never pruned and staleness mixes web and worker clocks.",
+            "resolution": "Accepted for the diagnostic page; use database now() when the worker status gains an operator surface."
+          },
+          {
+            "severity": "low",
+            "finding": "R11: a literal '%' in the SMTP password makes every page 500.",
+            "resolution": "Accepted: fail-fast on invalid config; document URL-encoding in OPERATIONS when the deployment guide is written."
+          },
+          {
+            "severity": "low",
+            "finding": "R12/R13: recreateDatabase guards by name; any non-empty waiver satisfies a layer.",
+            "resolution": "Known limits already recorded in HANDOFF; unchanged."
+          },
+          {
+            "severity": "important",
+            "finding": "PR 3 automated review (cubic) 4436805256: the guest event scope was copied from the client-supplied guestEventId, so any OTP-verified user could mint a scope for any event.",
+            "resolution": "The session hook now grants the scope only when the verified email holds an invitation to the event (injected invitedTo lookup, a spike table in the test) and refuses the sign-in with 403 otherwise; new test plus negative control (1 fails without the check). ADR-024 requires P1-T01 to back it with real invitations."
+          },
+          {
+            "severity": "moderate",
+            "finding": "cubic 4436805272/4436805276: the migrate CLI resolved the mode from OPENGATHER_MODE alone, disagreeing with loadConfig and skipping the NODE_ENV=production guard.",
+            "resolution": "resolveMode moved to @opengather/db (the lowest shared package) and used by both loadConfig and the CLI; CLI tests for NODE_ENV=production (no create), production+development (refused) and development (create); negative control fails 2."
+          },
+          {
+            "severity": "moderate",
+            "finding": "cubic 4436805253: investigation 3 negative-control evidence pointed at the test source.",
+            "resolution": "Re-ran the controls, saved each log under artifacts/p0-gate/ and recorded the real counts (7, 1 and 1 of 13)."
+          },
+          {
+            "severity": "low",
+            "finding": "cubic 4436805271: HANDOFF artifact path verify-P0-T0N.log did not exist.",
+            "resolution": "HANDOFF lists the three real logs."
+          },
+          {
+            "severity": "low",
+            "finding": "cubic 4436805262: crash-recovery delay omitted pg-boss detection time.",
+            "resolution": "Checked pg-boss 12.38 dist/boss.js #monitor: expiry is detected on the supervise timer, at most once per monitorIntervalSeconds; HANDOFF and ADR-023 say expireInSeconds plus up to about 60s."
+          },
+          {
+            "severity": "low",
+            "finding": "cubic 4436805277: PROGRESS said 'every verify:task' for the audit.",
+            "resolution": "Names P0-T01, P0-T02 and P0-T03."
+          },
+          {
+            "severity": "low",
+            "finding": "cubic 4436805282: gate re-verification recursed with no cycle guard.",
+            "resolution": "verify-task passes the chain of tasks being verified in VERIFY_TASK_CHAIN and fails on a repeat; tracker test with a two-gate cycle."
+          },
+          {
+            "severity": "low",
+            "finding": "cubic 4436805250: the worker dev script used POSIX NODE_ENV= syntax, which fails in Windows cmd.exe.",
+            "resolution": "Replaced with node --env-file=dev.env (no shell, no new dependency); worker dev verified to boot with mode=development."
+          }
+        ]
+      },
+      "gate_test_paths": [
+        "tests/outbox-crash.int.test.ts",
+        "tests/guest-auth-scope.int.test.ts",
+        "tests/db-resilience.int.test.ts",
+        "tests/tracker.int.test.ts",
+        "tests/architecture.unit.test.ts",
+        "packages/adapters/src/config.unit.test.ts",
+        "e2e/production.e2e.ts"
+      ],
+      "gate_items": [
+        {
+          "item": "Clean local startup",
+          "evidence": "P0-T01 clean-checkout run (artifacts/p0-t01/clean-checkout-dev.log); re-verified by verify:task P0-T01 on ad348dc.",
+          "status": "satisfied"
+        },
+        {
+          "item": "Production build",
+          "evidence": "pnpm build inside quality:check (artifacts/p0-gate/quality-check-audit.log) and hosted CI run 41333938065 on ad348dc.",
+          "status": "satisfied"
+        },
+        {
+          "item": "Real PostgreSQL tests",
+          "evidence": "39 integration tests on postgres:18.6 in the audit run; recreateDatabase per run (AT-FND-004).",
+          "status": "satisfied"
+        },
+        {
+          "item": "CI",
+          "evidence": "Hosted runs 41245339700 (PR 1), 41324881321 (PR 2), 41333938065 (push to main at ad348dc), all success (artifacts/p0-gate/cited-evidence.log). Branch protection is absent (ADR-020, owner decision).",
+          "status": "satisfied"
+        },
+        {
+          "item": "Deterministic seed",
+          "evidence": "AT-FND-010 via verify:task P0-T03.",
+          "status": "satisfied"
+        },
+        {
+          "item": "Auth/guest-scope spike (investigation 3)",
+          "evidence": "tests/guest-auth-scope.int.test.ts, 13 tests on real Better Auth 1.7.13 and PostgreSQL; the guest scope is bound server-side to an invitation for the verified email; negative controls fail 7, 1 and 1 tests (ADR-024, artifacts/p0-gate/guest-auth-negative-*.log).",
+          "status": "satisfied"
+        },
+        {
+          "item": "Original UI primitives",
+          "evidence": "AT-FND-009 via verify:task P0-T03; screenshots reviewed by the implementing agent only.",
+          "status": "satisfied"
+        },
+        {
+          "item": "Actual quality commands",
+          "evidence": "pnpm quality:check exit 0 on ad348dc and after the gate changes.",
+          "status": "satisfied"
+        },
+        {
+          "item": "Verified technical decisions: investigation 1 (fork vs build)",
+          "evidence": "docs/investigations/fork-vs-build.md, ADR-025.",
+          "status": "satisfied"
+        },
+        {
+          "item": "Verified technical decisions: investigation 2 (dependency compatibility)",
+          "evidence": "ADR-014.",
+          "status": "satisfied"
+        },
+        {
+          "item": "Verified technical decisions: investigation 4 (outbox and worker-crash recovery)",
+          "evidence": "tests/outbox-crash.int.test.ts with SIGKILLed child processes; negative control fails 3 tests (ADR-023).",
+          "status": "satisfied"
+        },
+        {
+          "item": "Verified technical decisions: investigation 5 (design slice with visual review)",
+          "evidence": "Moved to P1-T05 by owner decision on 2026-11-02 (docs/DECISIONS.md CC-001); P1-T05 holds it as an owner_review acceptance criterion. Not satisfied in P0.",
+          "status": "moved"
+        }
+      ]
     },
     {
       "id": "P1-T01",
@@ -899,6 +1270,10 @@
           "feature_id": "EVT-006",
           "criterion": "Provide at least 12 original preset themes and readable title-font choices with live mobile/desktop preview.",
           "test_contract_id": "AT-EVT-006"
+        },
+        {
+          "criterion": "Bounded investigation 5 (moved from P0 by CC-001): the owner has reviewed screenshots of one real mobile invitation/editor/RSVP flow with original assets (host editing a draft, the invitation as a guest sees it on a phone, guest verification and RSVP) before the theme set expands beyond the first theme, and the review is recorded as owner_review evidence.",
+          "owner_review": "investigation-5"
         }
       ],
       "implementation_checklist": [

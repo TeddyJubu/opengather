@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { resolveMode } from '@opengather/db';
 import { PRODUCT_NAME, type DeploymentMode } from '@opengather/domain';
 
 // Loopback defaults matching infra/compose.yaml, so a clean checkout runs without a .env file.
@@ -21,18 +22,7 @@ export interface Config {
 }
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
-  // Fail safe: an unset mode under a production Node build is production, never development.
-  const mode = z
-    .enum(['development', 'test', 'production'])
-    .parse(env.OPENGATHER_MODE ?? (env.NODE_ENV === 'production' ? 'production' : 'development'));
-  // A production build in a local mode would expose diagnostics and loopback defaults; only the e2e suite may opt out.
-  if (
-    env.NODE_ENV === 'production' &&
-    mode !== 'production' &&
-    !(mode === 'test' && env.OPENGATHER_ALLOW_TEST_MODE_IN_PRODUCTION_BUILD === '1')
-  ) {
-    throw new Error(`OPENGATHER_MODE=${mode} is not allowed with NODE_ENV=production. Set OPENGATHER_MODE=production.`);
-  }
+  const mode: DeploymentMode = resolveMode(env);
   const local = mode !== 'production';
   const value = (key: keyof typeof LOCAL) => (local ? z.string().min(1).default(LOCAL[key]) : z.string().min(1));
   const e = z

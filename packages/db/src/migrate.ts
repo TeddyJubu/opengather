@@ -23,13 +23,15 @@ async function admin<T>(adminUrl: string, fn: (c: pg.Client) => Promise<T>): Pro
   }
 }
 
-// Creates the target database when missing (local/test convenience), then applies committed SQL migrations.
-export async function migrateDatabase(connectionString: string): Promise<void> {
+// Applies committed SQL migrations. Creating a missing database is a local/test convenience only: in production a typo
+// in DATABASE_URL must fail, not silently migrate a new empty database.
+export async function migrateDatabase(connectionString: string, { createIfMissing = false } = {}): Promise<void> {
   const { name, adminUrl } = split(connectionString);
-  await admin(adminUrl, async (c) => {
-    const { rowCount } = await c.query('select 1 from pg_database where datname = $1', [name]);
-    if (!rowCount) await c.query(`create database "${name}"`);
-  });
+  if (createIfMissing)
+    await admin(adminUrl, async (c) => {
+      const { rowCount } = await c.query('select 1 from pg_database where datname = $1', [name]);
+      if (!rowCount) await c.query(`create database "${name}"`);
+    });
   const { db, pool } = createDb(connectionString, 1);
   try {
     await migrate(db, { migrationsFolder });
@@ -43,5 +45,5 @@ export async function recreateDatabase(connectionString: string): Promise<void> 
   const { name, adminUrl } = split(connectionString);
   if (!/_(test|e2e)$/.test(name)) throw new Error(`Refusing to drop non-test database: ${name}`);
   await admin(adminUrl, (c) => c.query(`drop database if exists "${name}" with (force)`));
-  await migrateDatabase(connectionString);
+  await migrateDatabase(connectionString, { createIfMissing: true });
 }

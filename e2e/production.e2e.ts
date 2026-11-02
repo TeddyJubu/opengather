@@ -26,3 +26,15 @@ test('public health stays available and discloses no component detail', async ({
   expect(res.status()).toBe(200);
   expect(await res.json()).toEqual({ status: 'ok' });
 });
+
+// P0-GATE review R7: clickjacking, MIME sniffing and token-bearing referrers are blocked on every response.
+for (const path of ['/', '/api/v1/health', '/system']) {
+  test(`baseline security headers on ${path}`, async ({ request }) => {
+    const headers = (await request.get(path)).headers();
+    expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
+    expect(headers['content-security-policy']).toContain("object-src 'none'");
+    expect(headers['x-frame-options']).toBe('DENY');
+    expect(headers['x-content-type-options']).toBe('nosniff');
+    expect(headers['referrer-policy']).toBe('no-referrer');
+  });
+}
