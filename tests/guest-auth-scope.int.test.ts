@@ -10,12 +10,22 @@ import { TEST_DATABASE_URL } from './env.ts';
 // The spike's tables live in their own schema so the shared application schema stays owned by reviewed migrations.
 const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL, options: '-c search_path=auth_spike' });
 const outbox = new Map<string, string>();
-const options = spikeAuthOptions(pool, randomBytes(32).toString('base64'), outbox);
+const invitedTo = async (email: string, eventId: string) =>
+  (await pool.query('select 1 from spike_invitations where email = lower($1) and event_id = $2', [email, eventId])).rowCount ===
+  1;
+const options = spikeAuthOptions(pool, randomBytes(32).toString('base64'), outbox, invitedTo);
+// Stand-in for P1 invitations: one row per (event, recipient email), written server-side by the host's command.
+const INVITED = ['guest-a', 'guest-b', 'guest-c', 'guest-e', 'host', 'scanned'].map((n) => `${n}@example.test`);
 const auth = createSpikeAuth(options);
 
 beforeAll(async () => {
   await pool.query('create schema if not exists auth_spike');
   await (await getMigrations(options)).runMigrations();
+  await pool.query(
+    'create table if not exists spike_invitations (event_id text not null, email text not null, primary key (event_id, email))',
+  );
+  for (const email of INVITED)
+    await pool.query("insert into spike_invitations values ('event-a', $1) on conflict do nothing", [email]);
 });
 afterAll(() => pool.end());
 
@@ -61,6 +71,14 @@ describe('guest-scoped session (email OTP through an invitation)', () => {
     expect(sessionCan(session, 'event.respond', 'event-a')).toBe(true);
     expect(sessionCan(session, 'event.respond', 'event-b')).toBe(false);
     expect(sessionCan(session, 'account.manage')).toBe(false);
+  });
+
+  it('refuses a scope for an event the verified email is not invited to', async () => {
+    const { status, cookie } = await verify('guest-a@example.test', { guestEventId: 'event-b' });
+    expect(status).toBe(403);
+    expect(cookie).toBeNull();
+    // Nor can a stranger with a valid code mint a scope for event-a by naming it.
+    expect((await verify('stranger@example.test', { guestEventId: 'event-a' })).status).toBe(403);
   });
 
   it.each([

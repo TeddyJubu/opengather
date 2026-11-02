@@ -178,14 +178,21 @@ if (problems.length === 0) {
 // Gate checks run after the gate's own tests, so a blocked gate still reports what does pass.
 const dependencies = {};
 if (isGate) {
+  // Gates re-verify gates, so carry the chain of tasks being verified and refuse a repeat instead of recursing forever.
+  const chain = [...(process.env.VERIFY_TASK_CHAIN ?? '').split(',').filter(Boolean), taskId];
   for (const dep of task.depends_on ?? []) {
+    if (chain.includes(dep)) {
+      dependencies[dep] = 'cycle';
+      problems.push(`gate: dependency cycle ${[...chain, dep].join(' -> ')}.`);
+      continue;
+    }
     const d = backlog.tasks.find((t) => t.id === dep);
     if (d?.status !== 'done') {
       dependencies[dep] = d?.status ?? 'missing';
       problems.push(`gate: dependency ${dep} is ${dependencies[dep]}, not done.`);
       continue;
     }
-    const status = run([process.execPath, process.argv[1], dep]);
+    const status = run([process.execPath, process.argv[1], dep], { VERIFY_TASK_CHAIN: chain.join(',') });
     dependencies[dep] = status === 0 ? 'passed' : 'failed';
     if (status !== 0) problems.push(`gate: dependency ${dep} failed to re-verify.`);
   }

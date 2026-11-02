@@ -1,6 +1,8 @@
 import { migrateDatabase } from './migrate.ts';
+import { resolveMode } from './mode.ts';
 
-const mode = process.env.OPENGATHER_MODE;
+// Same mode rule as the app (loadConfig): only development and test may create a missing database.
+const mode = resolveMode(process.env);
 const url = process.env.DATABASE_URL ?? 'postgres://opengather:opengather@127.0.0.1:55432/opengather';
-await migrateDatabase(url, { createIfMissing: mode === 'development' || mode === 'test' });
+await migrateDatabase(url, { createIfMissing: mode !== 'production' });
 console.log(`Migrations applied to ${new URL(url).pathname.slice(1)}`);

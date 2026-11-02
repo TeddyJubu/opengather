@@ -124,7 +124,9 @@ describe('verify:task', () => {
       const r = spawnSync('node', ['scripts/verify-task.mjs', id], {
         cwd: root,
         encoding: 'utf8',
-        env: { ...process.env, TASKS_DIR: dir },
+        // A fixture is a separate tracker: drop any gate chain inherited from an outer verify:task run.
+        env: { ...process.env, TASKS_DIR: dir, VERIFY_TASK_CHAIN: '' },
+        timeout: 180_000, // a recursion bug must fail the test, not hang the run
       });
       return { status: r.status, output: r.stdout + r.stderr };
     } finally {
@@ -198,6 +200,22 @@ describe('verify:task', () => {
     expect(output).toContain('passed   FIXTURE-GATE'); // its own tests ran and passed
     expect(output).toContain('gate: dependency FIXTURE-DEP is in_progress, not done.');
     expect(output).toContain('gate: blocked: owner visual review pending');
+  });
+
+  it('stops a gate dependency cycle instead of re-verifying forever', () => {
+    const gate = (dep: string) => ({
+      kind: 'phase_gate',
+      status: 'done',
+      depends_on: [dep],
+      gate_test_paths: ['packages/domain/src/policy.unit.test.ts'],
+    });
+    const { status, output } = verifyFixture('FIXTURE-CYC-A', [], [{ criterion: 'a' }], {
+      fields: gate('FIXTURE-CYC-B'),
+      tasks: [{ id: 'FIXTURE-CYC-B', acceptance: [{ criterion: 'b' }], ...gate('FIXTURE-CYC-A') }],
+    });
+    expect(status).toBe(1);
+    expect(output).toContain('gate: dependency cycle FIXTURE-CYC-A -> FIXTURE-CYC-B -> FIXTURE-CYC-A.');
+    expect(output).toContain('gate: dependency FIXTURE-CYC-B failed to re-verify.');
   });
 
   it('fails a phase gate that has no tests of its own', () => {

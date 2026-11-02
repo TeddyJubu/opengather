@@ -1,5 +1,6 @@
-// P0-GATE review fixes R1, R4, R5: the database client survives a killed connection, fails fast on an unresponsive
+// P0-GATE review fixes R1, R4, R5 (and the migrate CLI mode rule from the PR 3 review): the database client survives a killed connection, fails fast on an unresponsive
 // server, and the migrator never creates a database it was not told to. Real PostgreSQL.
+import { spawnSync } from 'node:child_process';
 import { createServer, type Server, type Socket } from 'node:net';
 import pg from 'pg';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -51,5 +52,41 @@ describe('migrator (R4)', () => {
     await expect(migrateDatabase(missing)).rejects.toMatchObject({ cause: { message: expect.stringMatching(/does not exist/) } });
     const { rowCount } = await admin.query('select 1 from pg_database where datname = $1', ['opengather_typo_test']);
     expect(rowCount).toBe(0);
+  });
+
+  // The CLI resolves the mode with loadConfig's rule (resolveMode), so it and the app never disagree about the environment.
+  const cli = (name: string, env: Record<string, string>) => {
+    const rest = { ...process.env };
+    delete rest.OPENGATHER_MODE; // vitest sets NODE_ENV=test; each case states its own environment
+    delete rest.NODE_ENV;
+    return spawnSync(process.execPath, ['packages/db/src/migrate-cli.ts'], {
+      encoding: 'utf8',
+      env: { ...rest, DATABASE_URL: TEST_DATABASE_URL.replace(/opengather_test$/, name), ...env },
+    });
+  };
+  const exists = async (name: string) =>
+    (await admin.query('select 1 from pg_database where datname = $1', [name])).rowCount === 1;
+
+  it.each([
+    ['NODE_ENV=production', { NODE_ENV: 'production' }, /does not exist/],
+    [
+      'NODE_ENV=production with OPENGATHER_MODE=development',
+      { NODE_ENV: 'production', OPENGATHER_MODE: 'development' },
+      /not allowed/,
+    ],
+  ])('the CLI refuses to create a missing database under %s', async (_label, env, error) => {
+    await admin.query('drop database if exists opengather_cli_prod_test');
+    const r = cli('opengather_cli_prod_test', env);
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toMatch(error);
+    expect(await exists('opengather_cli_prod_test')).toBe(false);
+  });
+
+  it('the CLI creates a missing database when OPENGATHER_MODE is unset and NODE_ENV=development', async () => {
+    await admin.query('drop database if exists opengather_cli_dev_test');
+    const r = cli('opengather_cli_dev_test', { NODE_ENV: 'development' });
+    expect(r.status, r.stderr).toBe(0);
+    expect(await exists('opengather_cli_dev_test')).toBe(true);
+    await admin.query('drop database opengather_cli_dev_test');
   });
 });

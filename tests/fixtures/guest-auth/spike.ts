@@ -18,7 +18,10 @@ export interface ScopedSession {
 // upgrade that adds an endpoint (update-user, change-email, link-social...) cannot silently open it to guests.
 const GUEST_PATHS = new Set(['/get-session', '/sign-out', '/sign-in/email-otp', '/email-otp/send-verification-otp']);
 
-export function spikeAuthOptions(pool: pg.Pool, secret: string, outbox: Map<string, string>) {
+/** Server-side invitation lookup by verified email. P1 backs it with the real invitations table. */
+export type InvitedTo = (email: string, eventId: string) => Promise<boolean>;
+
+export function spikeAuthOptions(pool: pg.Pool, secret: string, outbox: Map<string, string>, invitedTo: InvitedTo) {
   return {
     baseURL: BASE_URL,
     basePath: '/api/auth',
@@ -49,6 +52,9 @@ export function spikeAuthOptions(pool: pg.Pool, secret: string, outbox: Map<stri
             const user = await ctx?.context.internalAdapter.findUserById(session.userId);
             const body = ctx?.body as { guestEventId?: unknown } | undefined;
             const eventId = typeof body?.guestEventId === 'string' ? body.guestEventId : null;
+            // The body only names the event; the scope is granted only if the verified email holds an invitation to it.
+            if (eventId !== null && !(user && (await invitedTo(user.email, eventId))))
+              throw new APIError('FORBIDDEN', { message: 'No invitation for this event.' });
             // Account scope needs an account identity AND the account sign-in path. The invite path always narrows,
             // even for an account holder, and a guest identity never widens.
             const scope: Scope = (user as { kind?: string } | null)?.kind === 'account' && eventId === null ? 'account' : 'guest';

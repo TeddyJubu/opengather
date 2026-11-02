@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "dev": "NODE_ENV=development node --watch src/main.ts",
+    "dev": "node --env-file=dev.env --watch src/main.ts",
     "start": "node src/main.ts"
   },
   "dependencies": {

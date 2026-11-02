@@ -16,12 +16,15 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 | Command | Exit | Artifact |
 |---|---|---|
 | `pnpm quality:check` on unmodified `ad348dc` (gate audit) | 0 | artifacts/p0-gate/quality-check-audit.log |
-| `pnpm verify:task -- P0-T01`, `P0-T02`, `P0-T03` on `ad348dc` | 0, 0, 0 | artifacts/p0-gate/verify-P0-T0N.log |
+| `pnpm verify:task -- P0-T01`, `P0-T02`, `P0-T03` on `ad348dc` | 0, 0, 0 | artifacts/p0-gate/verify-P0-T01.log, verify-P0-T02.log, verify-P0-T03.log |
 | Cited commits and CI runs (`git cat-file`, `gh run view`) | 0 | artifacts/p0-gate/cited-evidence.log |
 | `pnpm quality:check` after the gate changes | 0 | artifacts/p0-gate/quality-check.log |
 | `pnpm verify:task -- P0-GATE` before the owner decision | 1 (by design: blocker recorded) | artifacts/p0-gate/verify-P0-GATE.log |
 | `python3 scripts/validate_spec.py` after CC-001 | 0 | artifacts/p0-gate/spec-check-cc001.log |
-| `pnpm verify:task -- P0-GATE` after CC-001 | 0 | artifacts/verify/P0-GATE.json, artifacts/p0-gate/verify-gate-cc001.log |
+| `pnpm verify:task -- P0-GATE` after CC-001 | 0 | artifacts/p0-gate/verify-gate-cc001.log |
+| `pnpm quality:check` after the PR 3 review fixes | 0 | artifacts/p0-gate/quality-check-pr3-review.log |
+| `python3 scripts/validate_spec.py` after the PR 3 review fixes | 0 | artifacts/p0-gate/spec-check-pr3-review.log |
+| `pnpm verify:task -- P0-GATE` after the PR 3 review fixes | 1, 1, then 0 (a chain leak fixed in the test, then a one-off 9.7s lint timing outlier) | artifacts/p0-gate/verify-gate-pr3-review-chain-leak.log, verify-gate-pr3-review-lint-timeout.log, artifacts/verify/P0-GATE.json |
 
 ## Next action
 
@@ -35,7 +38,7 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 
 ## Known limits carried forward
 
-- `Runtime.transaction` (ADR-023) is the only supported way to enqueue a job together with business rows. Set each queue's `expireInSeconds` to its handler's real bound; the default 900s is the crash-recovery delay.
+- `Runtime.transaction` (ADR-023) is the only supported way to enqueue a job together with business rows. Set each queue's `expireInSeconds` to its handler's real bound. Crash recovery takes that interval plus up to about 60s for pg-boss to detect the expired claim (the longer of `superviseIntervalSeconds` and `monitorIntervalSeconds`, both 60s by default), so about 960s with the 900s default.
 - The guest-scope mechanism (ADR-024) lives in `tests/fixtures/guest-auth/`; Better Auth is a root dev dependency until P1-T01.
 - The FND-003 lint boundary is pattern-based; dynamic `import()` built from a string is a code-review concern.
 - `/system`'s static loading shell ships in the 404 payload. The source is public and no status data leaks; the e2e test asserts that.
