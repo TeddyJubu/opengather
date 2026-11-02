@@ -164,6 +164,7 @@ test.describe('production', () => {
     expect((await request.get('/design')).status()).toBe(404);
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Primary' });
-    await expect(nav.getByRole('link')).toHaveText(['Home']);
+    // Sign in is the only addition outside development (AUTH-001); no diagnostics destination appears.
+    await expect(nav.getByRole('link')).toHaveText(['Home', 'Sign in']);
   });
 });

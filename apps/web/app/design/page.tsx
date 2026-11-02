@@ -31,8 +31,8 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
   </section>
 );
 
-export default function DesignPage() {
-  if (!diagnosticsVisible()) notFound();
+export default async function DesignPage() {
+  if (!(await diagnosticsVisible())) notFound();
   return (
     <>
       <h1 className="text-3xl font-semibold">Design system</h1>

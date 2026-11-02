@@ -1,15 +1,21 @@
 import { hostname } from 'node:os';
 import { PgBoss, fromDrizzle } from 'pg-boss';
 import { createDb, sql, type Tx } from '@opengather/db';
-import { DIAGNOSTIC_EMAIL_JOB, type SystemDeps } from '@opengather/domain';
+import { DIAGNOSTIC_EMAIL_JOB, SIGN_IN_CODE_JOB, type SystemDeps } from '@opengather/domain';
+import { createAuth, type Auth } from './auth.ts';
 import type { Config } from './config.ts';
 import { createSmtpEmail } from './smtp-email.ts';
 
-const QUEUES = [{ name: DIAGNOSTIC_EMAIL_JOB, options: { retryLimit: 3, retryBackoff: true } }];
+const QUEUES = [
+  { name: DIAGNOSTIC_EMAIL_JOB, options: { retryLimit: 3, retryBackoff: true } },
+  // A code is useless after its lifetime, so stop retrying well within it; finished jobs are purged after an hour.
+  { name: SIGN_IN_CODE_JOB, options: { retryLimit: 5, retryBackoff: true, expireInSeconds: 60, deleteAfterSeconds: 3600 } },
+];
 
 export interface Runtime {
   config: Config;
   deps: SystemDeps;
+  auth: Auth;
   boss: PgBoss;
   /** Starts pg-boss (installing its own schema if needed) and ensures queues exist. Idempotent. */
   ready(): Promise<void>;
@@ -39,12 +45,33 @@ export function createRuntime(config: Config, role: 'web' | 'worker'): Runtime {
       throw err;
     }));
 
+  const transaction: Runtime['transaction'] = async (fn) => {
+    await ready();
+    return db.transaction((tx) =>
+      fn(tx, async (name, data) => {
+        const id = await boss.send(name, data, { db: fromDrizzle(tx, sql) });
+        if (!id) throw new Error(`Job was not enqueued: ${name}`);
+        return id;
+      }),
+    );
+  };
+
+  // eslint-disable-next-line prefer-const -- deps and auth refer to each other; auth is assigned right after deps.
+  let auth: Auth;
   const deps: SystemDeps = {
     db,
     email: createSmtpEmail(config.smtpUrl, config.mailFrom, config.mode === 'production'),
     mode: config.mode,
     now: () => new Date(),
     mail: { from: config.mailFrom, diagnosticRecipient: config.diagnosticRecipient },
+    transaction,
+    authLimits: config.authLimits,
+    signInCodes: {
+      async current(email) {
+        const { otp } = await auth.api.getVerificationOTP({ query: { email, type: 'sign-in' } });
+        return otp;
+      },
+    },
     jobs: {
       async enqueue(name, data) {
         await ready();
@@ -55,21 +82,15 @@ export function createRuntime(config: Config, role: 'web' | 'worker'): Runtime {
     },
   };
 
+  auth = createAuth(config, deps, db);
+
   return {
     config,
     deps,
+    auth,
     boss,
     ready,
-    async transaction(fn) {
-      await ready();
-      return db.transaction((tx) =>
-        fn(tx, async (name, data) => {
-          const id = await boss.send(name, data, { db: fromDrizzle(tx, sql) });
-          if (!id) throw new Error(`Job was not enqueued: ${name}`);
-          return id;
-        }),
-      );
-    },
+    transaction,
     async close() {
       try {
         await boss.stop({ graceful: true, timeout: 10_000 });

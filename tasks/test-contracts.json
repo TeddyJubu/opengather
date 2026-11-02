@@ -488,7 +488,7 @@
       "feature_id": "AUTH-001",
       "task_id": "P1-T01",
       "phase": "P1",
-      "status": "planned",
+      "status": "passed",
       "acceptance": "A one-time email code establishes a session after verification; expired, reused, brute-forced, or wrong-purpose codes are rejected without account enumeration.",
       "required_layers": [
         "unit",
@@ -497,16 +497,53 @@
         "e2e",
         "visual_accessibility"
       ],
-      "implemented_test_paths": [],
-      "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "implemented_test_paths": [
+        "packages/domain/src/auth.unit.test.ts",
+        "packages/adapters/src/config.unit.test.ts",
+        "tests/auth-code.int.test.ts",
+        "tests/guest-auth-scope.int.test.ts",
+        "e2e/auth.e2e.ts",
+        "e2e/auth.a11y.ts"
+      ],
+      "execution_evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T07:15:18Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "AT-AUTH-001 tests passed via verify:task P1-T01 (0 skipped).",
+          "artifact_path": "artifacts/verify/P1-T01.json",
+          "command": "pnpm verify:task -- P1-T01",
+          "exit_code": 0,
+          "commit": "Working tree on top of cbe5a2e (P1-T01); committed together with this evidence."
+        }
+      ],
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "packages/domain/src/auth.unit.test.ts",
+          "packages/adapters/src/config.unit.test.ts"
+        ],
+        "integration": [
+          "tests/auth-code.int.test.ts"
+        ],
+        "authorization": [
+          "tests/auth-code.int.test.ts",
+          "tests/guest-auth-scope.int.test.ts"
+        ],
+        "e2e": [
+          "e2e/auth.e2e.ts"
+        ],
+        "visual_accessibility": [
+          "e2e/auth.a11y.ts"
+        ]
+      }
     },
     {
       "id": "AT-AUTH-002",
       "feature_id": "AUTH-002",
       "task_id": "P1-T01",
       "phase": "P1",
-      "status": "planned",
+      "status": "passed",
       "acceptance": "A recipient can verify email and RSVP in a browser without installing an app or choosing a password; an event-scoped guest identity is not a global account session.",
       "required_layers": [
         "unit",
@@ -515,16 +552,50 @@
         "e2e",
         "visual_accessibility"
       ],
-      "implemented_test_paths": [],
-      "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "implemented_test_paths": [
+        "packages/domain/src/auth.unit.test.ts",
+        "tests/guest-rsvp.int.test.ts",
+        "tests/guest-auth-scope.int.test.ts",
+        "e2e/auth.e2e.ts",
+        "e2e/auth.a11y.ts"
+      ],
+      "execution_evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T07:15:18Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "AT-AUTH-002 tests passed via verify:task P1-T01 (0 skipped).",
+          "artifact_path": "artifacts/verify/P1-T01.json",
+          "command": "pnpm verify:task -- P1-T01",
+          "exit_code": 0,
+          "commit": "Working tree on top of cbe5a2e (P1-T01); committed together with this evidence."
+        }
+      ],
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "packages/domain/src/auth.unit.test.ts"
+        ],
+        "integration": [
+          "tests/guest-rsvp.int.test.ts"
+        ],
+        "authorization": [
+          "tests/guest-auth-scope.int.test.ts"
+        ],
+        "e2e": [
+          "e2e/auth.e2e.ts"
+        ],
+        "visual_accessibility": [
+          "e2e/auth.a11y.ts"
+        ]
+      }
     },
     {
       "id": "AT-AUTH-003",
       "feature_id": "AUTH-003",
       "task_id": "P1-T01",
       "phase": "P1",
-      "status": "planned",
+      "status": "passed",
       "acceptance": "A verified guest can create an account and claim matching participation records without duplicate attendance or silently merging another person's records.",
       "required_layers": [
         "unit",
@@ -533,9 +604,42 @@
         "e2e",
         "visual_accessibility"
       ],
-      "implemented_test_paths": [],
-      "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "implemented_test_paths": [
+        "packages/domain/src/auth.unit.test.ts",
+        "tests/account-claim.int.test.ts",
+        "e2e/auth.e2e.ts",
+        "e2e/auth.a11y.ts"
+      ],
+      "execution_evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T07:15:18Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "AT-AUTH-003 tests passed via verify:task P1-T01 (0 skipped).",
+          "artifact_path": "artifacts/verify/P1-T01.json",
+          "command": "pnpm verify:task -- P1-T01",
+          "exit_code": 0,
+          "commit": "Working tree on top of cbe5a2e (P1-T01); committed together with this evidence."
+        }
+      ],
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "packages/domain/src/auth.unit.test.ts"
+        ],
+        "integration": [
+          "tests/account-claim.int.test.ts"
+        ],
+        "authorization": [
+          "tests/account-claim.int.test.ts"
+        ],
+        "e2e": [
+          "e2e/auth.e2e.ts"
+        ],
+        "visual_accessibility": [
+          "e2e/auth.a11y.ts"
+        ]
+      }
     },
     {
       "id": "AT-AUTH-004",

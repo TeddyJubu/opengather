@@ -4,3 +4,9 @@ packages:
 
 # Supply-chain hygiene: never resolve a version published less than 7 days ago.
 minimumReleaseAge: 10080
+
+# better-auth lists drizzle-kit as an optional peer for its schema CLI only; its runtime never imports it. Without this,
+# the workspace dev copy is linked into the production better-auth instance and `pnpm audit --prod` reports dev
+# tooling (drizzle-kit's esbuild) as shipped code. ADR-027, docs/VERSIONS.md.
+overrides:
+  better-auth>drizzle-kit: '-'

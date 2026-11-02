@@ -1,156 +1,187 @@
-// Bounded P0 investigation 3 (ADR-024): real Better Auth, real PostgreSQL, real HTTP requests through auth.handler.
-// Proves a verified guest's session cannot reach account capabilities or another event, and GET never signs anyone in.
-import { randomBytes } from 'node:crypto';
-import pg from 'pg';
+// AT-AUTH-002 authorization (and P0 investigation 3, ADR-024, now against the production module): a verified guest's
+// session is scoped to one invited event, cannot reach account capabilities or another event, and GET never signs in.
+// Real Better Auth, real PostgreSQL, real HTTP through auth.handler.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { getMigrations } from 'better-auth/db/migration';
-import { BASE_URL, createSpikeAuth, sessionCan, spikeAuthOptions, type ScopedSession } from './fixtures/guest-auth/spike.ts';
-import { TEST_DATABASE_URL } from './env.ts';
+import { insertInvitation } from '@opengather/db';
+import { ForbiddenError, can, respondToInvitation, sessionActor } from '@opengather/domain';
+import { client, seedEvent, testRuntime, uniqueEmail } from './auth-client.ts';
 
-// The spike's tables live in their own schema so the shared application schema stays owned by reviewed migrations.
-const pool = new pg.Pool({ connectionString: TEST_DATABASE_URL, options: '-c search_path=auth_spike' });
-const outbox = new Map<string, string>();
-const invitedTo = async (email: string, eventId: string) =>
-  (await pool.query('select 1 from spike_invitations where email = lower($1) and event_id = $2', [email, eventId])).rowCount ===
-  1;
-const options = spikeAuthOptions(pool, randomBytes(32).toString('base64'), outbox, invitedTo);
-// Stand-in for P1 invitations: one row per (event, recipient email), written server-side by the host's command.
-const INVITED = ['guest-a', 'guest-b', 'guest-c', 'guest-e', 'host', 'scanned'].map((n) => `${n}@example.test`);
-const auth = createSpikeAuth(options);
+const rt = testRuntime();
+const c = client(rt);
+let eventA: Awaited<ReturnType<typeof seedEvent>>;
+let eventB: Awaited<ReturnType<typeof seedEvent>>;
+const guest = uniqueEmail('guest');
+const host = uniqueEmail('host');
 
 beforeAll(async () => {
-  await pool.query('create schema if not exists auth_spike');
-  await (await getMigrations(options)).runMigrations();
-  await pool.query(
-    'create table if not exists spike_invitations (event_id text not null, email text not null, primary key (event_id, email))',
-  );
-  for (const email of INVITED)
-    await pool.query("insert into spike_invitations values ('event-a', $1) on conflict do nothing", [email]);
+  eventA = await seedEvent(rt, { invite: [guest, host] });
+  eventB = await seedEvent(rt);
 });
-afterAll(() => pool.end());
+afterAll(() => rt.close());
 
-async function call(path: string, init: { method?: string; body?: object; cookie?: string } = {}) {
-  return auth.handler(
-    new Request(`${BASE_URL}/api/auth${path}`, {
-      method: init.method ?? 'POST',
-      headers: { 'content-type': 'application/json', origin: BASE_URL, ...(init.cookie ? { cookie: init.cookie } : {}) },
-      body: init.body ? JSON.stringify(init.body) : undefined,
-    }),
-  );
-}
+const actorOf = async (cookie: string) => sessionActor(await c.session(cookie));
 
-async function verify(email: string, extra: object = {}): Promise<{ status: number; cookie: string | null }> {
-  expect((await call('/email-otp/send-verification-otp', { body: { email, type: 'sign-in' } })).status).toBe(200);
-  const res = await call('/sign-in/email-otp', { body: { email, otp: outbox.get(email), ...extra } });
-  const cookie = res.headers
-    .getSetCookie()
-    .map((c) => c.split(';')[0]!)
-    .find((c) => c.startsWith('better-auth.session_token='));
-  return { status: res.status, cookie: cookie ?? null };
-}
-
-async function sessionOf(cookie: string): Promise<ScopedSession & { userId: string }> {
-  const res = await call('/get-session', { method: 'GET', cookie });
-  const body = (await res.json()) as { session: ScopedSession & { userId: string } };
-  return body.session;
-}
-
-async function promoteToAccount(email: string) {
-  // Stands in for the AUTH-003 claim flow: a server-side command, never a request field.
-  const ctx = await auth.$context;
-  const found = await ctx.internalAdapter.findUserByEmail(email);
-  await ctx.internalAdapter.updateUser(found!.user.id, { kind: 'account' });
-}
-
-describe('guest-scoped session (email OTP through an invitation)', () => {
-  it('scopes a verified guest to the one event it verified for', async () => {
-    const { status, cookie } = await verify('guest-a@example.test', { guestEventId: 'event-a' });
+describe('guest-scoped session (email code through an invitation)', () => {
+  it('scopes a verified guest to the one event it was invited to and verified for', async () => {
+    const { status, cookie } = await c.verify(guest, { guestEvent: eventA.slug });
     expect(status).toBe(200);
-    const session = await sessionOf(cookie!);
-    expect(session).toMatchObject({ scope: 'guest', eventId: 'event-a' });
-    expect(sessionCan(session, 'event.respond', 'event-a')).toBe(true);
-    expect(sessionCan(session, 'event.respond', 'event-b')).toBe(false);
-    expect(sessionCan(session, 'account.manage')).toBe(false);
+    const s = await c.session(cookie!);
+    expect(s?.session).toMatchObject({ scope: 'guest', eventId: eventA.id });
+    const actor = sessionActor(s);
+    expect(can(actor, 'event.respond', 'test', eventA.id)).toBe(true);
+    expect(can(actor, 'event.respond', 'test', eventB.id)).toBe(false);
+    expect(can(actor, 'account.view', 'test')).toBe(false);
   });
 
-  it('refuses a scope for an event the verified email is not invited to', async () => {
-    const { status, cookie } = await verify('guest-a@example.test', { guestEventId: 'event-b' });
-    expect(status).toBe(403);
-    expect(cookie).toBeNull();
-    // Nor can a stranger with a valid code mint a scope for event-a by naming it.
-    expect((await verify('stranger@example.test', { guestEventId: 'event-a' })).status).toBe(403);
+  it('refuses a scope for an event the verified email is not invited to; the invitation is what decides', async () => {
+    const email = uniqueEmail('control');
+    const event = await seedEvent(rt, { invite: [email] });
+    const other = await seedEvent(rt);
+    const refused = await c.verify(email, { guestEvent: other.slug });
+    expect(refused.status).toBe(403);
+    expect(refused.cookie).toBeNull();
+    // Negative control: same address, same request, same code path. Adding the invitation is the only change, and it
+    // flips the answer, so the refusal above comes from the invitation binding and nothing else.
+    await insertInvitation(rt.deps.db, other.id, email);
+    c.advance(61);
+    const allowed = await c.verify(email, { guestEvent: other.slug });
+    expect(allowed.status).toBe(200);
+    expect((await c.session(allowed.cookie!))?.session.eventId).toBe(other.id);
+    expect(event.id).not.toBe(other.id);
+  });
+
+  it('gives a stranger with a valid code for their own address no scope by naming a real link', async () => {
+    expect((await c.verify(uniqueEmail('stranger'), { guestEvent: eventA.slug })).status).toBe(403);
+  });
+
+  it('answers an unknown link exactly like an uninvited one', async () => {
+    const a = await c.verify(uniqueEmail('probe'), { guestEvent: 'no-such-event' });
+    const b = await c.verify(uniqueEmail('probe'), { guestEvent: eventB.slug });
+    expect([a.status, a.body]).toEqual([b.status, b.body]);
+  });
+
+  it('refuses the RSVP command for another event even when the guest is invited there too', async () => {
+    const email = uniqueEmail('two-invites');
+    const mine = await seedEvent(rt, { invite: [email] });
+    const theirs = await seedEvent(rt, { invite: [email] });
+    const { cookie } = await c.verify(email, { guestEvent: mine.slug });
+    const actor = await actorOf(cookie!);
+    await expect(respondToInvitation(rt.deps, actor, theirs.slug, 'going')).rejects.toBeInstanceOf(ForbiddenError);
+    expect((await respondToInvitation(rt.deps, actor, mine.slug, 'going')).status).toBe('saved');
   });
 
   it.each([
     ['/update-user', { name: 'Taken over' }],
-    ['/update-session', { scope: 'account', eventId: 'event-b' }],
+    ['/update-session', { scope: 'account', eventId: null }],
     ['/change-email', { newEmail: 'attacker@example.test' }],
     ['/revoke-sessions', {}],
     ['/delete-user', {}],
-  ])('refuses the account endpoint %s to a guest session', async (path, body) => {
-    const { cookie } = await verify('guest-b@example.test', { guestEventId: 'event-a' });
-    expect((await call(path, { body, cookie: cookie! })).status).toBe(403);
-    expect(await sessionOf(cookie!)).toMatchObject({ scope: 'guest', eventId: 'event-a' });
+    ['/email-otp/check-verification-otp', { email: 'x@example.test', otp: '000000', type: 'sign-in' }],
+    ['/email-otp/request-email-change', { newEmail: 'attacker@example.test' }],
+    ['/forget-password/email-otp', { email: 'x@example.test' }],
+  ])('refuses %s to a guest session and leaves the scope unchanged', async (path, body) => {
+    const email = uniqueEmail('guest-b');
+    await insertInvitation(rt.deps.db, eventA.id, email);
+    const { cookie } = await c.verify(email, { guestEvent: eventA.slug });
+    // The same 404 a stranger gets: a guest session learns nothing about which endpoints exist.
+    expect((await c.call(path, { body, cookie })).status).toBe(404);
+    expect((await c.call(path, { body })).status).toBe(404);
+    expect((await c.session(cookie!))?.session).toMatchObject({ scope: 'guest', eventId: eventA.id });
   });
 
-  it('refuses account reads (list sessions) to a guest session', async () => {
-    const { cookie } = await verify('guest-c@example.test', { guestEventId: 'event-a' });
-    expect((await call('/list-sessions', { method: 'GET', cookie: cookie! })).status).toBe(403);
+  it('closes account reads (list sessions) to every caller until a screen needs them', async () => {
+    const email = uniqueEmail('guest-c');
+    await insertInvitation(rt.deps.db, eventA.id, email);
+    const guestSession = await c.verify(email, { guestEvent: eventA.slug });
+    const accountSession = await c.verify(uniqueEmail('lister'), { createAccount: true });
+    for (const cookie of [guestSession.cookie, accountSession.cookie, null])
+      expect((await c.call('/list-sessions', { method: 'GET', cookie })).status).toBe(404);
   });
 
-  it('never lets the request body choose a wider scope or identity kind', async () => {
-    const { status, cookie } = await verify('guest-d@example.test', { scope: 'account', kind: 'account' });
-    expect(status).toBe(200); // Better Auth ignores fields declared input: false
-    const session = await sessionOf(cookie!);
-    expect(session.scope).toBe('guest');
-    expect(sessionCan(session, 'account.manage')).toBe(false);
+  it('never lets the request body choose a wider scope, an event id or the identity kind', async () => {
+    const email = uniqueEmail('guest-d');
+    const { status, cookie } = await c.verify(email, { scope: 'account', kind: 'account', eventId: eventA.id });
+    expect(status).toBe(200); // fields declared input: false are ignored
+    const s = await c.session(cookie!);
+    expect(s?.user.kind).toBe('guest');
+    expect(s?.session).toMatchObject({ scope: 'guest', eventId: null });
+    expect(can(sessionActor(s), 'event.respond', 'test', eventA.id)).toBe(false);
   });
 
-  it('gives a guest identity no account scope when it signs in without an invitation', async () => {
-    await verify('guest-e@example.test', { guestEventId: 'event-a' });
-    const { cookie } = await verify('guest-e@example.test');
-    const session = await sessionOf(cookie!);
-    expect(session).toMatchObject({ scope: 'guest', eventId: null });
-    expect(sessionCan(session, 'event.respond', 'event-a')).toBe(false);
+  it('closes every endpoint that is not on the allowlist, even to anonymous callers', async () => {
+    for (const path of ['/sign-up/email', '/email-otp/verify-email', '/email-otp/reset-password', '/ok'])
+      expect((await c.call(path, { body: {} })).status, path).toBe(404);
   });
 });
 
 describe('account holder', () => {
-  it('gets an account session only through the account path; an invitation link narrows it', async () => {
-    const email = 'host@example.test';
-    await verify(email);
-    await promoteToAccount(email);
-
-    const viaInvite = await verify(email, { guestEventId: 'event-a' });
-    expect(await sessionOf(viaInvite.cookie!)).toMatchObject({ scope: 'guest', eventId: 'event-a' });
-    expect((await call('/update-user', { body: { name: 'x' }, cookie: viaInvite.cookie! })).status).toBe(403);
-
-    const direct = await verify(email);
-    const session = await sessionOf(direct.cookie!);
-    expect(session).toMatchObject({ scope: 'account', eventId: null });
-    expect(sessionCan(session, 'account.manage')).toBe(true);
-    expect((await call('/update-user', { body: { name: 'Host' }, cookie: direct.cookie! })).status).toBe(200);
+  it('an invitation link narrows an account holder to that event; the account path does not', async () => {
+    const created = await c.verify(host, { createAccount: true });
+    expect((await c.session(created.cookie!))?.session).toMatchObject({ scope: 'account', eventId: null });
+    c.advance(61);
+    const viaInvite = await c.verify(host, { guestEvent: eventA.slug });
+    expect((await c.session(viaInvite.cookie!))?.session).toMatchObject({ scope: 'guest', eventId: eventA.id });
+    expect(can(await actorOf(viaInvite.cookie!), 'account.view', 'test')).toBe(false);
+    c.advance(61);
+    const direct = await c.verify(host);
+    expect((await c.session(direct.cookie!))?.session).toMatchObject({ scope: 'account', eventId: null });
+    expect(can(await actorOf(direct.cookie!), 'account.view', 'test')).toBe(true);
   });
 
-  it('cannot rewrite its session scope or event through update-session', async () => {
-    const email = 'host2@example.test';
-    await verify(email);
-    await promoteToAccount(email);
-    const { cookie } = await verify(email);
-    await call('/update-session', { body: { scope: 'guest', eventId: 'event-z' }, cookie: cookie! });
-    expect(await sessionOf(cookie!)).toMatchObject({ scope: 'account', eventId: null });
+  it('cannot rewrite its session scope or event (update-session is closed)', async () => {
+    const email = uniqueEmail('host2');
+    const { cookie } = await c.verify(email, { createAccount: true });
+    expect((await c.call('/update-session', { body: { scope: 'guest', eventId: eventB.id }, cookie })).status).toBe(404);
+    expect((await c.session(cookie!))?.session).toMatchObject({ scope: 'account', eventId: null });
+  });
+});
+
+describe('cross-site requests', () => {
+  const foreign = { origin: 'https://attacker.example' };
+
+  it('refuses a sign-out posted from another origin and keeps the session', async () => {
+    const { cookie } = await c.verify(uniqueEmail('csrf-out'), { createAccount: true });
+    const res = await c.call('/sign-out', { body: {}, cookie, headers: foreign });
+    expect(res.status).toBe(403);
+    expect((await c.session(cookie!))?.session.scope).toBe('account');
+    expect((await c.call('/sign-out', { body: {}, cookie })).status).toBe(200); // same origin still works
+  });
+
+  it('refuses a sign-in posted from another origin into a browser that already has a session', async () => {
+    const { cookie } = await c.verify(uniqueEmail('csrf-victim'), { createAccount: true });
+    const attacker = uniqueEmail('csrf-attacker');
+    await c.sendCode(attacker);
+    const res = await c.call('/sign-in/email-otp', {
+      body: { email: attacker, otp: (await c.currentCode(attacker))! },
+      cookie,
+      headers: foreign,
+    });
+    expect(res.status).toBe(403);
+    expect(c.cookieOf(res)).toBeNull();
+  });
+
+  it('refuses a form-encoded or plain-text body, which a page on another site could post without a preflight', async () => {
+    const email = uniqueEmail('simple-request');
+    for (const type of ['text/plain', 'application/x-www-form-urlencoded']) {
+      const res = await c.call('/email-otp/send-verification-otp', {
+        body: JSON.stringify({ email, type: 'sign-in' }),
+        headers: { 'content-type': type, ...foreign },
+      });
+      expect(res.status, type).not.toBe(200);
+    }
+    expect(await c.currentCode(email)).toBeFalsy();
   });
 });
 
 describe('link scanners', () => {
   it('a GET to the sign-in endpoint neither signs in nor consumes the code', async () => {
-    const email = 'scanned@example.test';
-    expect((await call('/email-otp/send-verification-otp', { body: { email, type: 'sign-in' } })).status).toBe(200);
-    const otp = outbox.get(email)!;
-    const scan = await call(`/sign-in/email-otp?email=${encodeURIComponent(email)}&otp=${otp}`, { method: 'GET' });
+    const email = uniqueEmail('scanned');
+    await insertInvitation(rt.deps.db, eventA.id, email);
+    expect((await c.sendCode(email)).status).toBe(200);
+    const otp = (await c.currentCode(email))!;
+    const scan = await c.call(`/sign-in/email-otp?email=${encodeURIComponent(email)}&otp=${otp}`, { method: 'GET' });
     expect(scan.status).not.toBe(200);
-    expect(scan.headers.getSetCookie().some((c) => c.startsWith('better-auth.session_token='))).toBe(false);
-    const res = await call('/sign-in/email-otp', { body: { email, otp, guestEventId: 'event-a' } });
-    expect(res.status).toBe(200); // the code still works for the real POST
+    expect(c.cookieOf(scan)).toBeNull();
+    expect((await c.signIn(email, otp, { guestEvent: eventA.slug })).status).toBe(200); // still works for the POST
   });
 });

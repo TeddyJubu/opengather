@@ -2,12 +2,16 @@ import { latestWorkerHeartbeat, ping, upsertWorkerHeartbeat, type Db } from '@op
 import type { Actor } from './actor.ts';
 import { PRODUCT_NAME } from './brand.ts';
 import { authorize, type DeploymentMode } from './policy.ts';
-import type { EmailPort, JobQueue } from './ports.ts';
+import type { AuthLimits, EmailPort, JobQueue, SignInCodes, Transaction } from './ports.ts';
 
 export interface SystemDeps {
   db: Db;
   email: EmailPort;
   jobs: JobQueue;
+  /** ADR-023: business rows and their jobs commit together. */
+  transaction: Transaction;
+  signInCodes: SignInCodes;
+  authLimits: AuthLimits;
   mode: DeploymentMode;
   now: () => Date;
   mail: { from: string; diagnosticRecipient: string };

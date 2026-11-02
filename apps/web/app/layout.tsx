@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { PRODUCT_NAME, WORKING_NAME_NOTICE } from '@/server/brand';
+import { viewerKind } from '@/server/invitations';
 import { diagnosticsVisible } from '@/server/system';
 import { AppNav, type NavItem } from '@/ui/app-nav';
 import { display, sans } from './fonts';
@@ -15,10 +16,11 @@ export const metadata: Metadata = {
   description: `Open-source, self-hostable invitations and RSVPs. ${WORKING_NAME_NOTICE}`,
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
   const items: NavItem[] = [
     { href: '/', label: 'Home' },
-    ...(diagnosticsVisible()
+    (await viewerKind()) === 'account' ? { href: '/account', label: 'Your events' } : { href: '/sign-in', label: 'Sign in' },
+    ...((await diagnosticsVisible())
       ? [
           { href: '/design', label: 'Design system' },
           { href: '/system', label: 'System status' },

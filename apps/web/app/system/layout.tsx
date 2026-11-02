@@ -5,7 +5,7 @@ import { diagnosticsVisible } from '@/server/system';
 export const dynamic = 'force-dynamic';
 
 // Runs before loading.tsx streams, so a denied visitor gets a real 404 status rather than a 200 shell.
-export default function SystemLayout({ children }: { children: ReactNode }) {
-  if (!diagnosticsVisible()) notFound();
+export default async function SystemLayout({ children }: { children: ReactNode }) {
+  if (!(await diagnosticsVisible())) notFound();
   return children;
 }

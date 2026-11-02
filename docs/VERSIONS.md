@@ -42,7 +42,7 @@ Recorded 2026-10-31 for P0-T01 (FND-002); UI dependencies added 2026-11-01 for P
 | `nodemailer` | 10.2.1 | MIT-0 | adapters | SMTP transport |
 | `zod` | 4.6.7 | MIT | adapters | Environment validation |
 | `drizzle-kit` | 0.31.11 | MIT | db (dev) | Generates reviewable SQL migrations |
-| `better-auth` | 1.7.13 | MIT | dev (root tests) | Email-OTP identity and sessions. P0 guest-scope spike only (`tests/guest-auth-scope.int.test.ts`, ADR-024); P1-T01 moves it to a runtime package. 1.7.15 was 1 day old on 2026-11-02 and 1.7.14 sat on the 7-day line. 1.7.13 is past every published advisory, including GHSA-965c-763c-88jm and GHSA-r4xp-prcw-77qf (fixed in 1.7.7) and GHSA-qq9h-g4jm-xgf3, the email-OTP pre-account hijack (fixed in 1.6.22). The advisory history is long; re-check before each upgrade. |
+| `better-auth` | 1.7.13 | MIT | adapters | Email-OTP identity, sessions and the per-network rate limiter (ADR-024, ADR-027), through its Drizzle adapter. Telemetry is disabled in configuration. 1.7.15 was 1 day old on 2026-11-02 and 1.7.14 sat on the 7-day line. 1.7.13 is past every published advisory, including GHSA-965c-763c-88jm and GHSA-r4xp-prcw-77qf (fixed in 1.7.7) and GHSA-qq9h-g4jm-xgf3, the email-OTP pre-account hijack (fixed in 1.6.22). The advisory history is long; re-check before each upgrade. Its optional `drizzle-kit` peer (used only by its schema CLI, never imported at runtime) is removed with a pnpm override (`better-auth>drizzle-kit: '-'` in `pnpm-workspace.yaml`); otherwise pnpm links the workspace dev copy into this production instance and `pnpm audit --prod` reports drizzle-kit's esbuild as shipped. |
 | `typescript` | 6.0.3 | Apache-2.0 | dev | TypeScript 7.0.2 is newer, but `typescript-eslint` 8.72 supports only `<6.1.0`. Revisit when it adds 7.x. |
 | `typescript-eslint` | 8.72.0 | MIT | dev | Type-aware lint |
 | `eslint` | 10.13.0 | MIT | dev | Lint and import boundaries |
@@ -81,7 +81,7 @@ Code license (AGPL-3.0-only recommended) is still an owner decision; no license 
 
 Accepted dev-only findings, revisit on each dependency update:
 
-1. **esbuild ≤0.24.2** (GHSA-67mh-4wv8-2f99, dev-server CORS) via `drizzle-kit > @esbuild-kit/esm-loader`. Only used to load `drizzle.config.ts` when generating migrations; its dev server is never started. Clears when drizzle-kit drops `@esbuild-kit`.
+1. **esbuild ≤0.24.2** (GHSA-67mh-4wv8-2f99, dev-server CORS) via `drizzle-kit > @esbuild-kit/esm-loader`. Only used to load `drizzle.config.ts` when generating migrations; its dev server is never started. Not on a production path (see the better-auth row). Clears when drizzle-kit drops `@esbuild-kit`.
 2. **minimatch <11.0.1** (ReDoS) via `eslint`. Only evaluates repository-authored globs.
 
 Deprecated transitive packages: `@esbuild-kit/core-utils`, `@esbuild-kit/esm-loader` (same drizzle-kit path).
