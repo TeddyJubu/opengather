@@ -20,10 +20,12 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 | `pnpm exec vitest run --project integration` (rerun) | 0 | artifacts/p1-t01/integration-rerun-1.log |
 | `pnpm quality:check` run 2 | 1 (local e2e database held the pre-regeneration migration 0001; reset with `recreateDatabase`) | artifacts/p1-t01/quality-check-2.log |
 | `pnpm quality:check` run 3 | 1 (`audit:deps`: better-auth's optional drizzle-kit peer on a production path; removed by pnpm override) | artifacts/p1-t01/quality-check-3.log |
-| `pnpm quality:check` run 4 (final tree) | 0 | artifacts/p1-t01/quality-check-4.log |
+| `pnpm quality:check` run 4 (commit 29a6977) | 0 | artifacts/p1-t01/quality-check-4.log |
+| `pnpm quality:check` run 5 (after the PR 4 review fixes) | 0 | artifacts/p1-t01/quality-check-5.log |
 | `pnpm verify:task -- P1-T01` | 0 | artifacts/verify/P1-T01.json, artifacts/p1-t01/verify-P1-T01.log |
 | `python3 scripts/validate_spec.py` | 0 | artifacts/p1-t01/spec-check.log |
 | Negative controls on `tests/guest-auth-scope.int.test.ts` | 1, 1 (by design: 3 and 11 failures) | artifacts/p1-t01/negative-no-invitation-check.log, negative-no-allowlist.log |
+| Negative control: budget lock removed (`tests/auth-code.int.test.ts`) | 1 (by design: 2 failures) | artifacts/p1-t01/negative-no-budget-lock.log |
 
 ## Next action
 
@@ -38,18 +40,17 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 ## Known limits carried forward
 
 - `Runtime.transaction` (ADR-023) is the only supported way to enqueue a job together with business rows. Set each queue's `expireInSeconds` to its handler's real bound. Crash recovery takes that interval plus up to about 60s for pg-boss to detect the expired claim (the longer of `superviseIntervalSeconds` and `monitorIntervalSeconds`, both 60s by default), so about 960s with the 900s default.
-- Auth (ADR-027) residual risks: budget checks are not atomic (a few extra codes under concurrency); plus-addressing spreads one inbox across addresses (bounded by the instance cap); a network can spend one challenge's 5 attempts; a stranger who verifies their own address at a link gets a rightless `auth_users` row; `auth_code_requests` is pruned on write after 24 hours until a retention job exists.
+- Auth (ADR-027) residual risks: the instance-wide code cap is not serialised across addresses (a few extra codes under concurrency; per-network and per-address budgets are atomic); plus-addressing spreads one inbox across addresses (bounded by the instance cap); a network can spend one challenge's 5 attempts; a stranger who verifies their own address at a link gets a rightless `auth_users` row; `auth_code_requests` is pruned on write after 24 hours until a retention job exists.
 - Production needs `AUTH_TRUSTED_PROXIES` when the reverse proxy appends `X-Forwarded-For`; otherwise every client shares one budget (docs/OPERATIONS.md).
 - `pnpm-workspace.yaml` overrides `better-auth>drizzle-kit` to `-` (a CLI-only optional peer). Re-check it on each better-auth upgrade.
 - Intermittent: in one of four full runs, the in-process test worker in `tests/auth-code.int.test.ts` fetched no sign-in job for about 40 s at the start of the file, so 2 mail waits timed out. The jobs were later deleted by the queue-reset test, so the cause is unknown. The test now reports each delivery job's state on timeout; if it recurs, start from that output (fetch never happened vs. a stuck handler).
 - Anyone who ran this branch before migration 0001 was regenerated must reset the local `opengather_e2e` database (`recreateDatabase`); CI starts fresh.
-- The account list (`/account`) shows event times without the zone label that the invitation page shows.
 - The FND-003 lint boundary is pattern-based; dynamic `import()` built from a string is a code-review concern.
 - `/system`'s static loading shell ships in the 404 payload. The source is public and no status data leaks; the e2e test asserts that.
 - Layer waivers live in `tasks/test-contracts.json` (`layer_coverage`). Reviewers should challenge them. Current waivers: AT-FND-002 authorization, AT-FND-006 integration and authorization, AT-FND-007 unit and authorization.
 - `recreateDatabase` guards by database name only (the URL is a test constant).
 - No branch protection on `main`: a pull request can edit the workflow or `scripts/osv-diff.mjs` to pass its own checks (ADR-020). Required checks on a private repository need a paid GitHub plan or a public repository.
-- Seed users and events are data only (`packages/test-support/src/seed.ts`); there are no users or events tables yet. P1-T01 added users and events tables but did not insert the seed rows; P1-T04 (events) should insert them so later tests share the same world.
+- Seed users and events are data only (`packages/test-support/src/seed.ts`). P1-T01 added users and events tables but did not insert the seed rows; P1-T04 (events) should insert them so later tests share the same world.
 - Seed phone numbers are syntactically valid and may be real subscribers. The task that adds SMS/WhatsApp must add a domain-level guard refusing `FIXTURE_PHONE_NUMBERS` outside production (adapters cannot import test-support).
 - Skipped-hour (spring-forward gap) local times are not seeded; local-to-UTC conversion and its rejection of nonexistent times belong to CAL-02.
 - The design system is reviewed by the agent only. DESIGN_SPEC's owner design gate applies to the first invitation/editor/RSVP slice. There is no theme toggle (system preference only) until AUTH-010 display settings.

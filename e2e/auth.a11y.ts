@@ -1,5 +1,5 @@
-// AT-AUTH-001..003 visual accessibility: axe WCAG 2.2 AA on every auth and invitation state, light and dark, at a
-// 375 px phone width and on desktop.
+// AT-AUTH-001..003 visual accessibility: axe WCAG 2.2 AA on every auth and invitation state, including the account
+// claim and the not-invited refusal, light and dark, at a 375 px phone width and on desktop.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { codeFor, email, seedInvitation } from './auth-fixtures.ts';
@@ -50,20 +50,34 @@ for (const viewport of [
 
       await page.goto('/account');
       await noViolations(page, 'guest account page');
+
+      // Account claim: the same address asks for a second code (after the resend delay) and signs in.
       await page.goto('/sign-in');
       await noViolations(page, 'sign in');
+      await page.getByLabel('Email address').fill(guest);
+      await expect(async () => {
+        await page.getByRole('button', { name: 'Email me a code' }).click();
+        await expect(page.getByLabel('6-digit code')).toBeVisible({ timeout: 1_000 });
+      }).toPass({ timeout: 20_000 });
+      await noViolations(page, 'claim code step');
+      await page.getByLabel('6-digit code').fill(await codeFor(guest, 2));
+      await page.getByRole('button', { name: 'Sign in' }).click();
+      await expect(page.getByRole('list', { name: 'Your invitations' })).toBeVisible();
+      await noViolations(page, 'claimed account');
+    });
+
+    test(`a not-invited address sees an accessible refusal (${colorScheme}, ${viewport.width} px)`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.emulateMedia({ colorScheme });
+      const stranger = email('a11y-stranger');
+      const slug = await seedInvitation({ title: 'Closed', invite: [email('invitee')] });
+      await page.goto(`/e/${slug}`);
+      await page.getByLabel('The email address this invitation was sent to').fill(stranger);
+      await page.getByRole('button', { name: 'Email me a code' }).click();
+      await page.getByLabel('6-digit code').fill(await codeFor(stranger));
+      await page.getByRole('button', { name: 'Confirm and open invitation' }).click();
+      await expect(page.getByRole('alert')).toBeVisible();
+      await noViolations(page, 'denied');
     });
   }
 }
-
-test('a not-invited address sees an accessible refusal', async ({ page }) => {
-  const stranger = email('a11y-stranger');
-  const slug = await seedInvitation({ title: 'Closed', invite: [email('invitee')] });
-  await page.goto(`/e/${slug}`);
-  await page.getByLabel('The email address this invitation was sent to').fill(stranger);
-  await page.getByRole('button', { name: 'Email me a code' }).click();
-  await page.getByLabel('6-digit code').fill(await codeFor(stranger));
-  await page.getByRole('button', { name: 'Confirm and open invitation' }).click();
-  await expect(page.getByRole('alert')).toBeVisible();
-  await noViolations(page, 'denied');
-});

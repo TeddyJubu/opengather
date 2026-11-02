@@ -22,6 +22,12 @@ const SEND = '/email-otp/send-verification-otp';
 // (update-user, change-email, delete-user, reset-password, check-verification-otp...) stays closed until listed here.
 const PUBLIC_PATHS = new Set(['/get-session', '/sign-out', '/sign-in/email-otp', SEND]);
 export const NO_INVITATION = 'NO_INVITATION';
+const tooSoon = (wait: number) =>
+  new APIError(
+    'TOO_MANY_REQUESTS',
+    { message: 'Please wait before asking for another code.' },
+    { 'X-Retry-After': String(wait) },
+  );
 
 export function authOptions(config: Config, deps: SystemDeps, db: Db) {
   const limits = config.authLimits;
@@ -108,15 +114,9 @@ export function authOptions(config: Config, deps: SystemDeps, db: Db) {
           const body = (ctx.body ?? {}) as { email?: unknown; type?: unknown };
           if (body.type !== 'sign-in') throw new APIError('BAD_REQUEST', { message: 'Unsupported code type.' });
           if (typeof body.email !== 'string') return; // the endpoint's own validation answers
+          // A cheap early refusal; the after hook re-checks atomically before anything is recorded or sent.
           const wait = await signInCodeWait(deps, normalizeEmail(body.email), networkOf(ctx.request, ctx.context.options));
-          if (wait > 0)
-            throw new APIError(
-              'TOO_MANY_REQUESTS',
-              { message: 'Please wait before asking for another code.' },
-              {
-                'X-Retry-After': String(wait),
-              },
-            );
+          if (wait > 0) throw tooSoon(wait);
           return;
         }
         if (PUBLIC_PATHS.has(ctx.path)) return;
@@ -126,8 +126,9 @@ export function authOptions(config: Config, deps: SystemDeps, db: Db) {
         if (!ctx.request || ctx.path !== SEND || isAPIError(ctx.context.returned)) return;
         // The code is stored; now commit its request record and delivery job together. A failure here is reported,
         // never turned into a "code sent" response.
+        let wait: number;
         try {
-          await requestSignInCodeDelivery(
+          wait = await requestSignInCodeDelivery(
             deps,
             normalizeEmail(String((ctx.body as { email: string }).email)),
             networkOf(ctx.request, ctx.context.options),
@@ -142,6 +143,8 @@ export function authOptions(config: Config, deps: SystemDeps, db: Db) {
           );
           throw new APIError('SERVICE_UNAVAILABLE', { message: 'The code could not be sent. Try again.' });
         }
+        // A concurrent request took the budget first: nothing was recorded or sent for this one.
+        if (wait > 0) throw tooSoon(wait);
       }),
     },
   } satisfies Parameters<typeof betterAuth>[0];

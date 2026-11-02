@@ -34,6 +34,8 @@ const wait = (s: number) => `Please wait ${s} second${s === 1 ? '' : 's'} before
 export interface EmailCodeFormProps {
   /** Added to the sign-in request: the invitation link it names, or the explicit choice to create an account. */
   signInFields: { guestEvent: string } | { createAccount: true };
+  /** The server's configured code lifetime (AUTH_CODE_TTL_SECONDS), so the hint never contradicts it. */
+  codeMinutes: number;
   emailLabel?: ReactNode;
   submitLabel: string;
   /** Called after the server set the session cookie. */
@@ -44,6 +46,7 @@ export interface EmailCodeFormProps {
 
 export function EmailCodeForm({
   signInFields,
+  codeMinutes,
   emailLabel = 'Email address',
   submitLabel,
   onVerified,
@@ -72,7 +75,10 @@ export function EmailCodeForm({
     if (r.status === 200) {
       setStep('code');
       setCode('');
-      return setNotice({ tone: 'info', text: `We sent a 6-digit code to ${address}. It expires in 10 minutes.` });
+      return setNotice({
+        tone: 'info',
+        text: `We sent a 6-digit code to ${address}. It expires in ${codeMinutes} minute${codeMinutes === 1 ? '' : 's'}.`,
+      });
     }
     if (r.status === 429) return setNotice({ tone: 'error', text: wait(r.retryAfter || 60) });
     if (r.status === 400) return fail(emailId, 'Enter a valid email address, like name@example.com.');

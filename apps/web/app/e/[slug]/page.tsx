@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { codeLifetimeMinutes } from '@/server/auth';
 import { INTENTS, invitationView, type Intent } from '@/server/invitations';
 import { RsvpForm } from './rsvp-form';
 import { VerifyInvitation } from './verify';
@@ -30,7 +31,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ slu
             This browser is confirmed for a different invitation. Confirming here switches it to this one.
           </p>
         )}
-        <VerifyInvitation slug={slug} />
+        <VerifyInvitation slug={slug} codeMinutes={codeLifetimeMinutes()} />
       </>
     );
 
@@ -46,7 +47,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ slu
               We could not find an invitation for <strong>{view.email}</strong> at this link. If it was sent to another of your
               addresses, confirm that one instead. Doing so signs this browser out of {view.email}.
             </p>
-            <VerifyInvitation slug={slug} />
+            <VerifyInvitation slug={slug} codeMinutes={codeLifetimeMinutes()} />
           </>
         )}
       </>

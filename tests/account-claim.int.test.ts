@@ -2,7 +2,7 @@
 // of that verified address, with no duplicate attendance and no record of any other person merged in.
 import { afterAll, describe, expect, it } from 'vitest';
 import { sql } from '@opengather/db';
-import { ForbiddenError, listMyInvitations, respondToInvitation, sessionActor } from '@opengather/domain';
+import { ForbiddenError, claimAccount, listMyInvitations, respondToInvitation, sessionActor } from '@opengather/domain';
 import { client, seedEvent, testRuntime, uniqueEmail } from './auth-client.ts';
 
 const rt = testRuntime();
@@ -79,7 +79,46 @@ describe('account claim', () => {
     expect(aliceUser).toEqual({ kind: 'guest' });
   });
 
-  it('is idempotent under concurrent claims of the same address', async () => {
+  it('promotes exactly once when claims for the same identity race', async () => {
+    const email = uniqueEmail('race-claim');
+    const event = await seedEvent(rt, { invite: [email] });
+    const guest = await rsvpAsGuest(email, event, 'going');
+    const userId = guest.kind === 'guest' ? guest.userId : '';
+    // The claim itself, called concurrently, not two sign-ins (only one of which could pass the single-use code).
+    const results = await Promise.all(Array.from({ length: 5 }, () => claimAccount(rt.deps, userId)));
+    expect(results.filter((r) => r.created)).toHaveLength(1);
+    const [user] = (await rt.deps.db.execute(sql`select kind from auth_users where id = ${userId}`)).rows;
+    expect(user).toEqual({ kind: 'account' });
+    expect(await participationCount(email)).toBe(1);
+  });
+
+  it('a retried account sign-in after a claim that committed without a session changes no records', async () => {
+    const email = uniqueEmail('retry-claim');
+    const event = await seedEvent(rt, { capacity: 3, invite: [email] });
+    const guest = await rsvpAsGuest(email, event, 'going');
+    const userId = guest.kind === 'guest' ? guest.userId : '';
+    const snapshot = async () => ({
+      participations: (
+        await rt.deps.db.execute(
+          sql`select id, event_id, intent, moderation, allocation, party_size, revision from participations
+              where user_id = ${userId} order by id`,
+        )
+      ).rows,
+      capacity: (await rt.deps.db.execute(sql`select confirmed_seats from event_capacity where event_id = ${event.id}`)).rows,
+    });
+    const before = await snapshot();
+    // The claim runs in session.create.before and commits on its own: simulate it succeeding while the session did not.
+    expect(await claimAccount(rt.deps, userId)).toEqual({ created: true });
+    // The person retries with a fresh code and the same explicit choice.
+    c.advance(61);
+    const retry = await c.verify(email, { createAccount: true });
+    expect(retry.status).toBe(200);
+    expect(sessionActor(await c.session(retry.cookie!))).toMatchObject({ kind: 'account', userId });
+    expect(await claimAccount(rt.deps, userId)).toEqual({ created: false });
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it('lets only one of two racing sign-ins with the same single-use code create the account', async () => {
     const email = uniqueEmail('twice');
     const event = await seedEvent(rt, { invite: [email] });
     await rsvpAsGuest(email, event, 'going');

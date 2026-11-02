@@ -154,5 +154,9 @@ describe('planRsvp (STATE_MACHINES §3, free event, no approval)', () => {
     expect(rsvpLabel({ intent: 'going', moderation: 'not_required', allocation: 'none' })).toBe('Not answered');
     expect(rsvpLabel({ intent: 'maybe', moderation: 'not_required', allocation: 'released' })).toBe('Maybe');
     expect(rsvpLabel({ intent: 'declined', moderation: 'not_required', allocation: 'none' })).toBe("Can't go");
+    expect(rsvpLabel({ intent: 'going', moderation: 'approved', allocation: 'confirmed' })).toBe('Confirmed');
+    // A seat left on a removed or pending participation never reads as Confirmed.
+    for (const moderation of ['removed', 'pending', 'rejected'] as const)
+      expect(rsvpLabel({ intent: 'going', moderation, allocation: 'confirmed' })).toBe('Not answered');
   });
 });

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { codeLifetimeMinutes } from '@/server/auth';
 import { viewerKind } from '@/server/invitations';
 import { SignInForm } from './sign-in-form';
 
@@ -15,7 +16,7 @@ export default async function SignInPage() {
         Enter your email and we will send a 6-digit code. If you do not have an account yet, this creates one. Invitations you
         answered as a guest with the same email stay with you; nothing from other addresses is added.
       </p>
-      <SignInForm />
+      <SignInForm codeMinutes={codeLifetimeMinutes()} />
     </>
   );
 }

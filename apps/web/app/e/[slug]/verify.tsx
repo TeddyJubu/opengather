@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { EmailCodeForm } from '@/ui/email-code-form';
 
-export function VerifyInvitation({ slug }: { slug: string }) {
+export function VerifyInvitation({ slug, codeMinutes }: { slug: string; codeMinutes: number }) {
   const router = useRouter();
   const [notInvited, setNotInvited] = useState<string | null>(null);
   return (
@@ -17,6 +17,7 @@ export function VerifyInvitation({ slug }: { slug: string }) {
       )}
       <EmailCodeForm
         signInFields={{ guestEvent: slug }}
+        codeMinutes={codeMinutes}
         emailLabel="The email address this invitation was sent to"
         submitLabel="Confirm and open invitation"
         onVerified={() => router.refresh()}

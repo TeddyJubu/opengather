@@ -12,10 +12,22 @@ export const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
 // ---- Events and invitations (minimal, ADR-027). Host-facing commands arrive with EVT-* and INV-*. ----
 
+/** An IANA zone name such as Asia/Dhaka or UTC; numeric offsets and unknown names are refused. */
+export function isIanaTimeZone(zone: string): boolean {
+  if (!/^[A-Za-z][A-Za-z0-9_+-]*(\/[A-Za-z0-9_+-]+)*$/.test(zone)) return false;
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function insertEvent(
   db: Db,
   e: { slug: string; title: string; timeZone: string; startsAt?: Date | null; capacity?: number | null },
 ): Promise<EventRow> {
+  if (!isIanaTimeZone(e.timeZone)) throw new RangeError(`Not an IANA time zone: ${e.timeZone}`);
   return db.transaction(async (tx) => {
     const [row] = await tx
       .insert(events)
@@ -153,6 +165,14 @@ export async function codeRequestHistory(db: Q, email: string, network: string, 
     forAddress: rows.length,
     instance: all!.n,
   };
+}
+
+/**
+ * Serialises code requests for one address until the transaction ends, so a budget check and the request it admits
+ * commit together. Requests for different addresses do not wait on each other.
+ */
+export async function lockCodeRequests(tx: Tx, email: string): Promise<void> {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`auth-code:${normalizeEmail(email)}`}, 0))`);
 }
 
 export async function insertCodeRequest(tx: Tx, email: string, network: string, at: Date, pruneBefore: Date): Promise<string> {

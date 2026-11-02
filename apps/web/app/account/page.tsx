@@ -7,8 +7,11 @@ import { SignOutButton } from './sign-out-button';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Your events', robots: { index: false } };
 
+// Shown in the event's own zone and labelled with it, like the invitation page, so a reader elsewhere is not misled.
 const day = (d: Date | null, timeZone: string) =>
-  d ? new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone }).format(d) : 'Date to be announced';
+  d
+    ? `${new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone }).format(d)} (${timeZone.replaceAll('_', ' ')} time)`
+    : 'Date to be announced';
 
 export default async function AccountPage() {
   const kind = await viewerKind();
@@ -22,6 +25,9 @@ export default async function AccountPage() {
           email.
         </p>
         <Link href="/sign-in">Sign in or create an account</Link>
+        <div className="mt-8">
+          <SignOutButton />
+        </div>
       </>
     );
 

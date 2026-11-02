@@ -4,7 +4,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from '@opengather/db';
 import { SIGN_IN_CODE_JOB, WORKER, deliverSignInCode } from '@opengather/domain';
-import { registerJobs } from '@opengather/worker/jobs';
+import { registerJobs, registerSignInCodeJob } from '@opengather/worker/jobs';
 import { client, testRuntime, uniqueEmail } from './auth-client.ts';
 import { codeIn, messagesTo, waitForMessageTo } from './mailpit.ts';
 
@@ -181,6 +181,13 @@ describe('abuse budgets (docs/SECURITY.md), enforced in PostgreSQL', () => {
     expect((await c.signIn(email, first)).status).toBe(200);
   });
 
+  it('admits exactly one of several concurrent requests from one network (the budget check is atomic)', async () => {
+    const email = uniqueEmail('burst');
+    const statuses = (await Promise.all(Array.from({ length: 4 }, () => c.sendCode(email)))).map((r) => r.status);
+    expect(statuses.sort()).toEqual([200, 429, 429, 429]);
+    expect(await rows(sql`select 1 from auth_code_requests where email = ${email}`)).toHaveLength(1);
+  });
+
   it('caps codes per address per network per hour', async () => {
     const email = uniqueEmail('budget');
     for (let i = 0; i < rt.config.authLimits.codesPerRecipientPerHour; i++) {
@@ -213,6 +220,11 @@ describe('abuse budgets (docs/SECURITY.md), enforced in PostgreSQL', () => {
       const statuses = [];
       for (let i = 0; i < 4; i++) statuses.push((await client(capped).sendCode(email)).status);
       expect(statuses).toEqual([200, 200, 200, 429]);
+      // Concurrent requests from many networks cannot overshoot the ceiling either.
+      const burst = uniqueEmail('ceiling-burst');
+      const many = await Promise.all(Array.from({ length: 6 }, () => client(capped).sendCode(burst)));
+      expect(many.filter((r) => r.status === 200)).toHaveLength(3);
+      expect(await rows(sql`select 1 from auth_code_requests where email = ${burst}`)).toHaveLength(3);
     } finally {
       await capped.close();
     }
@@ -279,9 +291,15 @@ describe('delivery through the outbox', () => {
 
   it('sends only the newest request when an address asks again, so one valid code is in flight', async () => {
     const email = uniqueEmail('supersede');
-    await c.sendCode(email);
-    c.advance(61);
-    await c.sendCode(email);
+    // Delivery is paused while both requests are made, so the first cannot be sent before the second exists.
+    await worker.boss.offWork(SIGN_IN_CODE_JOB);
+    try {
+      await c.sendCode(email);
+      c.advance(61);
+      await c.sendCode(email);
+    } finally {
+      await registerSignInCodeJob(worker);
+    }
     const reqs = await rows<{ id: string }>(sql`select id from auth_code_requests where email = ${email} order by requested_at`);
     expect(reqs).toHaveLength(2);
     expect(await deliverSignInCode(rt.deps, WORKER, reqs[0]!.id)).toBe('skipped');

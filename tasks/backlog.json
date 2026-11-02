@@ -1042,23 +1042,23 @@
       "evidence": [
         {
           "kind": "command",
-          "recorded_at": "2026-11-02T07:15:18Z",
+          "recorded_at": "2026-11-02T07:34:10Z",
           "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
-          "summary": "verify:task resolved AT-AUTH-001..003: 29 unit, 53 integration (real PostgreSQL, pg-boss worker, Mailpit), 7 e2e (production build, 375 px) and 5 axe tests, 0 skipped, no waivers.",
+          "summary": "verify:task resolved AT-AUTH-001..003: 29 unit, 58 integration (real PostgreSQL, pg-boss worker, Mailpit), 7 e2e (production build, 375 px) and 8 axe tests, 0 skipped, no waivers.",
           "artifact_path": "artifacts/verify/P1-T01.json",
           "command": "pnpm verify:task -- P1-T01",
           "exit_code": 0,
-          "commit": "Working tree on top of cbe5a2e (P1-T01); committed together with this evidence."
+          "commit": "Working tree on top of 29a6977 (PR 4 review fixes); committed together with this evidence."
         },
         {
           "kind": "command",
-          "recorded_at": "2026-11-02T07:20:00Z",
+          "recorded_at": "2026-11-02T07:30:00Z",
           "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
-          "summary": "Full quality suite on the final tree: Prettier, spec check, lint, typecheck, 184 unit, 106 integration, production build, 37 e2e, 13 axe, prod audit clean (2 known moderate dev advisories). Earlier runs on this branch, kept as evidence: run 1 failed 2 auth-code mail waits once (worker fetched nothing for about 40 s; not reproduced in 3 later runs; diagnostics added); run 2 failed to start the e2e server on a local e2e database holding the pre-regeneration migration 0001 (reset with the guarded recreateDatabase); run 3 failed audit:deps because better-auth's optional drizzle-kit peer put dev tooling on a production path (removed by override).",
-          "artifact_path": "artifacts/p1-t01/quality-check-4.log",
+          "summary": "Full quality suite on the final tree (after the PR 4 review fixes): Prettier, spec check, lint, typecheck, 184 unit, 111 integration, production build, 37 e2e, 16 axe, prod audit clean (2 known moderate dev advisories). Earlier runs on this branch, kept as evidence: run 1 failed 2 auth-code mail waits once (worker fetched nothing for about 40 s; not reproduced in later runs; diagnostics added); run 2 failed to start the e2e server on a local e2e database holding the pre-regeneration migration 0001 (reset with the guarded recreateDatabase); run 3 failed audit:deps because better-auth's optional drizzle-kit peer put dev tooling on a production path (removed by override); run 4 passed on 29a6977.",
+          "artifact_path": "artifacts/p1-t01/quality-check-5.log",
           "command": "pnpm quality:check",
           "exit_code": 0,
-          "commit": "Working tree on top of cbe5a2e (P1-T01); committed together with this evidence."
+          "commit": "Working tree on top of 29a6977 (PR 4 review fixes); committed together with this evidence."
         },
         {
           "kind": "command",
@@ -1082,13 +1082,23 @@
         },
         {
           "kind": "command",
+          "recorded_at": "2026-11-02T07:25:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
+          "summary": "Negative control: the per-address advisory lock around the budget check removed. Both concurrency tests fail (4 of 4 concurrent requests admitted instead of 1; 6 of 6 instead of 3 against the ceiling). Restored afterwards.",
+          "artifact_path": "artifacts/p1-t01/negative-no-budget-lock.log",
+          "command": "pnpm exec vitest run --project integration tests/auth-code.int.test.ts -t \"concurrent|ceiling\" (mutated: lock removed)",
+          "exit_code": 1,
+          "commit": "Working tree on top of 29a6977 (PR 4 review fixes); committed together with this evidence."
+        },
+        {
+          "kind": "command",
           "recorded_at": "2026-11-02T07:20:00Z",
           "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
           "summary": "Spec structure and tracker traceability check after recording this evidence.",
           "artifact_path": "artifacts/p1-t01/spec-check.log",
           "command": "python3 scripts/validate_spec.py",
           "exit_code": 0,
-          "commit": "Working tree on top of cbe5a2e (P1-T01); committed together with this evidence."
+          "commit": "Working tree on top of 29a6977 (PR 4 review fixes); committed together with this evidence."
         },
         {
           "kind": "visual_review",
@@ -1123,7 +1133,7 @@
           {
             "severity": "moderate",
             "finding": "The budget check is not atomic, plus-addressing makes one inbox look like several addresses, and there was no instance-wide budget.",
-            "resolution": "Instance cap added (AUTH_CODES_PER_INSTANCE_PER_HOUR). The race (a few extra codes under concurrency, still bounded by the network request budget) and plus-addressing (bounded by the instance cap) are documented residual risks in ADR-027."
+            "resolution": "Instance cap added (AUTH_CODES_PER_INSTANCE_PER_HOUR). After PR 4 review the race is fixed: the after hook re-checks the budgets under a per-address advisory lock in the transaction that records the request and enqueues delivery (tests: 4 concurrent requests admit exactly 1; 6 concurrent requests from different networks against a ceiling of 3 admit exactly 3; removing the lock fails both). Plus-addressing (bounded by the instance cap) and the instance cap's cross-address race remain documented residual risks in ADR-027."
           },
           {
             "severity": "moderate",
@@ -1164,6 +1174,31 @@
             "severity": "test-gap",
             "finding": "Six test gaps: 404 parity for guests and anonymous callers; another person's cookie present during sign-in; CSRF (Better Auth skips its origin check under NODE_ENV=test); multi-hop X-Forwarded-For; code lifetime; supersede counted before all jobs finished.",
             "resolution": "All added: strict 404 for guest and anonymous; Bob signs in with Alice's cookie present and gets only his own records; disableOriginCheck:false with foreign-origin sign-in and sign-out refused (403) and text/plain or form-encoded bodies refused; trusted-proxy test; expires_at within the configured TTL; the supersede test waits for both jobs to complete before counting messages."
+          },
+          {
+            "severity": "moderate",
+            "finding": "PR 4 bot review (cubic): the budget check was a read-only preflight, so concurrent requests could exceed the per-network and per-address limits.",
+            "resolution": "Fixed as above (per-address advisory lock around check, insert and enqueue)."
+          },
+          {
+            "severity": "moderate",
+            "finding": "PR 4 bot review: a confirmed guest had no way to sign out from /account, and the account list showed event times without their zone.",
+            "resolution": "Sign-out button on the guest branch; times labelled with the event's IANA zone, as on the invitation page."
+          },
+          {
+            "severity": "low",
+            "finding": "PR 4 bot review: the code-sent message hard-coded 10 minutes although AUTH_CODE_TTL_SECONDS is configurable; rsvpLabel ignored moderation; time zones were not validated; OPERATIONS overstated that no raw IP is stored; HANDOFF contradicted itself on the tables.",
+            "resolution": "The pages pass the configured lifetime to the form; Confirmed requires admitted moderation (unit cases for removed, pending, rejected); insertEvent refuses non-IANA zones (integration test); OPERATIONS scopes the hashing to auth_code_requests and names the session and rate-limit columns that hold raw addresses; HANDOFF corrected."
+          },
+          {
+            "severity": "test-gap",
+            "finding": "PR 4 bot review: the full-event test had no prior response to preserve; the concurrent-claim test only exercised the single-use code; the supersede test could race the worker; the axe suite missed the claim flow and checked the refusal in one configuration.",
+            "resolution": "Full test seeds a Maybe and asserts the stored row (including revision) is unchanged; claimAccount is called concurrently (exactly one promotion); delivery is paused while both requests are made; the axe matrix (2 widths x 2 schemes) now covers the claim code step, the claimed account and the refusal. Two findings declined with reasons: the `in ${array}` query is valid (Drizzle expands arrays) and runs in every suite; artifacts/ stays git-ignored by project convention (follow-up R3)."
+          },
+          {
+            "severity": "test-gap",
+            "finding": "Parent-session review: claimAccount commits in session.create.before before the session row exists; a failure after it leads to a retried createAccount sign-in. Is a second claim idempotent?",
+            "resolution": "Yes: promotion updates only a user whose kind is still guest, and it never touches participations. tests/account-claim.int.test.ts 'a retried account sign-in after a claim that committed without a session changes no records' claims once without a session, retries the createAccount sign-in, and asserts an account session for the same user, created:false on a further claim, and identical participation rows (id, intent, moderation, allocation, party size, revision) and seat count."
           }
         ]
       }

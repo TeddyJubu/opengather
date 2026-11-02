@@ -4,6 +4,7 @@ import {
   hasActiveInvitation,
   insertCodeRequest,
   latestCodeRequest,
+  lockCodeRequests,
   promoteToAccount,
 } from '@opengather/db';
 import type { Actor } from './actor.ts';
@@ -52,14 +53,24 @@ export async function signInCodeWait(deps: SystemDeps, email: string, network: s
 }
 
 /**
- * Records the request and enqueues its delivery in one transaction (ADR-023), after the auth library stored the code.
+ * Re-checks the budgets, records the request and enqueues its delivery in one transaction (ADR-023), after the auth
+ * library stored the code. A per-address lock makes the check and the insert atomic, so concurrent requests cannot all
+ * pass the same budget. Returns the wait in seconds when over budget (nothing is recorded or sent), otherwise 0.
  * The job carries only the request id: no address and no code reach the queue tables.
  */
-export async function requestSignInCodeDelivery(deps: SystemDeps, email: string, network: string): Promise<void> {
+export async function requestSignInCodeDelivery(deps: SystemDeps, email: string, network: string): Promise<number> {
   const now = deps.now();
-  await deps.transaction(async (tx, enqueue) => {
+  return deps.transaction(async (tx, enqueue) => {
+    await lockCodeRequests(tx, email);
+    const wait = codeRequestWait(
+      await codeRequestHistory(tx, email, network, new Date(now.getTime() - HOUR_MS)),
+      now,
+      deps.authLimits,
+    );
+    if (wait > 0) return wait;
     const id = await insertCodeRequest(tx, email, network, now, new Date(now.getTime() - 24 * HOUR_MS));
     await enqueue(SIGN_IN_CODE_JOB, { requestId: id });
+    return 0;
   });
 }
 

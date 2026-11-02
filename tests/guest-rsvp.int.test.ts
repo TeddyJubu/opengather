@@ -1,9 +1,9 @@
 // AT-AUTH-002 integration: a recipient verifies their email and RSVPs with no password and no app. Intent,
 // moderation and seat allocation stay separate dimensions, and seats are allocated transactionally.
 import { afterAll, describe, expect, it } from 'vitest';
-import { revokeInvitation, sql } from '@opengather/db';
+import { insertEvent, revokeInvitation, sql } from '@opengather/db';
 import { ForbiddenError, loadInvitation, respondToInvitation, sessionActor, type Actor } from '@opengather/domain';
-import { client, seedEvent, testRuntime, uniqueEmail } from './auth-client.ts';
+import { client, seedEvent, testRuntime, uniqueEmail, uniqueSlug } from './auth-client.ts';
 
 const rt = testRuntime();
 const c = client(rt);
@@ -72,6 +72,37 @@ describe('guest RSVP', () => {
     expect(results.filter((r) => r.status === 'full')).toHaveLength(4);
     for (const r of results.filter((x) => x.status === 'full')) expect(r.participation.allocation).toBe('none');
     expect(await capacity(event.id)).toMatchObject({ total: 2, confirmed_seats: 2 });
+  });
+
+  it('a full event refuses Going and leaves an existing response exactly as it was', async () => {
+    const [holder, late] = [uniqueEmail('holder'), uniqueEmail('late-maybe')];
+    const event = await seedEvent(rt, { capacity: 1, invite: [holder, late] });
+    const lateActor = await guestFor(event, late);
+    await respondToInvitation(rt.deps, lateActor, event.slug, 'maybe');
+    const row = async () =>
+      (
+        await rt.deps.db.execute(
+          sql`select p.intent, p.moderation, p.allocation, p.revision from participations p
+              join auth_users u on u.id = p.user_id where p.event_id = ${event.id} and u.email = ${late}`,
+        )
+      ).rows[0];
+    const before = await row();
+    expect(before).toMatchObject({ intent: 'maybe', allocation: 'none' });
+    await respondToInvitation(rt.deps, await guestFor(event, holder), event.slug, 'going');
+
+    const refused = await respondToInvitation(rt.deps, lateActor, event.slug, 'going');
+    expect(refused).toEqual({ status: 'full', participation: expect.objectContaining({ intent: 'maybe', allocation: 'none' }) });
+    expect(await row()).toEqual(before); // intent, moderation, allocation and revision all unchanged
+    expect(await capacity(event.id)).toMatchObject({ total: 1, confirmed_seats: 1 });
+  });
+
+  it('refuses an event whose time zone is not an IANA zone name', async () => {
+    for (const timeZone of ['+05:00', 'Mars/Olympus_Mons', 'not a zone', ''])
+      await expect(insertEvent(rt.deps.db, { slug: uniqueSlug('tz'), title: 'Bad zone', timeZone })).rejects.toThrow(
+        /IANA time zone/,
+      );
+    const ok = await insertEvent(rt.deps.db, { slug: uniqueSlug('tz'), title: 'Dhaka', timeZone: 'Asia/Dhaka' });
+    expect(ok.timeZone).toBe('Asia/Dhaka');
   });
 
   it('stops a session that was scoped before its invitation was revoked', async () => {

@@ -17,6 +17,8 @@ export const INTENTS = ['going', 'maybe', 'declined'] as const;
 export type Intent = (typeof INTENTS)[number];
 type Allocation = ParticipationRow['allocation'];
 export type ParticipationState = Pick<ParticipationRow, 'intent' | 'moderation' | 'allocation'>;
+/** Moderation states that may hold a seat. */
+const ADMITTED: readonly string[] = ['not_required', 'approved'];
 
 export type RsvpPlan =
   | { ok: true; intent: Intent; allocation: Allocation; seatDelta: number }
@@ -34,8 +36,7 @@ export function planRsvp(
   if (current.moderation === 'removed') return { ok: false, reason: 'removed' };
   const seated = current.allocation === 'confirmed';
   // Deny by default: only an unmoderated or approved participant may take a seat (pending/rejected arrive in P2).
-  if (intent === 'going' && !['not_required', 'approved'].includes(current.moderation))
-    return { ok: false, reason: 'not_admitted' };
+  if (intent === 'going' && !ADMITTED.includes(current.moderation)) return { ok: false, reason: 'not_admitted' };
   if (intent !== 'going')
     return { ok: true, intent, allocation: seated ? 'released' : current.allocation, seatDelta: seated ? -current.partySize : 0 };
   if (seated) return { ok: true, intent, allocation: 'confirmed', seatDelta: 0 };
@@ -44,10 +45,10 @@ export function planRsvp(
   return { ok: true, intent, allocation: 'confirmed', seatDelta: current.partySize };
 }
 
-/** The guest-facing label. Only going plus a confirmed seat reads as Confirmed (STATE_MACHINES §2). */
+/** The guest-facing label. Only an admitted guest going with a confirmed seat reads as Confirmed (STATE_MACHINES §2). */
 export function rsvpLabel(p: ParticipationState | null): 'Confirmed' | 'Maybe' | "Can't go" | 'Not answered' {
   if (!p) return 'Not answered';
-  if (p.intent === 'going' && p.allocation === 'confirmed') return 'Confirmed';
+  if (p.intent === 'going' && p.allocation === 'confirmed' && ADMITTED.includes(p.moderation)) return 'Confirmed';
   if (p.intent === 'maybe') return 'Maybe';
   if (p.intent === 'declined') return "Can't go";
   return 'Not answered';
