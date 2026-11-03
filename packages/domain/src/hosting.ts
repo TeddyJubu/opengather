@@ -381,7 +381,10 @@ export async function listHostedEvents(deps: SystemDeps, actor: Actor) {
 
 export async function previewInvitations(deps: SystemDeps, actor: Actor, slug: string, raw: string) {
   const event = await ownedEvent(deps, actor, slug);
-  const active = new Set((await listGuests(deps.db, event.id)).filter((g) => !g.revokedAt).map((g) => g.email));
+  // Already invited, or removed by the host: a removed guest cannot answer again, so they are never re-invited.
+  const active = new Set(
+    (await listGuests(deps.db, event.id)).filter((g) => !g.revokedAt || g.moderation === 'removed').map((g) => g.email),
+  );
   const r = parseRecipients(String(raw), active, (actor as { email: string }).email);
   return { ...r, tooMany: r.valid.length > MAX_INVITES_PER_REQUEST };
 }
@@ -404,6 +407,8 @@ export async function sendInvitations(deps: SystemDeps, actor: Actor, slug: stri
     if (event.status !== 'published') return { status: 'not_published' } as const;
     let count = 0;
     for (const e of list) {
+      // Lock order: event (held), then participation; no capacity is touched here.
+      if ((await lockParticipationByEmail(tx, event.id, e))?.moderation === 'removed') continue;
       const { id, queue } = await addHostInvitation(tx, event.id, e, deps.now());
       if (!queue) continue;
       await enqueue(EVENT_EMAIL_JOB, { invitationId: id, kind: 'invitation' satisfies EventEmailKind });

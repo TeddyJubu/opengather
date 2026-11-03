@@ -63,7 +63,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ slu
                 This browser is confirmed for a different invitation. Confirming here switches it to this one.
               </p>
             )}
-            <VerifyInvitation slug={slug} codeMinutes={codeLifetimeMinutes()} />
+            <VerifyInvitation slug={slug} codeMinutes={codeLifetimeMinutes()} open />
           </section>
         )}
       </>

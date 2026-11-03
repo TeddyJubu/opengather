@@ -119,7 +119,7 @@ export async function listOwnedEvents(db: Q, ownerId: string) {
       timeZone: events.timeZone,
       going: sql<number>`count(${participations.id}) filter (where ${participations.intent} = 'going' and ${participations.allocation} = 'confirmed')::int`,
       seats: sql<number>`coalesce(sum(${participations.partySize}) filter (where ${participations.allocation} = 'confirmed'), 0)::int`,
-      maybe: sql<number>`count(${participations.id}) filter (where ${participations.intent} = 'maybe')::int`,
+      maybe: sql<number>`count(${participations.id}) filter (where ${participations.intent} = 'maybe' and ${participations.moderation} <> 'removed')::int`,
     })
     .from(events)
     .leftJoin(participations, eq(participations.eventId, events.id))

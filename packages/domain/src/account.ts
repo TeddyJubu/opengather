@@ -23,6 +23,7 @@ import {
   lockLiveOwnedEvents,
   markCanceled,
   lockFileRows,
+  lockOrCreateParticipation,
   listMutedEvents,
   listNotificationPreferences,
   listSeatedParticipations,
@@ -280,7 +281,9 @@ export async function processDeletion(deps: SystemDeps, actor: Actor, deletionId
     const locked = await lockFileRows(tx, row.userId);
     for (const seat of await listSeatedParticipations(tx, row.userId)) {
       await lockCapacity(tx, seat.eventId);
-      await addConfirmedSeats(tx, seat.eventId, -seat.partySize);
+      // Re-read under the lock order (capacity, then participation): the unlocked list only says where to look.
+      const p = await lockOrCreateParticipation(tx, seat.eventId, row.userId);
+      if (p.allocation === 'confirmed') await addConfirmedSeats(tx, seat.eventId, -p.partySize);
     }
     await finishDeletion(tx, deletionId, row.userId, deps.now());
     return locked;

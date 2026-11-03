@@ -117,8 +117,9 @@ export async function loadInvitation(deps: SystemDeps, actor: Actor, slug: strin
   if (!event) return { state: 'denied', email: actor.email, reason: 'not_invited' };
   const invitation = await findInvitation(deps.db, event.id, actor.email);
   const p = await findParticipation(deps.db, event.id, actor.userId);
+  // A participant the host removed is told they can no longer respond (ADR-027). An invitation withdrawn before any
+  // answer reads as no invitation at all.
   if (!isHost && p?.moderation === 'removed') return { state: 'denied', email: actor.email, reason: 'removed' };
-  // A revoked invitation reads as no invitation: the person is not told they were taken off the list.
   if (!isHost && (invitation?.revokedAt || (!open && !invitation)))
     return { state: 'denied', email: actor.email, reason: 'not_invited' };
   const admitted = p?.intent === 'going' && p.allocation === 'confirmed' && ADMITTED.includes(p.moderation);

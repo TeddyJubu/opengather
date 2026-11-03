@@ -239,7 +239,8 @@ export function InvitePanel({ slug, sample }: { slug: string; sample: { subject:
           )}
           {preview.skipped.length > 0 && (
             <p>
-              <strong>Already invited, not emailed again:</strong> <span className="break-all">{preview.skipped.join(', ')}</span>
+              <strong>Already invited or removed, not emailed:</strong>{' '}
+              <span className="break-all">{preview.skipped.join(', ')}</span>
             </p>
           )}
           {preview.invalid.length > 0 && (
@@ -281,7 +282,11 @@ export function RemoveGuest({ slug, email }: { slug: string; email: string }) {
   }
   if (!asking)
     return (
-      <button type="button" className="min-h-11 text-sm font-semibold text-danger underline" onClick={() => setAsking(true)}>
+      <button
+        type="button"
+        className="min-h-11 justify-self-start text-sm font-semibold text-danger underline"
+        onClick={() => setAsking(true)}
+      >
         Remove<span className="sr-only"> {email}</span>
       </button>
     );

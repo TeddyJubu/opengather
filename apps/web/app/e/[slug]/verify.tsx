@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { EmailCodeForm } from '@/ui/email-code-form';
 
-export function VerifyInvitation({ slug, codeMinutes }: { slug: string; codeMinutes: number }) {
+/** `open`: an unlisted or public event, where anyone with the link may answer, not only invited addresses. */
+export function VerifyInvitation({ slug, codeMinutes, open = false }: { slug: string; codeMinutes: number; open?: boolean }) {
   const router = useRouter();
   const [notInvited, setNotInvited] = useState<string | null>(null);
   return (
@@ -18,8 +19,8 @@ export function VerifyInvitation({ slug, codeMinutes }: { slug: string; codeMinu
       <EmailCodeForm
         signInFields={{ guestEvent: slug }}
         codeMinutes={codeMinutes}
-        emailLabel="The email address this invitation was sent to"
-        submitLabel="Confirm and open invitation"
+        emailLabel={open ? 'Your email address' : 'The email address this invitation was sent to'}
+        submitLabel={open ? 'Confirm email' : 'Confirm and open invitation'}
         onVerified={() => router.refresh()}
         onNotInvited={setNotInvited}
       />

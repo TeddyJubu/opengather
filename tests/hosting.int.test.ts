@@ -269,6 +269,11 @@ describe('removing guests and canceling (EVT-013)', () => {
     await expect(respondToInvitation(rt.deps, g, slug, 'going')).rejects.toBeInstanceOf(ForbiddenError);
     // The freed seat is available to someone else.
     expect(await respondToInvitation(rt.deps, await guest(slug), slug, 'going')).toMatchObject({ status: 'saved' });
+    // Pasting the removed address again neither re-invites nor emails them (review finding).
+    expect(await sendInvitations(rt.deps, host, slug, [email])).toEqual({ status: 'sent', count: 0 });
+    expect(await one(sql`select revoked_at is not null as revoked from invitations where recipient_email = ${email}`)).toEqual({
+      revoked: true,
+    });
   });
 
   it('cancels once, closes responses, and tells only the guests who said Going or Maybe', async () => {
