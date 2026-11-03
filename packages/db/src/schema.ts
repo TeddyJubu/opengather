@@ -11,6 +11,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -313,4 +314,86 @@ export const eventMutes = pgTable(
     createdAt: created(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.eventId] }), index('event_mutes_event').on(t.eventId)],
+);
+
+// ---- Safety, data rights and display (AUTH-007..010, P1-T03). ----
+
+// AUTH-007. Keyed by the blocked address, not an account id: blocking never reveals whether the other person has an
+// account, and it covers guests (whose identity is a verified address). No reason is stored or ever shown.
+export const blocks = pgTable(
+  'blocks',
+  {
+    blockerUserId: text('blocker_user_id')
+      .notNull()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    blockedEmail: text('blocked_email').notNull(),
+    createdAt: created(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.blockerUserId, t.blockedEmail] }),
+    index('blocks_blocked').on(t.blockedEmail),
+    check('blocks_email_lowercase', sql`${t.blockedEmail} = lower(${t.blockedEmail})`),
+  ],
+);
+
+// AUTH-010. Absent row = follow the operating system for everything.
+export const displayPreferences = pgTable(
+  'display_preferences',
+  {
+    userId: text('user_id')
+      .primaryKey()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    theme: text('theme').notNull().default('system'),
+    motion: text('motion').notNull().default('system'),
+    contrast: text('contrast').notNull().default('system'),
+    updatedAt: tz('updated_at').notNull().defaultNow(),
+  },
+  (t) => [
+    check('display_preferences_theme', sql`${t.theme} in ('system', 'light', 'dark')`),
+    check('display_preferences_motion', sql`${t.motion} in ('system', 'reduce', 'allow')`),
+    check('display_preferences_contrast', sql`${t.contrast} in ('system', 'standard', 'more')`),
+  ],
+);
+
+// AUTH-008. A private export file at `exports/<id>/export.json`, readable by its owner until it expires.
+export const exportJobs = pgTable(
+  'export_jobs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    state: text('state').notNull().default('queued'),
+    byteSize: integer('byte_size'),
+    createdAt: created(),
+    readyAt: tz('ready_at'),
+    expiresAt: tz('expires_at'),
+  },
+  (t) => [
+    index('export_jobs_user_time').on(t.userId, t.createdAt),
+    // One export in flight per person: asking twice while it runs returns the same job.
+    uniqueIndex('export_jobs_one_queued')
+      .on(t.userId)
+      .where(sql`${t.state} = 'queued'`),
+    check('export_jobs_state', sql`${t.state} in ('queued', 'ready', 'failed', 'expired')`),
+  ],
+);
+
+// AUTH-008. The deletion ledger outlives the account on purpose: no foreign key, and no contact details. It proves a
+// request was made and finished, which is all an operator needs to answer "was my data deleted?".
+export const accountDeletions = pgTable(
+  'account_deletions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id').notNull(),
+    state: text('state').notNull().default('processing'),
+    requestedAt: tz('requested_at').notNull(),
+    completedAt: tz('completed_at'),
+  },
+  (t) => [
+    uniqueIndex('account_deletions_one_open')
+      .on(t.userId)
+      .where(sql`${t.state} = 'processing'`),
+    check('account_deletions_state', sql`${t.state} in ('processing', 'completed')`),
+  ],
 );

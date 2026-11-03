@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { codeLifetimeMinutes } from '@/server/auth';
 import { viewerKind } from '@/server/invitations';
@@ -17,6 +18,9 @@ export default async function SignInPage() {
         answered as a guest with the same email stay with you; nothing from other addresses is added.
       </p>
       <SignInForm codeMinutes={codeLifetimeMinutes()} />
+      <p className="mt-8 text-text-muted">
+        Lost the link to an invitation? <Link href="/recover">Find your invitations</Link> by confirming your email again.
+      </p>
     </>
   );
 }

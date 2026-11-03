@@ -6,41 +6,40 @@
  * checks that both schemes define every token and that the pairs components rely on meet WCAG 2.2 AA contrast.
  */
 :root {
+  /* light-dark(light, dark): the colour scheme picks one, so a saved theme (AUTH-010) only has to set color-scheme. */
+  color-scheme: light dark;
+  --og-canvas: light-dark(#faf8f3, #141613);
+  --og-surface: light-dark(#ffffff, #1d201c);
+  --og-surface-sunken: light-dark(#f0ece4, #292d28);
+  --og-text: light-dark(#202224, #f2efe8);
+  --og-text-muted: light-dark(#5c5953, #b4afa5);
+  --og-border: light-dark(#e4dfd5, #343832);
+  --og-border-strong: light-dark(#857f75, #7d786f);
+  --og-primary: light-dark(#245b49, #86cfb1);
+  --og-primary-hover: light-dark(#1b4537, #a3ddc5);
+  --og-on-primary: light-dark(#ffffff, #0f2a20);
+  --og-accent: light-dark(#e98168, #f09a84);
+  --og-danger: light-dark(#b3261e, #ff8e80);
+  --og-success: light-dark(#1e6b3a, #7dd39a);
+  --og-focus: light-dark(#2f5bd3, #8fb3ff);
+}
+:root[data-theme='light'] {
   color-scheme: light;
-  --og-canvas: #faf8f3;
-  --og-surface: #ffffff;
-  --og-surface-sunken: #f0ece4;
-  --og-text: #202224;
-  --og-text-muted: #5c5953;
-  --og-border: #e4dfd5;
-  --og-border-strong: #857f75;
-  --og-primary: #245b49;
-  --og-primary-hover: #1b4537;
-  --og-on-primary: #ffffff;
-  --og-accent: #e98168;
-  --og-danger: #b3261e;
-  --og-success: #1e6b3a;
-  --og-focus: #2f5bd3;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --og-canvas: #141613;
-    --og-surface: #1d201c;
-    --og-surface-sunken: #292d28;
-    --og-text: #f2efe8;
-    --og-text-muted: #b4afa5;
-    --og-border: #343832;
-    --og-border-strong: #7d786f;
-    --og-primary: #86cfb1;
-    --og-primary-hover: #a3ddc5;
-    --og-on-primary: #0f2a20;
-    --og-accent: #f09a84;
-    --og-danger: #ff8e80;
-    --og-success: #7dd39a;
-    --og-focus: #8fb3ff;
+/* More contrast: muted text and hairlines take their strong counterparts, which already pass in both schemes. */
+@media (prefers-contrast: more) {
+  :root:not([data-contrast='standard']) {
+    --og-text-muted: var(--og-text);
+    --og-border: var(--og-border-strong);
   }
+}
+:root[data-contrast='more'] {
+  --og-text-muted: var(--og-text);
+  --og-border: var(--og-border-strong);
 }
 
 @theme inline {
@@ -91,12 +90,15 @@
   :focus-visible {
     @apply outline-3 outline-offset-2 outline-focus;
   }
+  /* Reduced motion follows the device unless the person chose otherwise (AUTH-010). */
   @media (prefers-reduced-motion: reduce) {
-    *,
-    ::before,
-    ::after {
+    :root:not([data-motion='allow']) :is(*, ::before, ::after) {
       animation: none !important;
       transition-duration: 0s !important;
     }
+  }
+  :root[data-motion='reduce'] :is(*, ::before, ::after) {
+    animation: none !important;
+    transition-duration: 0s !important;
   }
 }

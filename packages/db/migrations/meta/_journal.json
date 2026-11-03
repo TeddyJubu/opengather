@@ -29,6 +29,13 @@
       "when": 1793655436190,
       "tag": "0003_avatar_media",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793729859298,
+      "tag": "0004_safety_data_display",
+      "breakpoints": true
     }
   ]
 }

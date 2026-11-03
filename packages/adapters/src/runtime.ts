@@ -1,7 +1,14 @@
 import { hostname } from 'node:os';
 import { PgBoss, fromDrizzle } from 'pg-boss';
 import { createDb, sql, type Tx } from '@opengather/db';
-import { AVATAR_JOB, DIAGNOSTIC_EMAIL_JOB, SIGN_IN_CODE_JOB, type SystemDeps } from '@opengather/domain';
+import {
+  ACCOUNT_DELETE_JOB,
+  AVATAR_JOB,
+  DIAGNOSTIC_EMAIL_JOB,
+  EXPORT_JOB,
+  SIGN_IN_CODE_JOB,
+  type SystemDeps,
+} from '@opengather/domain';
 import { createAuth, type Auth } from './auth.ts';
 import type { Config } from './config.ts';
 import { createFileStorage, createSharpImages } from './media.ts';
@@ -13,6 +20,9 @@ const QUEUES = [
   { name: SIGN_IN_CODE_JOB, options: { retryLimit: 5, retryBackoff: true, expireInSeconds: 60, deleteAfterSeconds: 3600 } },
   // One avatar re-encode is bounded by its 40 MP limit: well under a minute. After the retries the photo shows as failed.
   { name: AVATAR_JOB, options: { retryLimit: 3, retryBackoff: true, expireInSeconds: 60, deleteAfterSeconds: 3600 } },
+  // AUTH-008. Both handlers are idempotent, so retries are safe; a deletion keeps retrying longer because it must finish.
+  { name: EXPORT_JOB, options: { retryLimit: 3, retryBackoff: true, expireInSeconds: 300, deleteAfterSeconds: 86400 } },
+  { name: ACCOUNT_DELETE_JOB, options: { retryLimit: 10, retryBackoff: true, expireInSeconds: 300 } },
 ];
 
 export interface Runtime {

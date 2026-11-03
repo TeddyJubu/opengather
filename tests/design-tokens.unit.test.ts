@@ -5,13 +5,10 @@ import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(join(import.meta.dirname, '../apps/web/app/globals.css'), 'utf8');
 
-function tokens(block: string): Record<string, string> {
-  return Object.fromEntries(
-    [...block.matchAll(/--og-([\w-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map((m) => [m[1]!, m[2]!.toUpperCase()]),
-  );
-}
-const light = tokens(/:root\s*\{([^}]*)\}/.exec(css)?.[1] ?? '');
-const dark = tokens(/@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{([^}]*)\}/.exec(css)?.[1] ?? '');
+// Each token is declared once as light-dark(light, dark); the page's color-scheme picks the value.
+const pairs = [...css.matchAll(/--og-([\w-]+):\s*light-dark\((#[0-9a-fA-F]{6}),\s*(#[0-9a-fA-F]{6})\)\s*;/g)];
+const light = Object.fromEntries(pairs.map((m) => [m[1]!, m[2]!.toUpperCase()]));
+const dark = Object.fromEntries(pairs.map((m) => [m[1]!, m[3]!.toUpperCase()]));
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -79,6 +76,15 @@ describe('semantic color tokens', () => {
   it('measures contrast correctly (black on white is 21:1, a failing pair fails)', () => {
     expect(contrast('#000000', '#FFFFFF')).toBeCloseTo(21, 5);
     expect(contrast('#E98168', '#FAF8F3')).toBeLessThan(4.5);
+  });
+
+  it('lets a saved theme, contrast and motion choice override the device (AUTH-010)', () => {
+    expect(css).toContain(`:root[data-theme='dark'] {\n  color-scheme: dark;`);
+    expect(css).toContain(`:root[data-theme='light'] {\n  color-scheme: light;`);
+    expect(css).toMatch(/:root:not\(\[data-contrast='standard'\]\)/);
+    expect(css).toMatch(/:root\[data-contrast='more'\] \{\s*--og-text-muted: var\(--og-text\);/);
+    expect(css).toMatch(/:root:not\(\[data-motion='allow'\]\)/);
+    expect(css).toMatch(/:root\[data-motion='reduce'\] :is/);
   });
 
   it('exposes tokens to Tailwind only through semantic names', () => {

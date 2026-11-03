@@ -870,7 +870,7 @@
       "feature_id": "AUTH-007",
       "task_id": "P1-T03",
       "phase": "P1",
-      "status": "planned",
+      "status": "passed",
       "acceptance": "Blocking prevents new direct contact, invitations, and discoverability between the pair; existing payment obligations remain accessible through scoped receipts.",
       "required_layers": [
         "unit",
@@ -879,16 +879,49 @@
         "e2e",
         "visual_accessibility"
       ],
-      "implemented_test_paths": [],
-      "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "implemented_test_paths": [
+        "e2e/account-data.a11y.ts",
+        "e2e/account-data.e2e.ts",
+        "packages/domain/src/account.unit.test.ts",
+        "tests/account-data.int.test.ts"
+      ],
+      "execution_evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-03T18:57:07Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 7",
+          "summary": "AT-AUTH-007 tests passed via verify:task P1-T03 (unit 42, integration 10, e2e 5, a11y 8; 0 skipped, no waivers). Blocks are stored symmetric and the mayContact check is unit and integration tested; no invitation, messaging or discovery surface exists yet to call it, and scoped payment receipts arrive with PAY-* (ADR-030).",
+          "artifact_path": "artifacts/verify/P1-T03.json",
+          "command": "pnpm verify:task -- P1-T03",
+          "exit_code": 0,
+          "commit": "Working tree on top of fa1b3ab (uncommitted P1-T03 changes)."
+        }
+      ],
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "packages/domain/src/account.unit.test.ts"
+        ],
+        "integration": [
+          "tests/account-data.int.test.ts"
+        ],
+        "authorization": [
+          "tests/account-data.int.test.ts"
+        ],
+        "e2e": [
+          "e2e/account-data.e2e.ts"
+        ],
+        "visual_accessibility": [
+          "e2e/account-data.a11y.ts"
+        ]
+      }
     },
     {
       "id": "AT-AUTH-008",
       "feature_id": "AUTH-008",
       "task_id": "P1-T03",
       "phase": "P1",
-      "status": "planned",
+      "status": "passed",
       "acceptance": "A user can request a private export and deletion; ownership transfer and retained financial records are explained before final confirmation.",
       "required_layers": [
         "unit",
@@ -897,16 +930,49 @@
         "e2e",
         "visual_accessibility"
       ],
-      "implemented_test_paths": [],
-      "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "implemented_test_paths": [
+        "e2e/account-data.a11y.ts",
+        "e2e/account-data.e2e.ts",
+        "packages/domain/src/account.unit.test.ts",
+        "tests/account-data.int.test.ts"
+      ],
+      "execution_evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-03T18:57:07Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 7",
+          "summary": "AT-AUTH-008 tests passed via verify:task P1-T03 (unit 42, integration 10, e2e 5, a11y 8; 0 skipped, no waivers). Ownership transfer is explained on the impact page; organizations and paid tickets do not exist yet, so the transfer and retained-ledger rows are explanatory until ORG-* and PAY-* (ADR-030).",
+          "artifact_path": "artifacts/verify/P1-T03.json",
+          "command": "pnpm verify:task -- P1-T03",
+          "exit_code": 0,
+          "commit": "Working tree on top of fa1b3ab (uncommitted P1-T03 changes)."
+        }
+      ],
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "packages/domain/src/account.unit.test.ts"
+        ],
+        "integration": [
+          "tests/account-data.int.test.ts"
+        ],
+        "authorization": [
+          "tests/account-data.int.test.ts"
+        ],
+        "e2e": [
+          "e2e/account-data.e2e.ts"
+        ],
+        "visual_accessibility": [
+          "e2e/account-data.a11y.ts"
+        ]
+      }
     },
     {
       "id": "AT-AUTH-009",
       "feature_id": "AUTH-009",
       "task_id": "P1-T03",
       "phase": "P1",
-      "status": "planned",
+      "status": "passed",
       "acceptance": "A lost guest-management link can be replaced only after the contact address is verified again; account changes never trust a forwarded invite alone.",
       "required_layers": [
         "unit",
@@ -915,16 +981,49 @@
         "e2e",
         "visual_accessibility"
       ],
-      "implemented_test_paths": [],
-      "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "implemented_test_paths": [
+        "e2e/account-data.a11y.ts",
+        "e2e/account-data.e2e.ts",
+        "packages/domain/src/account.unit.test.ts",
+        "tests/account-data.int.test.ts"
+      ],
+      "execution_evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-03T18:57:07Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 7",
+          "summary": "AT-AUTH-009 tests passed via verify:task P1-T03 (unit 42, integration 10, e2e 5, a11y 8; 0 skipped, no waivers).",
+          "artifact_path": "artifacts/verify/P1-T03.json",
+          "command": "pnpm verify:task -- P1-T03",
+          "exit_code": 0,
+          "commit": "Working tree on top of fa1b3ab (uncommitted P1-T03 changes)."
+        }
+      ],
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "packages/domain/src/account.unit.test.ts"
+        ],
+        "integration": [
+          "tests/account-data.int.test.ts"
+        ],
+        "authorization": [
+          "tests/account-data.int.test.ts"
+        ],
+        "e2e": [
+          "e2e/account-data.e2e.ts"
+        ],
+        "visual_accessibility": [
+          "e2e/account-data.a11y.ts"
+        ]
+      }
     },
     {
       "id": "AT-AUTH-010",
       "feature_id": "AUTH-010",
       "task_id": "P1-T03",
       "phase": "P1",
-      "status": "planned",
+      "status": "passed",
       "acceptance": "Reduce Motion follows the operating system by default and can be overridden; light/dark preference and readable contrast persist across sessions.",
       "required_layers": [
         "unit",
@@ -933,9 +1032,42 @@
         "e2e",
         "visual_accessibility"
       ],
-      "implemented_test_paths": [],
-      "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "implemented_test_paths": [
+        "e2e/account-data.a11y.ts",
+        "e2e/account-data.e2e.ts",
+        "tests/account-data.int.test.ts",
+        "tests/design-tokens.unit.test.ts"
+      ],
+      "execution_evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-03T18:57:07Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 7",
+          "summary": "AT-AUTH-010 tests passed via verify:task P1-T03 (unit 42, integration 10, e2e 5, a11y 8; 0 skipped, no waivers).",
+          "artifact_path": "artifacts/verify/P1-T03.json",
+          "command": "pnpm verify:task -- P1-T03",
+          "exit_code": 0,
+          "commit": "Working tree on top of fa1b3ab (uncommitted P1-T03 changes)."
+        }
+      ],
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "tests/design-tokens.unit.test.ts"
+        ],
+        "integration": [
+          "tests/account-data.int.test.ts"
+        ],
+        "authorization": [
+          "tests/account-data.int.test.ts"
+        ],
+        "e2e": [
+          "e2e/account-data.e2e.ts"
+        ],
+        "visual_accessibility": [
+          "e2e/account-data.a11y.ts"
+        ]
+      }
     },
     {
       "id": "AT-EVT-001",

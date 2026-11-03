@@ -10,3 +10,4 @@ pnpm-lock.yaml
 packages/db/migrations/
 artifacts/
 .next/
+.pnpm-store/

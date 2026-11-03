@@ -1,6 +1,15 @@
 'use server';
 
+import { redirect } from 'next/navigation';
 import {
+  addBlock,
+  DISPLAY_OPTIONS,
+  deleteMyAccount,
+  openRecovered,
+  removeBlock,
+  startExport,
+  updateDisplay,
+  type Display,
   endOtherSessions,
   endSession,
   ForbiddenError,
@@ -80,4 +89,58 @@ export type MuteState = { status: 'saved'; muted: boolean } | Failure;
 export async function setMuteAction(slug: string, muted: boolean): Promise<MuteState> {
   if (!isString(slug) || typeof muted !== 'boolean') return { status: 'error' };
   return guarded('event mute', async () => ({ status: 'saved' as const, ...(await setMute(slug, muted)) }));
+}
+
+// ---- AUTH-007..010 ----
+
+export type BlockState = { status: 'blocked' | 'invalid' | 'self' | 'removed' | 'not_found' } | Failure;
+
+export async function blockAction(email: string): Promise<BlockState> {
+  if (!isString(email) || email.length > 320) return { status: 'invalid' };
+  return guarded('block', () => addBlock(email));
+}
+
+export async function unblockAction(email: string): Promise<BlockState> {
+  if (!isString(email) || email.length > 320) return { status: 'error' };
+  return guarded('unblock', async () => ({ status: (await removeBlock(email)).removed ? 'removed' : 'not_found' }));
+}
+
+export type DisplayState = { status: 'saved'; display: Display } | Failure;
+
+export async function saveDisplayAction(d: Display): Promise<DisplayState> {
+  const v = d as Partial<Record<keyof Display, unknown>> | null;
+  if (
+    !v ||
+    !(Object.keys(DISPLAY_OPTIONS) as (keyof Display)[]).every((k) => (DISPLAY_OPTIONS[k] as readonly unknown[]).includes(v[k]))
+  )
+    return { status: 'error' };
+  return guarded('display save', async () => ({ status: 'saved' as const, display: await updateDisplay(d) }));
+}
+
+export type ExportState = { status: 'queued' } | Failure;
+
+export async function requestExportAction(): Promise<ExportState> {
+  return guarded('export request', async () => {
+    await startExport();
+    return { status: 'queued' as const };
+  });
+}
+
+export type DeleteState = { status: 'mismatch' } | Failure;
+
+export async function deleteAccountAction(typedEmail: string): Promise<DeleteState> {
+  if (!isString(typedEmail) || typedEmail.length > 320) return { status: 'mismatch' };
+  const r = await guarded('account deletion', () => deleteMyAccount(typedEmail));
+  if (r.status !== 'scheduled') return r as DeleteState;
+  // Every session has already ended in the same transaction, so this browser is signed out too.
+  redirect('/account-deleted');
+}
+
+export type RecoverState = Failure;
+
+export async function openRecoveredAction(slug: string): Promise<RecoverState> {
+  if (!isString(slug) || slug.length > 200) return { status: 'error' };
+  const r = await guarded('recovery', () => openRecovered(slug));
+  if ('slug' in r) redirect(`/e/${encodeURIComponent(r.slug)}`);
+  return r;
 }

@@ -8,9 +8,13 @@ export type Action =
   | 'system.deliverSignInCode'
   | 'system.decideNotification'
   | 'system.processMedia'
+  /** AUTH-008: assembling a data export and carrying out an account deletion. */
+  | 'system.processAccountData'
   | 'account.view'
   /** AUTH-004..006: sessions, profile and notification settings. A guest session is limited to one event, never this. */
   | 'account.settings'
+  /** AUTH-009: a verified address with no event scope yet may list its invitations and pick one. */
+  | 'account.recover'
   | 'event.respond'
   | 'event.mute';
 
@@ -34,6 +38,7 @@ export function can(actor: Actor, action: Action, mode: DeploymentMode, eventId?
     case 'system.deliverSignInCode':
     case 'system.decideNotification':
     case 'system.processMedia':
+    case 'system.processAccountData':
       return actor.kind === 'system';
     // ponytail: diagnostics are development-only until operator accounts exist; then gate on an operator role.
     case 'system.viewDiagnostics':
@@ -42,6 +47,9 @@ export function can(actor: Actor, action: Action, mode: DeploymentMode, eventId?
     case 'account.view':
     case 'account.settings':
       return actor.kind === 'account';
+    // A guest session already bound to an event never widens to another; it signs in again instead.
+    case 'account.recover':
+      return actor.kind === 'account' || (actor.kind === 'guest' && actor.eventId === null);
     // Same session-scope rule as responding; admission (an active invitation) is checked by the command.
     case 'event.respond':
     case 'event.mute':

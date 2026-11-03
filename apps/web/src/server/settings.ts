@@ -2,6 +2,21 @@ import 'server-only';
 import { readCappedBody, sameOrigin } from '@opengather/adapters';
 import {
   AVATAR_LIMITS,
+  DISPLAY_OPTIONS,
+  blockAddress,
+  deletionImpact,
+  displayFor,
+  exportStatus,
+  listBlocks,
+  openRecoveredInvitation,
+  readExport,
+  recoverableInvitations,
+  requestDeletion,
+  requestExport,
+  saveDisplay,
+  unblockAddress,
+  type Display,
+  type ExportStatus,
   ForbiddenError,
   LIMITS,
   SOCIAL_HOSTS,
@@ -38,6 +53,9 @@ export {
   type PublicProfile,
   type SaveProfileResult,
   type AvatarStatus,
+  type Display,
+  type ExportStatus,
+  DISPLAY_OPTIONS,
 };
 /** The profile limits and link hosts, passed to the editor as props (the browser never imports the domain). */
 export const profileRules = { limits: LIMITS, hosts: [...SOCIAL_HOSTS], avatarMaxBytes: AVATAR_LIMITS.maxBytes };
@@ -60,6 +78,39 @@ export const updateNotificationPreferences = async (prefs: Preferences) =>
   saveNotificationPreferences(runtime().deps, (await currentSession()).actor, prefs);
 export const setMute = async (slug: string, muted: boolean) =>
   muteEvent(runtime().deps, (await currentSession()).actor, slug, muted);
+
+// ---- Blocks, data, display, recovery (AUTH-007..010). ----
+
+export const myBlocks = async () => listBlocks(runtime().deps, (await currentSession()).actor);
+export const addBlock = async (email: string) => blockAddress(runtime().deps, (await currentSession()).actor, email);
+export const removeBlock = async (email: string) => unblockAddress(runtime().deps, (await currentSession()).actor, email);
+/** Never throws for a visitor: anonymous and guest viewers simply follow the operating system. */
+export const myDisplay = async () => displayFor(runtime().deps, (await currentSession()).actor);
+export const updateDisplay = async (d: Display) => saveDisplay(runtime().deps, (await currentSession()).actor, d);
+export const myExportStatus = async () => exportStatus(runtime().deps, (await currentSession()).actor);
+export const startExport = async () => requestExport(runtime().deps, (await currentSession()).actor);
+export const myDeletionImpact = async () => deletionImpact(runtime().deps, (await currentSession()).actor);
+export const deleteMyAccount = async (typed: string) => requestDeletion(runtime().deps, (await currentSession()).actor, typed);
+export const myRecoverableInvitations = async () => recoverableInvitations(runtime().deps, (await currentSession()).actor);
+export async function openRecovered(slug: string) {
+  const { actor, sessionId } = await currentSession();
+  if (!sessionId) throw new ForbiddenError('account.recover');
+  return openRecoveredInvitation(runtime().deps, actor, sessionId, slug);
+}
+
+/** GET /api/v1/me/export/:id: the owner's export file, downloaded, never cached. Anything else is a 404. */
+export async function exportDownloadResponse(id: string): Promise<Response> {
+  const bytes = await readExport(runtime().deps, (await currentSession()).actor, id);
+  if (!bytes) return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  return new Response(new Uint8Array(bytes), {
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'private, no-store',
+      'Cross-Origin-Resource-Policy': 'same-origin',
+      'Content-Disposition': 'attachment; filename="opengather-export.json"',
+    },
+  });
+}
 
 // ---- Avatar (AUTH-005). The upload is a route handler, so the 1 MB server-action body cap stays in place app-wide. ----
 

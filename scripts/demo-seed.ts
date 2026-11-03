@@ -1,0 +1,37 @@
+// Development only: inserts the FND-010 seed events and invites every seed user to each, so a person can try the
+// invitation, RSVP, settings, recovery and data screens locally. Idempotent. Codes arrive in Mailpit, never real mail.
+// ponytail: no host UI exists yet (EVT-*), so every seed user is invited to every event; P1-T04 replaces this with real
+// seed rows and hosts.
+import { createDb, findEventBySlug, insertEvent, insertInvitation } from '@opengather/db';
+import { seed } from '@opengather/test-support';
+
+const url = process.env.DATABASE_URL ?? 'postgres://opengather:opengather@127.0.0.1:55432/opengather';
+if (!['127.0.0.1', 'localhost', '[::1]'].includes(new URL(url).hostname))
+  throw new Error('demo:seed only runs against a local database');
+
+const { db, pool } = createDb(url, 1);
+const extra = {
+  slug: 'demo-tiny-supper',
+  title: 'Tiny supper (2 seats)',
+  timeZone: 'Asia/Dhaka',
+  startsAt: '2027-01-10T13:00:00.000Z',
+  capacity: 2,
+};
+try {
+  for (const e of [...seed.events.map((e, i) => ({ ...e, slug: `demo-${i + 1}`, capacity: null })), extra]) {
+    const event =
+      (await findEventBySlug(db, e.slug)) ??
+      (await insertEvent(db, {
+        slug: e.slug,
+        title: e.title,
+        timeZone: e.timeZone,
+        startsAt: new Date(e.startsAt),
+        capacity: e.capacity,
+      }));
+    for (const u of seed.users) await insertInvitation(db, event.id, u.email);
+    console.log(`http://127.0.0.1:3210/e/${e.slug}  ${e.title}`);
+  }
+  console.log(`Invited: ${seed.users.map((u) => u.email).join(', ')}. Codes: http://127.0.0.1:58025`);
+} finally {
+  await pool.end();
+}

@@ -18,6 +18,7 @@
     "infra:down": "docker compose -f infra/compose.yaml down",
     "db:generate": "pnpm --filter @opengather/db generate",
     "db:migrate": "pnpm --filter @opengather/db migrate",
+    "demo:seed": "node scripts/demo-seed.ts",
     "dev": "pnpm infra:up && pnpm db:migrate && pnpm --parallel --filter @opengather/web --filter @opengather/worker dev",
     "build": "pnpm --filter @opengather/web build",
     "lint": "eslint .",

@@ -1425,7 +1425,7 @@
       "phase": "P1",
       "kind": "implementation",
       "title": "Block and unblock / Data export and deletion / Account recovery / Accessibility and display settings",
-      "status": "planned",
+      "status": "in_review",
       "feature_ids": [
         "AUTH-007",
         "AUTH-008",
@@ -1479,7 +1479,28 @@
       ],
       "command_status": "required_to_implement_in_P0_not_supplied_as_application_scripts",
       "external_dependency_possible": false,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-03T18:57:07Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 7",
+          "summary": "verify:task resolved AT-AUTH-007..010: 42 unit, 10 integration (real PostgreSQL and pg-boss), 5 e2e (production build and real worker, 375 px) and 8 axe tests, 0 skipped, no waivers. Earlier runs on this branch, kept as evidence: axe found a colour-contrast failure on the display page right after saving a dark theme (buttons were still transitioning through in-between colours; fixed by swapping theme attributes with transitions off), then a document-title failure on /account-deleted (axe ran before the client redirect committed the title; the test now waits for the title). A three-fold repeat of the a11y file then passed 24/24 (artifacts/p1-t03/a11y-repeat.log).",
+          "artifact_path": "artifacts/verify/P1-T03.json",
+          "command": "pnpm verify:task -- P1-T03",
+          "exit_code": 0,
+          "commit": "Working tree on top of fa1b3ab (uncommitted P1-T03 changes)."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T00:00:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "summary": "quality:check passed on the final tree: format, spec, lint, typecheck, 226 unit, 175 integration, production build, 51 e2e, 32 axe; production dependency audit found no known vulnerabilities.",
+          "artifact_path": "artifacts/p1-t03/quality-check.log",
+          "command": "pnpm quality:check",
+          "exit_code": 0,
+          "commit": "Working tree on top of fa1b3ab (uncommitted P1-T03 changes)."
+        }
+      ],
       "blockers": [],
       "review": {
         "status": "not_started",
