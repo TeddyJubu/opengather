@@ -18,7 +18,8 @@ export interface SystemDeps {
   authLimits: AuthLimits;
   mode: DeploymentMode;
   now: () => Date;
-  mail: { from: string; diagnosticRecipient: string };
+  /** publicUrl: the origin links in emails point at (PUBLIC_URL). */
+  mail: { from: string; diagnosticRecipient: string; publicUrl: string };
 }
 
 export const DIAGNOSTIC_EMAIL_JOB = 'system-diagnostic-email';

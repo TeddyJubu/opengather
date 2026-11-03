@@ -21,9 +21,9 @@ export default async function DeletePage() {
         <li>You are signed out everywhere, straight away.</li>
         <li>Your profile, photo, settings, blocks and replies are deleted. Seats you held are given back to each event.</li>
         <li>
-          {impact.ownedToTransfer === 0
-            ? 'You do not own any events or groups, so nothing needs a new owner.'
-            : `${impact.ownedToTransfer} events or groups need a new owner first.`}
+          {impact.hostedEvents === 0
+            ? 'You do not host any events, so no event is affected.'
+            : `You host ${impact.hostedEvents} ${impact.hostedEvents === 1 ? 'event' : 'events'}. Drafts are deleted. Published events are canceled, and everyone who answered Going or Maybe is told by email.`}
         </li>
         <li>
           {impact.retainedFinancialRecords === 0

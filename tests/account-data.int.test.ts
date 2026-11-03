@@ -245,3 +245,22 @@ describe('invitation recovery (AUTH-009)', () => {
     await expect(recoverableInvitations(rt.deps, { kind: 'anonymous' })).rejects.toBeInstanceOf(ForbiddenError);
   });
 });
+
+describe('export retry after the worker gave up (P1-T03 review)', () => {
+  it('queues a stale queued export again instead of blocking every later request', async () => {
+    const me = await account();
+    const { id } = await requestExport(rt.deps, me.actor);
+    const jobs = async () =>
+      (await one(sql`select count(*)::int as n from pgboss.job where name = 'account-export' and data->>'exportId' = ${id}`)) as {
+        n: number;
+      };
+    const before = (await jobs()).n;
+    // Still fresh: asking again reuses the queued export and queues nothing new.
+    expect(await requestExport(rt.deps, me.actor)).toEqual({ id });
+    expect((await jobs()).n).toBe(before);
+    // Older than every retry could take: the same export is queued again.
+    await rt.deps.db.execute(sql`update export_jobs set created_at = now() - interval '2 hours' where id = ${id}`);
+    expect(await requestExport(rt.deps, me.actor)).toEqual({ id });
+    expect((await jobs()).n).toBe(before + 1);
+  });
+});

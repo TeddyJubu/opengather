@@ -5,6 +5,7 @@ import {
   ACCOUNT_DELETE_JOB,
   AVATAR_JOB,
   DIAGNOSTIC_EMAIL_JOB,
+  EVENT_EMAIL_JOB,
   EXPORT_JOB,
   SIGN_IN_CODE_JOB,
   type SystemDeps,
@@ -23,6 +24,8 @@ const QUEUES = [
   // AUTH-008. Both handlers are idempotent, so retries are safe; a deletion keeps retrying longer because it must finish.
   { name: EXPORT_JOB, options: { retryLimit: 3, retryBackoff: true, expireInSeconds: 300, deleteAfterSeconds: 86400 } },
   { name: ACCOUNT_DELETE_JOB, options: { retryLimit: 10, retryBackoff: true, expireInSeconds: 300 } },
+  // INV-003, EVT-013: one email per job; the handler rechecks state and blocks at send time, so retries are safe.
+  { name: EVENT_EMAIL_JOB, options: { retryLimit: 5, retryBackoff: true, expireInSeconds: 60, deleteAfterSeconds: 86400 } },
 ];
 
 export interface Runtime {
@@ -76,7 +79,7 @@ export function createRuntime(config: Config, role: 'web' | 'worker'): Runtime {
     email: createSmtpEmail(config.smtpUrl, config.mailFrom, config.mode === 'production'),
     mode: config.mode,
     now: () => new Date(),
-    mail: { from: config.mailFrom, diagnosticRecipient: config.diagnosticRecipient },
+    mail: { from: config.mailFrom, diagnosticRecipient: config.diagnosticRecipient, publicUrl: config.publicUrl },
     transaction,
     authLimits: config.authLimits,
     storage: createFileStorage(config.storageRoot),

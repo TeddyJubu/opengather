@@ -79,7 +79,11 @@ export async function upsertDisplayPreferences(
 // ---- Exports (AUTH-008). ----
 
 /** Inserts a queued export unless one is already queued (the partial unique index), and returns the queued one. */
-export async function insertOrFindQueuedExport(tx: Tx, userId: string, at: Date): Promise<{ id: string; created: boolean }> {
+export async function insertOrFindQueuedExport(
+  tx: Tx,
+  userId: string,
+  at: Date,
+): Promise<{ id: string; created: true } | { id: string; created: false; queuedAt: Date }> {
   const [made] = await tx
     .insert(exportJobs)
     .values({ userId, createdAt: at })
@@ -87,11 +91,11 @@ export async function insertOrFindQueuedExport(tx: Tx, userId: string, at: Date)
     .returning({ id: exportJobs.id });
   if (made) return { id: made.id, created: true };
   const [open] = await tx
-    .select({ id: exportJobs.id })
+    .select({ id: exportJobs.id, createdAt: exportJobs.createdAt })
     .from(exportJobs)
     .where(and(eq(exportJobs.userId, userId), eq(exportJobs.state, 'queued')))
     .limit(1);
-  return { id: open!.id, created: false };
+  return { id: open!.id, created: false, queuedAt: open!.createdAt };
 }
 
 export async function latestExport(db: Q, userId: string): Promise<ExportRow | null> {
@@ -171,6 +175,20 @@ export async function openDeletion(tx: Tx, userId: string, at: Date): Promise<st
 export async function findDeletion(db: Q, id: string): Promise<DeletionRow | null> {
   const [row] = await db.select().from(accountDeletions).where(eq(accountDeletions.id, id)).limit(1);
   return row ?? null;
+}
+
+/**
+ * Locks this person's export and media rows and returns their ids. A worker that wrote a file meanwhile then finds its
+ * row gone when it tries to mark it ready, and removes the file itself; one that marked it first is in this list.
+ */
+export async function lockFileRows(tx: Tx, userId: string): Promise<{ media: string[]; exports: string[] }> {
+  const media = await tx
+    .select({ id: mediaAssets.id })
+    .from(mediaAssets)
+    .where(eq(mediaAssets.ownerUserId, userId))
+    .for('update');
+  const exports = await tx.select({ id: exportJobs.id }).from(exportJobs).where(eq(exportJobs.userId, userId)).for('update');
+  return { media: media.map((r) => r.id), exports: exports.map((r) => r.id) };
 }
 
 export async function listMediaIds(db: Q, userId: string): Promise<string[]> {

@@ -16,7 +16,12 @@ export type Action =
   /** AUTH-009: a verified address with no event scope yet may list its invitations and pick one. */
   | 'account.recover'
   | 'event.respond'
-  | 'event.mute';
+  | 'event.mute'
+  /** EVT-001: an account may start an event. */
+  | 'event.create'
+  /** EVT-001..013, INV-001..003: the event's owner only (cohosts arrive with EVT-011); the command checks ownership. */
+  | 'event.manage'
+  | 'system.deliverEventEmail';
 
 export class ForbiddenError extends Error {
   readonly code = 'forbidden';
@@ -39,6 +44,7 @@ export function can(actor: Actor, action: Action, mode: DeploymentMode, eventId?
     case 'system.decideNotification':
     case 'system.processMedia':
     case 'system.processAccountData':
+    case 'system.deliverEventEmail':
       return actor.kind === 'system';
     // ponytail: diagnostics are development-only until operator accounts exist; then gate on an operator role.
     case 'system.viewDiagnostics':
@@ -46,6 +52,8 @@ export function can(actor: Actor, action: Action, mode: DeploymentMode, eventId?
       return mode !== 'production';
     case 'account.view':
     case 'account.settings':
+    case 'event.create':
+    case 'event.manage':
       return actor.kind === 'account';
     // A guest session already bound to an event never widens to another; it signs in again instead.
     case 'account.recover':

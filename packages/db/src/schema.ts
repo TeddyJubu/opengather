@@ -44,14 +44,48 @@ export const authUsers = pgTable(
   (t) => [check('auth_users_kind', sql`${t.kind} in ('guest', 'account')`)],
 );
 
-export const events = pgTable('events', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  // ponytail: minimal invitation fields only (ADR-027); EVT-001..006 own drafts, editing, location and design.
-  slug: text('slug').notNull().unique(),
-  title: text('title').notNull(),
-  startsAt: tz('starts_at'),
-  timeZone: text('time_zone').notNull(),
-  createdAt: created(),
+// EVT-001..009, EVT-013 (ADR-031). Lifecycle draft -> published -> canceled (STATE_MACHINES §1); ended is derived from
+// the clock, archive and delete arrive with EVT-014. The exact venue lives in event_venues, never in this row.
+export const events = pgTable(
+  'events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // Random and unguessable: for an unlisted event the link itself is the viewing grant (INV-001).
+    slug: text('slug').notNull().unique(),
+    // Null only for events whose owner deleted their account (and the pre-hosting seed rows).
+    ownerId: text('owner_id').references(() => authUsers.id, { onDelete: 'set null' }),
+    status: text('status').notNull().default('draft'),
+    visibility: text('visibility').notNull().default('unlisted'),
+    title: text('title').notNull(),
+    // Plain text. Links and "- " lists are rendered as React elements, never as HTML (EVT-002).
+    description: text('description').notNull().default(''),
+    startsAt: tz('starts_at'),
+    endsAt: tz('ends_at'),
+    timeZone: text('time_zone').notNull(),
+    // Coarse public area ("Dhanmondi, Dhaka"). The exact address or video link is in event_venues.
+    locationArea: text('location_area'),
+    // Optimistic concurrency for edits (EVT-009): every saved edit increments it.
+    version: integer('version').notNull().default(1),
+    createdAt: created(),
+    updatedAt: tz('updated_at').notNull().defaultNow(),
+    publishedAt: tz('published_at'),
+    canceledAt: tz('canceled_at'),
+  },
+  (t) => [
+    index('events_owner').on(t.ownerId),
+    check('events_status', sql`${t.status} in ('draft', 'published', 'canceled')`),
+    check('events_visibility', sql`${t.visibility} in ('public', 'unlisted', 'invite_only')`),
+    check('events_title_length', sql`char_length(${t.title}) between 1 and 120`),
+    check('events_ends_after_start', sql`${t.endsAt} is null or (${t.startsAt} is not null and ${t.endsAt} > ${t.startsAt})`),
+  ],
+);
+
+// EVT-004: the exact address or meeting link, readable only by hosts and admitted guests.
+export const eventVenues = pgTable('event_venues', {
+  eventId: uuid('event_id')
+    .primaryKey()
+    .references(() => events.id, { onDelete: 'cascade' }),
+  detail: text('detail').notNull(),
 });
 
 export const authSessions = pgTable(
@@ -165,10 +199,17 @@ export const invitations = pgTable(
       .references(() => events.id, { onDelete: 'cascade' }),
     // Lowercased exactly as Better Auth stores user emails, so lookup by the verified address is an equality match.
     recipientEmail: text('recipient_email').notNull(),
+    // 'host': the host added this address (INV-003). 'link': the person joined an unlisted or public event by its link.
+    source: text('source').notNull().default('host'),
+    // INV-003/005: when the host asked for the email, and when the worker handed it to the mail transport. Handing it
+    // over is not proof of delivery.
+    emailRequestedAt: tz('email_requested_at'),
+    emailedAt: tz('emailed_at'),
     createdAt: created(),
     revokedAt: tz('revoked_at'),
   },
   (t) => [
+    check('invitations_source', sql`${t.source} in ('host', 'link')`),
     unique('invitations_event_recipient').on(t.eventId, t.recipientEmail),
     index('invitations_recipient').on(t.recipientEmail),
     check('invitations_email_lowercase', sql`${t.recipientEmail} = lower(${t.recipientEmail})`),

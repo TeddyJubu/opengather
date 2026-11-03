@@ -13,6 +13,7 @@ type Choice = (typeof CHOICES)[number]['intent'];
 
 const MESSAGE: Record<Exclude<RsvpState['status'], 'saved'>, string> = {
   full: 'This event is full, so we could not add you. Your previous response is unchanged.',
+  closed: 'This event is no longer taking responses, so yours was not saved.',
   denied: 'This invitation is no longer available to you, so your response was not saved.',
   error: 'Your email is confirmed, but your response was not saved. Try again.',
 };

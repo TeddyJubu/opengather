@@ -23,6 +23,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     ...((await viewerKind()) === 'account'
       ? [
           { href: '/account', label: 'Your events' },
+          { href: '/host', label: 'Host' },
           { href: '/settings', label: 'Settings' },
         ]
       : [{ href: '/sign-in', label: 'Sign in' }]),

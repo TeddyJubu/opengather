@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { codeLifetimeMinutes } from '@/server/auth';
-import { INTENTS, invitationView, type Intent } from '@/server/invitations';
+import { INTENTS, invitationView, type EventPreview, type Intent } from '@/server/invitations';
+import { Button } from '@/ui/primitives';
+import { RichText } from '@/ui/rich-text';
+import { formatWhen } from '@/ui/when';
 import { MuteToggle } from './mute-toggle';
 import { RsvpForm } from './rsvp-form';
 import { VerifyInvitation } from './verify';
@@ -10,15 +13,61 @@ export const dynamic = 'force-dynamic';
 // One generic title for every state: share previews and history never carry an invite-only event's details.
 export const metadata: Metadata = { title: 'Invitation', robots: { index: false, follow: false } };
 
-function when(startsAt: Date | null, timeZone: string) {
-  if (!startsAt) return 'Date to be announced';
-  const local = new Intl.DateTimeFormat('en', { dateStyle: 'full', timeStyle: 'short', timeZone }).format(startsAt);
-  return `${local} (${timeZone.replaceAll('_', ' ')} time)`;
+function EventCard({ event, venue, label }: { event: EventPreview; venue?: string | null; label: string }) {
+  return (
+    <article className="rounded-lg border border-border bg-surface p-6">
+      <p className="text-sm font-semibold text-text-muted">{label}</p>
+      <h1 className="mt-1 font-display text-4xl leading-tight font-semibold break-words">{event.title}</h1>
+      {event.status === 'canceled' && (
+        <p role="note" className="mt-3 rounded-sm border-2 border-danger px-3 py-2 font-semibold">
+          This event was canceled.
+        </p>
+      )}
+      <p className="mt-3">{formatWhen(event.startsAt, event.timeZone, event.endsAt)}</p>
+      {event.locationArea && <p className="mt-1">{event.locationArea}</p>}
+      {venue && (
+        <p className="mt-1">
+          <span className="text-text-muted">Where exactly: </span>
+          <span className="break-words">{venue}</span>
+        </p>
+      )}
+      {event.hostName && <p className="mt-1 text-text-muted">Hosted by {event.hostName}</p>}
+      {event.description && (
+        <div className="mt-4">
+          <RichText text={event.description} />
+        </div>
+      )}
+    </article>
+  );
 }
 
 export default async function InvitationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const view = await invitationView(slug);
+
+  if (view.state === 'verify' && view.preview)
+    return (
+      <>
+        <EventCard event={view.preview} label="You’re invited" />
+        {view.preview.status !== 'canceled' && (
+          <section className="mt-6" aria-labelledby="respond-heading">
+            <h2 id="respond-heading" className="text-xl font-semibold">
+              Respond
+            </h2>
+            <p className="mt-2 mb-6">
+              Confirm your email address to respond. You do not need an app or a password. The host sees your answer and your
+              email address.
+            </p>
+            {view.signedInElsewhere && (
+              <p className="mb-6 rounded-md border border-border bg-surface p-4">
+                This browser is confirmed for a different invitation. Confirming here switches it to this one.
+              </p>
+            )}
+            <VerifyInvitation slug={slug} codeMinutes={codeLifetimeMinutes()} />
+          </section>
+        )}
+      </>
+    );
 
   if (view.state === 'verify')
     return (
@@ -56,26 +105,40 @@ export default async function InvitationPage({ params }: { params: Promise<{ slu
 
   const p = view.participation;
   const current = p && INTENTS.includes(p.intent as Intent) ? (p.intent as Intent) : null;
+  const canceled = view.event.status === 'canceled';
   return (
     <>
-      <article className="rounded-lg border border-border bg-surface p-6">
-        <p className="text-sm font-semibold text-text-muted">You’re invited</p>
-        <h1 className="mt-1 font-display text-4xl leading-tight font-semibold break-words">{view.event.title}</h1>
-        <p className="mt-3">{when(view.event.startsAt, view.event.timeZone)}</p>
-      </article>
-      <section className="mt-6" aria-label="Your response">
-        <p className="mb-4 text-text-muted">
-          {view.asAccount ? 'Signed in as' : 'Confirmed as'} <strong className="text-text">{view.email}</strong>.{' '}
-          {current ? '' : 'You haven’t responded yet.'}
+      {view.isHost && (
+        <p className="mb-4 rounded-md border border-border bg-surface p-4">
+          You are the host. This is what guests see. <Link href={`/host/${slug}`}>Manage the event</Link>
         </p>
-        <RsvpForm slug={slug} current={current} />
-      </section>
-      <MuteToggle slug={slug} muted={view.muted} />
+      )}
+      <EventCard event={view.event} venue={view.venue} label={view.isHost ? 'Your event' : 'You’re invited'} />
+      {!view.isHost && !canceled && (
+        <section className="mt-6" aria-label="Your response">
+          <p className="mb-4 text-text-muted">
+            {view.asAccount ? 'Signed in as' : 'Confirmed as'} <strong className="text-text">{view.email}</strong>.{' '}
+            {current ? '' : 'You haven’t responded yet.'}
+          </p>
+          <RsvpForm slug={slug} current={current} />
+          {view.event.locationArea && !view.venue && current !== 'declined' && (
+            <p className="mt-2 text-sm text-text-muted">The exact place is shown here once your place is confirmed.</p>
+          )}
+        </section>
+      )}
+      {!view.isHost && !canceled && <MuteToggle slug={slug} muted={view.muted} />}
       {!view.asAccount && (
         <p className="mt-8 text-text-muted">
           Want all your invitations in one place? <Link href="/sign-in">Create an account</Link> with the same email. It’s
           optional.
         </p>
+      )}
+      {view.isHost && (
+        <div className="mt-6">
+          <Button variant="secondary" asChild>
+            <Link href={`/host/${slug}`}>Back to managing</Link>
+          </Button>
+        </div>
       )}
     </>
   );

@@ -16,6 +16,13 @@ import {
   listBlocks as listBlockRows,
   listExportIds,
   listMediaIds,
+  listOwnedEvents,
+  countLiveOwnedEvents,
+  deleteDraft,
+  listInvitationsToNotify,
+  lockLiveOwnedEvents,
+  markCanceled,
+  lockFileRows,
   listMutedEvents,
   listNotificationPreferences,
   listSeatedParticipations,
@@ -29,6 +36,7 @@ import {
   upsertDisplayPreferences,
 } from '@opengather/db';
 import type { Actor } from './actor.ts';
+import { EVENT_EMAIL_JOB } from './hosting.ts';
 import { authorize, ForbiddenError, requireAccount } from './policy.ts';
 import type { SystemDeps } from './system.ts';
 
@@ -36,6 +44,8 @@ export const EXPORT_JOB = 'account-export';
 export const ACCOUNT_DELETE_JOB = 'account-delete';
 /** How long a finished export stays downloadable. */
 export const EXPORT_TTL_MS = 24 * 3_600_000;
+/** Longer than every retry of one export job (expireInSeconds 300 x 4 attempts, with backoff). */
+export const EXPORT_STALE_MS = 3_600_000;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 // The same keys the avatar module writes (avatar.ts); deletion has to reach both.
@@ -114,10 +124,13 @@ export type ExportStatus =
 export async function requestExport(deps: SystemDeps, actor: Actor): Promise<{ id: string }> {
   const { userId } = requireAccount(actor, deps.mode);
   return deps.transaction(async (tx, enqueue) => {
-    const { id, created } = await insertOrFindQueuedExport(tx, userId, deps.now());
+    const now = deps.now();
+    const found = await insertOrFindQueuedExport(tx, userId, now);
     // ponytail: one queued export per person is the only budget; add a daily cap if exports become expensive.
-    if (created) await enqueue(EXPORT_JOB, { exportId: id });
-    return { id };
+    // A queued row older than every retry could take was given up on by the worker: queue it again (idempotent).
+    if (found.created || now.getTime() - found.queuedAt.getTime() > EXPORT_STALE_MS)
+      await enqueue(EXPORT_JOB, { exportId: found.id });
+    return { id: found.id };
   });
 }
 
@@ -136,13 +149,14 @@ export async function exportStatus(deps: SystemDeps, actor: Actor): Promise<Expo
 export async function exportDocument(deps: SystemDeps, userId: string) {
   const user = await findUser(deps.db, userId);
   if (!user) return null;
-  const [profile, prefs, muted, invitations, blocks, display] = await Promise.all([
+  const [profile, prefs, muted, invitations, blocks, display, hosted] = await Promise.all([
     findProfile(deps.db, userId),
     listNotificationPreferences(deps.db, userId),
     listMutedEvents(deps.db, userId, user.email),
     invitationsForIdentity(deps.db, userId, user.email),
     listBlockRows(deps.db, userId),
     findDisplayPreferences(deps.db, userId),
+    listOwnedEvents(deps.db, userId),
   ]);
   return {
     format: 'opengather-export/1',
@@ -167,6 +181,14 @@ export async function exportDocument(deps: SystemDeps, userId: string) {
       startsAt: i.startsAt?.toISOString() ?? null,
       timeZone: i.timeZone,
       response: i.intent ?? 'none',
+    })),
+    // Events this person hosts, without their guests: a guest list is about other people (ADR-031).
+    hostedEvents: hosted.map((e) => ({
+      slug: e.slug,
+      title: e.title,
+      status: e.status,
+      startsAt: e.startsAt?.toISOString() ?? null,
+      timeZone: e.timeZone,
     })),
     blocks: blocks.map((b) => ({ email: b.email, createdAt: b.createdAt.toISOString() })),
     display: display ? { theme: display.theme, motion: display.motion, contrast: display.contrast } : DEFAULT_DISPLAY,
@@ -211,8 +233,9 @@ export async function readExport(deps: SystemDeps, actor: Actor, exportId: strin
  * later phases; until then there is never anything to transfer or retain, and the page says so plainly.
  */
 export async function deletionImpact(deps: SystemDeps, actor: Actor) {
-  requireAccount(actor, deps.mode);
-  return { ownedToTransfer: 0, retainedFinancialRecords: 0 };
+  const { userId } = requireAccount(actor, deps.mode);
+  // ponytail: no ownership transfer yet (EVT-011); a departing host's events are canceled instead, and the page says so.
+  return { hostedEvents: await countLiveOwnedEvents(deps.db, userId), retainedFinancialRecords: 0 };
 }
 
 export type DeletionResult = { status: 'scheduled' | 'mismatch' };
@@ -239,15 +262,30 @@ export async function processDeletion(deps: SystemDeps, actor: Actor, deletionId
   authorize(actor, 'system.processAccountData', deps.mode);
   const row = await findDeletion(deps.db, deletionId);
   if (!row || row.state !== 'processing') return 'skipped';
-  for (const id of await listMediaIds(deps.db, row.userId)) for (const key of avatarKeys(id)) await deps.storage.remove(key);
-  for (const id of await listExportIds(deps.db, row.userId)) await deps.storage.remove(exportKey(id));
-  await deps.db.transaction(async (tx) => {
+  const removeFiles = async (files: { media: string[]; exports: string[] }) => {
+    for (const id of files.media) for (const key of avatarKeys(id)) await deps.storage.remove(key);
+    for (const id of files.exports) await deps.storage.remove(exportKey(id));
+  };
+  // Before (so a crash after the commit leaves nothing) and after, with the ids read under lock (so a file a worker
+  // wrote in between is either in that list or removed by the worker, which finds its row gone).
+  await removeFiles({ media: await listMediaIds(deps.db, row.userId), exports: await listExportIds(deps.db, row.userId) });
+  const files = await deps.transaction(async (tx, enqueue) => {
+    // Lock order: events, then capacity (inside the seat loop), then participation, as every other writer.
+    for (const event of await lockLiveOwnedEvents(tx, row.userId)) {
+      if (event.status === 'draft') await deleteDraft(tx, event.id);
+      else if (await markCanceled(tx, event.id, deps.now()))
+        for (const { id } of await listInvitationsToNotify(tx, event.id))
+          await enqueue(EVENT_EMAIL_JOB, { invitationId: id, kind: 'canceled' });
+    }
+    const locked = await lockFileRows(tx, row.userId);
     for (const seat of await listSeatedParticipations(tx, row.userId)) {
       await lockCapacity(tx, seat.eventId);
       await addConfirmedSeats(tx, seat.eventId, -seat.partySize);
     }
     await finishDeletion(tx, deletionId, row.userId, deps.now());
+    return locked;
   });
+  await removeFiles(files);
   return 'completed';
 }
 

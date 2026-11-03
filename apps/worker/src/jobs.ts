@@ -3,14 +3,17 @@ import {
   ACCOUNT_DELETE_JOB,
   AVATAR_JOB,
   DIAGNOSTIC_EMAIL_JOB,
+  EVENT_EMAIL_JOB,
   EXPORT_JOB,
   SIGN_IN_CODE_JOB,
   WORKER,
   deliverDiagnosticEmail,
+  deliverEventEmail,
   deliverSignInCode,
   processAvatar,
   processDeletion,
   processExport,
+  type EventEmailKind,
 } from '@opengather/domain';
 
 // pg-boss's default worker takes one job per 2 s poll, so a person's sign-in code waited behind every code asked for
@@ -43,6 +46,13 @@ export async function registerJobs(rt: Runtime): Promise<void> {
   await registerSignInCodeJob(rt);
   await registerAvatarJob(rt);
   await registerAccountDataJobs(rt);
+  await registerEventEmailJob(rt);
+}
+
+export async function registerEventEmailJob(rt: Runtime): Promise<void> {
+  await rt.boss.work<{ invitationId: string; kind: EventEmailKind }>(EVENT_EMAIL_JOB, BURST, (jobs) =>
+    settleEach(jobs, (job) => deliverEventEmail(rt.deps, WORKER, job.data.invitationId, job.data.kind)),
+  );
 }
 
 export async function registerSignInCodeJob(rt: Runtime): Promise<void> {
