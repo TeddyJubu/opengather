@@ -1336,6 +1336,26 @@
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41540889137",
           "exit_code": 1,
           "commit": "b5424e1"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-03T13:27:42Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 5",
+          "summary": "Hosted pull-request run succeeded at 2dc4771, the final PR 5 head (sign-in delivery backlog fix and the 18 review fixes). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review (OSV-Scanner lockfile diff) passed with sharp 0.35.5.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41546067371",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41546067371",
+          "exit_code": 0,
+          "commit": "2dc4771"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-03T13:27:42Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 5)",
+          "summary": "Hosted push run on main succeeded at merge commit 47a27d6 (PR 5 merged 2026-11-03T13:21:12Z). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41643584484",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41643584484",
+          "exit_code": 0,
+          "commit": "47a27d6"
         }
       ],
       "blockers": [],
