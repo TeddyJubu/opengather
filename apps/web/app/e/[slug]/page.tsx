@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { codeLifetimeMinutes } from '@/server/auth';
 import { INTENTS, invitationView, type Intent } from '@/server/invitations';
+import { MuteToggle } from './mute-toggle';
 import { RsvpForm } from './rsvp-form';
 import { VerifyInvitation } from './verify';
 
@@ -69,6 +70,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ slu
         </p>
         <RsvpForm slug={slug} current={current} />
       </section>
+      <MuteToggle slug={slug} muted={view.muted} />
       {!view.asAccount && (
         <p className="mt-8 text-text-muted">
           Want all your invitations in one place? <Link href="/sign-in">Create an account</Link> with the same email. It’s

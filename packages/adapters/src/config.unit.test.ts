@@ -1,3 +1,4 @@
+import { isAbsolute } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from './config.ts';
 
@@ -29,8 +30,10 @@ describe('loadConfig', () => {
       MAIL_CAPTURE_UI_URL: 'http://127.0.0.1:58025',
       PUBLIC_URL: 'https://events.example.org',
       AUTH_SECRET: 'x'.repeat(32),
+      STORAGE_ROOT: '/var/lib/opengather/media',
     });
     expect(c.mode).toBe('production');
+    expect(c.storageRoot).toBe('/var/lib/opengather/media');
     expect(c.mailCaptureUiUrl).toBeNull();
   });
 
@@ -42,6 +45,7 @@ describe('loadConfig', () => {
       MAIL_FROM: 'Events <events@example.org>',
       MAIL_DIAGNOSTIC_TO: 'ops@example.org',
       PUBLIC_URL: 'https://events.example.org',
+      STORAGE_ROOT: '/var/lib/opengather/media',
     };
     expect(() => loadConfig(prod)).toThrow(/AUTH_SECRET/);
     expect(() => loadConfig({ ...prod, AUTH_SECRET: 'too-short' })).toThrow(/AUTH_SECRET/);
@@ -51,6 +55,24 @@ describe('loadConfig', () => {
     expect(loadConfig({ ...prod, PUBLIC_URL: 'http://127.0.0.1:3212', AUTH_SECRET: 'x'.repeat(32) }).publicUrl).toBe(
       'http://127.0.0.1:3212',
     );
+  });
+
+  it('requires an absolute media directory in production; local modes default to an absolute temp path', () => {
+    const prod = {
+      OPENGATHER_MODE: 'production',
+      DATABASE_URL: 'postgres://app:secret@db:5432/opengather',
+      SMTP_URL: 'smtps://mailer:secret@smtp.example.org:465',
+      MAIL_FROM: 'Events <events@example.org>',
+      MAIL_DIAGNOSTIC_TO: 'ops@example.org',
+      PUBLIC_URL: 'https://events.example.org',
+      AUTH_SECRET: 'x'.repeat(32),
+    };
+    expect(() => loadConfig(prod)).toThrow(/STORAGE_ROOT/);
+    // Relative paths would resolve differently in the web and worker processes, so they never see the same files.
+    expect(() => loadConfig({ ...prod, STORAGE_ROOT: 'data/media' })).toThrow(/STORAGE_ROOT/);
+    const local = loadConfig({ NODE_ENV: 'development' }).storageRoot;
+    expect(isAbsolute(local)).toBe(true);
+    expect(local.endsWith('opengather-media')).toBe(true);
   });
 
   it('trusts forwarded client addresses only from configured proxies', () => {
@@ -72,9 +94,15 @@ describe('loadConfig', () => {
       codesPerAddressPerHour: 20,
       codesPerInstancePerHour: 1000,
       requestsPerIpPerMinute: 10,
+      // AUTH-004: a guest session lasts one day from its creation.
+      guestSessionTtlSeconds: 86_400,
     });
     expect(loadConfig({ NODE_ENV: 'development', AUTH_CODE_ATTEMPTS: '3' }).authLimits.codeAttempts).toBe(3);
     expect(() => loadConfig({ NODE_ENV: 'development', AUTH_CODE_ATTEMPTS: '0' })).toThrow();
+    expect(
+      loadConfig({ NODE_ENV: 'development', AUTH_GUEST_SESSION_TTL_SECONDS: '3600' }).authLimits.guestSessionTtlSeconds,
+    ).toBe(3600);
+    expect(() => loadConfig({ NODE_ENV: 'development', AUTH_GUEST_SESSION_TTL_SECONDS: '-1' })).toThrow();
   });
 
   it('refuses development or test mode inside a production Node build', () => {

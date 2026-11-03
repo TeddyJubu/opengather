@@ -1,6 +1,6 @@
 # Next implementation session
 
-## Current reality (2026-11-02)
+## Current reality (2026-11-03)
 
 Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.github/workflows/ci.yml`) runs `pnpm quality:check` on pushes and pull requests, plus an OSV-Scanner dependency review on pull requests (ADR-020). A clean checkout runs with `pnpm install && pnpm dev` (PostgreSQL + Mailpit in Docker, migrations, web at http://127.0.0.1:3210, worker).
 
@@ -10,40 +10,50 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 | P0-T02 (FND-004..007) | done. FND-005 proved by hosted PR run 41245339700. |
 | P0-T03 (FND-008..010) | done. Hosted CI on pull request 2 passed at `01de150` ([run 41324881321](https://github.com/TeddyJubu/opengather/actions/runs/41324881321)). |
 | P1-T01 (AUTH-001..003) | done. Pull request 4 merged to `main` at `dbeef1f` (2026-11-02). Hosted CI passed on the final PR head `5b69866` ([run 41407215496](https://github.com/TeddyJubu/opengather/actions/runs/41407215496)) and on `main` after the merge ([run 41426655787](https://github.com/TeddyJubu/opengather/actions/runs/41426655787)). Better Auth email codes, event-scoped guest sessions, account claim, minimal invitation core (ADR-027). |
+| P1-T02 (AUTH-004..006) | done in its pull request (branch `claude/p1-t02-sessions-8ba214`). Sessions (sign out one or everywhere, one-day guest lifetime), profile with a worker-sanitised avatar, notification preferences and per-event mute (ADR-028, ADR-029). Record hosted CI as `ci_run` evidence after the merge, as for P1-T01. |
 | P0-GATE | done. Every ROADMAP P0 gate item has evidence (`tasks/backlog.json` P0-GATE `gate_items`). Investigations 1, 3 and 4 closed (ADR-025, ADR-024, ADR-023); investigation 5 moved to P1-T05 by owner decision (DECISIONS.md CC-001). Fresh review fixes R1, R2, R4..R7 landed with tests. |
 
-## Last verification (actually run, P1-T01, on top of `cbe5a2e`)
+## Last verification (actually run, P1-T02, working tree on top of PR 5 head `b5424e1`)
 
 | Command | Exit | Artifact |
 |---|---|---|
-| `pnpm quality:check` run 1 | 1 (2 auth-code mail waits timed out once: the worker fetched no sign-in job for about 40 s; not reproduced since) | artifacts/p1-t01/quality-check.log |
-| `pnpm exec vitest run --project integration` (rerun) | 0 | artifacts/p1-t01/integration-rerun-1.log |
-| `pnpm quality:check` run 2 | 1 (local e2e database held the pre-regeneration migration 0001; reset with `recreateDatabase`) | artifacts/p1-t01/quality-check-2.log |
-| `pnpm quality:check` run 3 | 1 (`audit:deps`: better-auth's optional drizzle-kit peer on a production path; removed by pnpm override) | artifacts/p1-t01/quality-check-3.log |
-| `pnpm quality:check` run 4 (commit 29a6977) | 0 | artifacts/p1-t01/quality-check-4.log |
-| `pnpm quality:check` run 5 (after the PR 4 review fixes) | 0 | artifacts/p1-t01/quality-check-5.log |
-| `pnpm verify:task -- P1-T01` | 0 | artifacts/verify/P1-T01.json, artifacts/p1-t01/verify-P1-T01.log |
-| `python3 scripts/validate_spec.py` | 0 | artifacts/p1-t01/spec-check.log |
-| Negative controls on `tests/guest-auth-scope.int.test.ts` | 1, 1 (by design: 3 and 11 failures) | artifacts/p1-t01/negative-no-invitation-check.log, negative-no-allowlist.log |
-| Negative control: budget lock removed (`tests/auth-code.int.test.ts`) | 1 (by design: 2 failures) | artifacts/p1-t01/negative-no-budget-lock.log |
+| `pnpm quality:check` run 1 (checkpoint, before the avatar) | 0 | artifacts/p1-t02/quality-check-1.log |
+| `pnpm quality:check` run 2 | 1 (ESLint fixture case in `tests/architecture.unit.test.ts` hit its 5 s timeout at load average 14-17; the real-tree boundary check passed) | artifacts/p1-t02/quality-check-2.log |
+| `pnpm verify:task -- P1-T02` run 1 | 1 (4 browser sign-in waits timed out at load 30-42; rerun unchanged at load 11 passed) | artifacts/p1-t02/verify-P1-T02.log |
+| `pnpm verify:task -- P1-T02` run 3 | 1 (ECONNRESET after an upload refused before its body was read; fixed with `Connection: close`) | artifacts/p1-t02/verify-final.log |
+| `pnpm quality:check` run 5 | 1 (the P1-T01 intermittent: delivery job `created`, `started_on` null, never fetched in 20 s; no pg-boss error logged) | artifacts/p1-t02/quality-final2.log |
+| Hosted CI on PR 5 at `b5424e1` ([run 41540889137](https://github.com/TeddyJubu/opengather/actions/runs/41540889137)) | 1 (2 sign-in mail waits: a FIFO backlog of delivery jobs behind a one-job-per-2 s worker; reproduced with `--no-cache` file order, fixed with burst fetching, see Known limits) | run log |
+| `pnpm verify:task -- P1-T02` run after the PR 5 fixes | 1 (a two-device test shared one network, so the 8 s resend delay ate its 30 s budget; the second device now uses its own network) | artifacts/p1-t02/verify-pr5-fix.log |
+| `pnpm verify:task -- P1-T02` final | 0 (47 unit, 52 integration, 9 e2e, 8 axe, 0 skipped, no waivers) | artifacts/verify/P1-T02.json, artifacts/p1-t02/verify-pr5-fix2.log |
+| `pnpm quality:check` final | 0 (222 unit, 165 integration, 46 e2e, 24 axe; prod audit clean) | artifacts/p1-t02/quality-pr5-fix2.log |
+| `python3 scripts/validate_spec.py` (after the tracker edits) | 0 | artifacts/p1-t02/spec-check.log |
+| 10 negative controls (one mutation each, restored) | 1 each, by design | artifacts/p1-t02/negative-*.log |
 
 ## Next action
 
-1. Start P1-T02 (AUTH-004..006, session management), which also owns a shorter guest-session lifetime. (P1-T01's hosted CI runs are recorded as `ci_run` evidence on P1-T01, AUTH-001..003 and AT-AUTH-001..003.)
-2. P1-T05 owns bounded investigation 5 (CC-001): capture phone-size screenshots of the real invitation/editor/RSVP flow and get the owner's review before the theme set grows past the first theme. Record it as `{"kind": "owner_review", "owner_review": "investigation-5", ...}` evidence; `verify:task -- P1-T05` fails until it exists.
+1. After the P1-T02 pull request merges, record its hosted CI runs as `ci_run` evidence on P1-T02, AUTH-004..006 and AT-AUTH-004..006.
+2. Start P1-T03 (AUTH-007..010). AUTH-008 (export and deletion) must also delete a person's avatar files from `STORAGE_ROOT`: today deleting the identity row cascades the rows only (ADR-028).
+3. P1-T05 owns bounded investigation 5 (CC-001): capture phone-size screenshots of the real invitation/editor/RSVP flow and get the owner's review before the theme set grows past the first theme. Record it as `{"kind": "owner_review", "owner_review": "investigation-5", ...}` evidence; `verify:task -- P1-T05` fails until it exists.
 
 ## Proposed follow-ups (not yet tasks)
 
 - Review R3: `validate_spec.py` cannot open `artifacts/verify/<ID>.json` (gitignored), so a done task's verify:task result is only as honest as its tracker entry. Options: a CI step that re-runs `verify:task` for tasks whose status changes, or committing a hash of the report with the real commit SHA. Needs a tracker task.
-- Review R8: add an HTTP-level production test (`Next-Action` POST) with the first non-diagnostic server action.
+- Review R8: add an HTTP-level production test (`Next-Action` POST) with the first non-diagnostic server action. P1-T02's settings actions are now the candidates (argument-shape rejection and the denied mapping are tested only through the domain and e2e).
+- `better-auth`'s optional `vitest` peer puts vite and lightningcss (MPL-2.0) on a production path (docs/VERSIONS.md inventory): add a `better-auth>vitest: '-'` override like the drizzle-kit one, after checking Better Auth never imports it at runtime.
+- `tests/architecture.unit.test.ts`: the first ESLint fixture case pays type-aware ESLint's cold start inside its 5 s budget and times out under heavy host load (twice in P1-T02). Warm ESLint in a `beforeAll` with its own timeout, so the per-case budget measures the check.
+- Media retention job: sweep files left by a crash between storing and committing, quarantined assets whose retries were exhausted, and `deleted` rows (ADR-028).
+- The compose file, when written, needs a worker memory limit sized for a 40 MP decode (about 160-320 MB per image) and one media volume mounted at the same `STORAGE_ROOT` in web and worker.
 
 ## Known limits carried forward
 
 - `Runtime.transaction` (ADR-023) is the only supported way to enqueue a job together with business rows. Set each queue's `expireInSeconds` to its handler's real bound. Crash recovery takes that interval plus up to about 60s for pg-boss to detect the expired claim (the longer of `superviseIntervalSeconds` and `monitorIntervalSeconds`, both 60s by default), so about 960s with the 900s default.
+- Settings (ADR-029) residual risks: no sender calls `mayNotify` yet (the first notification feature must); push preferences are stored before push delivery exists; a browser that switches invitations keeps its old guest row until that row's one-day lifetime ends; Next's server-action origin check admits a request with no `Origin` header.
+- Avatars (ADR-028) residual risks: decoding shares the worker process (no separate sandbox); no virus/content scan; only the owner can see an avatar until guest lists define who else may; queue options apply only when a queue is first created.
+- Distribution: sharp is a required production dependency since P1-T02 (owner decision 2026-11-03), so any shipped image must carry the LGPL-3.0 libvips notices and keep it replaceable (docs/VERSIONS.md). The project's own licence is still undecided.
 - Auth (ADR-027) residual risks: the instance-wide code cap is not serialised across addresses (a few extra codes under concurrency; per-network and per-address budgets are atomic); plus-addressing spreads one inbox across addresses (bounded by the instance cap); a network can spend one challenge's 5 attempts; a stranger who verifies their own address at a link gets a rightless `auth_users` row; `auth_code_requests` is pruned on write after 24 hours until a retention job exists.
 - Production needs `AUTH_TRUSTED_PROXIES` when the reverse proxy appends `X-Forwarded-For`; otherwise every client shares one budget (docs/OPERATIONS.md).
 - `pnpm-workspace.yaml` overrides `better-auth>drizzle-kit` to `-` (a CLI-only optional peer). Re-check it on each better-auth upgrade.
-- Intermittent: in one of four full runs, the in-process test worker in `tests/auth-code.int.test.ts` fetched no sign-in job for about 40 s at the start of the file, so 2 mail waits timed out. The jobs were later deleted by the queue-reset test, so the cause is unknown. The test now reports each delivery job's state on timeout; if it recurs, start from that output (fetch never happened vs. a stuck handler).
+- Resolved in P1-T02 (ADR-029): the P1-T01 intermittent where `tests/auth-code.int.test.ts`'s first mail waits timed out with the job `created` and never fetched. Cause: a FIFO backlog. Integration files that sign many people in without a worker (now including the P1-T02 suites) leave delivery jobs queued; pg-boss's default worker takes one job per 2 s poll, so the test's job sat behind about 20 others (about 40 s). Reproduced deterministically by running `tests/avatar.int.test.ts` then `tests/auth-code.int.test.ts` with `--no-cache` (CI's size order), fixed by burst fetching with per-job settlement in `apps/worker/src/jobs.ts`, and pinned by two tests in `tests/auth-code.int.test.ts` (a 20-job burst drains in under 5 s; a failed job is retried alone). Two other hypotheses (pg-boss's NOTIFY backstop; cross-queue serialisation) were tested and ruled out first (`artifacts/p1-t02/experiment-cross-queue.txt`).
 - Anyone who ran this branch before migration 0001 was regenerated must reset the local `opengather_e2e` database (`recreateDatabase`); CI starts fresh.
 - The FND-003 lint boundary is pattern-based; dynamic `import()` built from a string is a code-review concern.
 - `/system`'s static loading shell ships in the 404 payload. The source is public and no status data leaks; the e2e test asserts that.
@@ -66,4 +76,4 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 
 ## Outstanding owner decisions
 
-Working name and license (AGPL-3.0-only recommended; note the LGPL libvips item in docs/VERSIONS.md), git init/first commit, hosting, real email sender, payments, messaging, native accounts, branch protection. Investigation 5 (design slice) review, owned by P1-T05.
+Working name and license (AGPL-3.0-only recommended; libvips is now a required LGPL-3.0 dependency, see docs/VERSIONS.md), git init/first commit, hosting, real email sender, payments, messaging, native accounts, branch protection. Investigation 5 (design slice) review, owned by P1-T05.

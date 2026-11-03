@@ -1,11 +1,10 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/ui/primitives';
+import { signOutHere } from '@/ui/sign-out';
 
 export function SignOutButton() {
-  const router = useRouter();
   const [state, setState] = useState<'idle' | 'pending' | 'failed'>('idle');
   return (
     <>
@@ -14,18 +13,8 @@ export function SignOutButton() {
         disabled={state === 'pending'}
         onClick={async () => {
           setState('pending');
-          try {
-            const res = await fetch('/api/auth/sign-out', {
-              method: 'POST',
-              headers: { 'content-type': 'application/json' },
-              body: '{}',
-            });
-            if (!res.ok) throw new Error(String(res.status));
-            router.push('/');
-            router.refresh();
-          } catch {
-            setState('failed');
-          }
+          if (await signOutHere()) window.location.assign('/');
+          else setState('failed');
         }}
       >
         {state === 'pending' ? 'Signing out…' : 'Sign out'}

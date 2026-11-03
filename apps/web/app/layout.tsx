@@ -19,7 +19,12 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const items: NavItem[] = [
     { href: '/', label: 'Home' },
-    (await viewerKind()) === 'account' ? { href: '/account', label: 'Your events' } : { href: '/sign-in', label: 'Sign in' },
+    ...((await viewerKind()) === 'account'
+      ? [
+          { href: '/account', label: 'Your events' },
+          { href: '/settings', label: 'Settings' },
+        ]
+      : [{ href: '/sign-in', label: 'Sign in' }]),
     ...((await diagnosticsVisible())
       ? [
           { href: '/design', label: 'Design system' },

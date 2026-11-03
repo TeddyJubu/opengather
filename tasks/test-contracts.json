@@ -676,7 +676,7 @@
       "feature_id": "AUTH-004",
       "task_id": "P1-T02",
       "phase": "P1",
-      "status": "planned",
+      "status": "passed",
       "acceptance": "Users can log out of one or all sessions; revocation is enforced by the server and sensitive responses are not cached by the PWA.",
       "required_layers": [
         "unit",
@@ -685,16 +685,51 @@
         "e2e",
         "visual_accessibility"
       ],
-      "implemented_test_paths": [],
-      "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "implemented_test_paths": [
+        "e2e/settings.a11y.ts",
+        "e2e/settings.e2e.ts",
+        "packages/adapters/src/config.unit.test.ts",
+        "packages/domain/src/settings.unit.test.ts",
+        "tests/sessions.int.test.ts"
+      ],
+      "execution_evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T23:27:24Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 8.18.7 prebuilt); host load average 6-12 during the final runs (24-42 earlier)",
+          "summary": "AT-AUTH-004 tests passed via verify:task P1-T02 (0 skipped, no waivers).",
+          "artifact_path": "artifacts/verify/P1-T02.json",
+          "command": "pnpm verify:task -- P1-T02",
+          "exit_code": 0,
+          "commit": "Working tree on top of b5424e1 (PR 5 head after the first push); committed together with this evidence."
+        }
+      ],
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "packages/domain/src/settings.unit.test.ts",
+          "packages/adapters/src/config.unit.test.ts"
+        ],
+        "integration": [
+          "tests/sessions.int.test.ts"
+        ],
+        "authorization": [
+          "tests/sessions.int.test.ts"
+        ],
+        "e2e": [
+          "e2e/settings.e2e.ts"
+        ],
+        "visual_accessibility": [
+          "e2e/settings.a11y.ts"
+        ]
+      }
     },
     {
       "id": "AT-AUTH-005",
       "feature_id": "AUTH-005",
       "task_id": "P1-T02",
       "phase": "P1",
-      "status": "planned",
+      "status": "passed",
       "acceptance": "Users can edit display name, sanitized avatar, short bio, optional month/day birthday, and allowlisted social links; contact details are private by default.",
       "required_layers": [
         "unit",
@@ -703,16 +738,58 @@
         "e2e",
         "visual_accessibility"
       ],
-      "implemented_test_paths": [],
-      "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "implemented_test_paths": [
+        "e2e/settings.a11y.ts",
+        "e2e/settings.e2e.ts",
+        "packages/adapters/src/config.unit.test.ts",
+        "packages/adapters/src/http.unit.test.ts",
+        "packages/adapters/src/media.unit.test.ts",
+        "packages/domain/src/settings.unit.test.ts",
+        "tests/avatar.int.test.ts",
+        "tests/profile.int.test.ts"
+      ],
+      "execution_evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T23:27:24Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 8.18.7 prebuilt); host load average 6-12 during the final runs (24-42 earlier)",
+          "summary": "AT-AUTH-005 tests passed via verify:task P1-T02 (0 skipped, no waivers).",
+          "artifact_path": "artifacts/verify/P1-T02.json",
+          "command": "pnpm verify:task -- P1-T02",
+          "exit_code": 0,
+          "commit": "Working tree on top of b5424e1 (PR 5 head after the first push); committed together with this evidence."
+        }
+      ],
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "packages/domain/src/settings.unit.test.ts",
+          "packages/adapters/src/http.unit.test.ts",
+          "packages/adapters/src/config.unit.test.ts",
+          "packages/adapters/src/media.unit.test.ts"
+        ],
+        "integration": [
+          "tests/profile.int.test.ts",
+          "tests/avatar.int.test.ts"
+        ],
+        "authorization": [
+          "tests/profile.int.test.ts",
+          "tests/avatar.int.test.ts"
+        ],
+        "e2e": [
+          "e2e/settings.e2e.ts"
+        ],
+        "visual_accessibility": [
+          "e2e/settings.a11y.ts"
+        ]
+      }
     },
     {
       "id": "AT-AUTH-006",
       "feature_id": "AUTH-006",
       "task_id": "P1-T02",
       "phase": "P1",
-      "status": "planned",
+      "status": "passed",
       "acceptance": "Users can control event, conversation, community, email, and push categories, and mute one event without losing required transactional receipts.",
       "required_layers": [
         "unit",
@@ -721,9 +798,42 @@
         "e2e",
         "visual_accessibility"
       ],
-      "implemented_test_paths": [],
-      "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "implemented_test_paths": [
+        "e2e/settings.a11y.ts",
+        "e2e/settings.e2e.ts",
+        "packages/domain/src/settings.unit.test.ts",
+        "tests/notification-prefs.int.test.ts"
+      ],
+      "execution_evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T23:27:24Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 8.18.7 prebuilt); host load average 6-12 during the final runs (24-42 earlier)",
+          "summary": "AT-AUTH-006 tests passed via verify:task P1-T02 (0 skipped, no waivers).",
+          "artifact_path": "artifacts/verify/P1-T02.json",
+          "command": "pnpm verify:task -- P1-T02",
+          "exit_code": 0,
+          "commit": "Working tree on top of b5424e1 (PR 5 head after the first push); committed together with this evidence."
+        }
+      ],
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "packages/domain/src/settings.unit.test.ts"
+        ],
+        "integration": [
+          "tests/notification-prefs.int.test.ts"
+        ],
+        "authorization": [
+          "tests/notification-prefs.int.test.ts"
+        ],
+        "e2e": [
+          "e2e/settings.e2e.ts"
+        ],
+        "visual_accessibility": [
+          "e2e/settings.a11y.ts"
+        ]
+      }
     },
     {
       "id": "AT-AUTH-007",

@@ -12,6 +12,7 @@ import {
   claimAccount,
   guestScopeFor,
   requestSignInCodeDelivery,
+  resolveSession,
   signInCodeWait,
   type SystemDeps,
 } from '@opengather/domain';
@@ -152,3 +153,27 @@ export function authOptions(config: Config, deps: SystemDeps, db: Db) {
 
 export const createAuth = (config: Config, deps: SystemDeps, db: Db) => betterAuth(authOptions(config, deps, db));
 export type Auth = ReturnType<typeof createAuth>;
+
+/**
+ * The HTTP face of the auth library (AUTH-004). Session answers are personal, so no browser, proxy or future service
+ * worker may store them; a successful sign-out also tells the browser to drop this origin's HTTP cache, so pages
+ * fetched while signed in are not shown again from it. `/get-session` applies the guest lifetime too, so the HTTP
+ * answer agrees with every other entry point: an expired guest session is deleted (as the library deletes its own
+ * expired sessions on this call) and the library is asked again, which then answers null and clears the cookie.
+ */
+export async function authHttp(auth: Auth, deps: SystemDeps, req: Request): Promise<Response> {
+  const getSession = new URL(req.url).pathname.endsWith('/get-session');
+  let res = await auth.handler(getSession ? req.clone() : req);
+  if (getSession && res.ok) {
+    const body = (await res
+      .clone()
+      .json()
+      .catch(() => null)) as Parameters<typeof resolveSession>[1];
+    if (body?.session.scope === 'guest' && (await resolveSession(deps, body)).actor.kind === 'anonymous')
+      res = await auth.handler(req);
+  }
+  const headers = new Headers(res.headers);
+  headers.set('Cache-Control', 'no-store');
+  if (res.ok && new URL(req.url).pathname.endsWith('/sign-out')) headers.set('Clear-Site-Data', '"cache"');
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}

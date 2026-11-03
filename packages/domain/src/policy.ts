@@ -6,8 +6,13 @@ export type Action =
   | 'system.sendDiagnosticEmail'
   | 'system.recordHeartbeat'
   | 'system.deliverSignInCode'
+  | 'system.decideNotification'
+  | 'system.processMedia'
   | 'account.view'
-  | 'event.respond';
+  /** AUTH-004..006: sessions, profile and notification settings. A guest session is limited to one event, never this. */
+  | 'account.settings'
+  | 'event.respond'
+  | 'event.mute';
 
 export class ForbiddenError extends Error {
   readonly code = 'forbidden';
@@ -27,14 +32,19 @@ export function can(actor: Actor, action: Action, mode: DeploymentMode, eventId?
   switch (action) {
     case 'system.recordHeartbeat':
     case 'system.deliverSignInCode':
+    case 'system.decideNotification':
+    case 'system.processMedia':
       return actor.kind === 'system';
     // ponytail: diagnostics are development-only until operator accounts exist; then gate on an operator role.
     case 'system.viewDiagnostics':
     case 'system.sendDiagnosticEmail':
       return mode !== 'production';
     case 'account.view':
+    case 'account.settings':
       return actor.kind === 'account';
+    // Same session-scope rule as responding; admission (an active invitation) is checked by the command.
     case 'event.respond':
+    case 'event.mute':
       if (eventId === undefined) return false;
       return actor.kind === 'account' || (actor.kind === 'guest' && actor.eventId === eventId);
   }
@@ -42,4 +52,11 @@ export function can(actor: Actor, action: Action, mode: DeploymentMode, eventId?
 
 export function authorize(actor: Actor, action: Action, mode: DeploymentMode, eventId?: string): void {
   if (!can(actor, action, mode, eventId)) throw new ForbiddenError(action);
+}
+
+/** AUTH-004..006: settings belong to an account session; the narrowed actor carries its user id and email. */
+export function requireAccount(actor: Actor, mode: DeploymentMode): Extract<Actor, { kind: 'account' }> {
+  authorize(actor, 'account.settings', mode);
+  if (actor.kind !== 'account') throw new ForbiddenError('account.settings');
+  return actor;
 }

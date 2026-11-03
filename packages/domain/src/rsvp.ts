@@ -4,6 +4,7 @@ import {
   findParticipation,
   hasActiveInvitation,
   invitationsForIdentity,
+  isEventMuted,
   lockCapacity,
   lockOrCreateParticipation,
   updateParticipation,
@@ -64,6 +65,8 @@ export type InvitationView =
       asAccount: boolean;
       event: { title: string; startsAt: Date | null; timeZone: string };
       participation: ParticipationState | null;
+      /** AUTH-006: this person muted the event's non-transactional messages. */
+      muted: boolean;
     };
 
 export async function loadInvitation(deps: SystemDeps, actor: Actor, slug: string): Promise<InvitationView> {
@@ -82,6 +85,7 @@ export async function loadInvitation(deps: SystemDeps, actor: Actor, slug: strin
     asAccount: actor.kind === 'account',
     event: { title: event.title, startsAt: event.startsAt, timeZone: event.timeZone },
     participation: p && { intent: p.intent, moderation: p.moderation, allocation: p.allocation },
+    muted: await isEventMuted(deps.db, actor.userId, event.id),
   };
 }
 

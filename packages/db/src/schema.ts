@@ -1,5 +1,18 @@
 import { sql } from 'drizzle-orm';
-import { bigint, boolean, check, index, integer, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  boolean,
+  check,
+  foreignKey,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 const tz = (name: string) => timestamp(name, { withTimezone: true });
 const created = () => tz('created_at').notNull().defaultNow();
@@ -191,4 +204,113 @@ export const participations = pgTable(
     // Only Going can hold a seat.
     check('participations_seat_needs_going', sql`${t.allocation} not in ('held', 'confirmed') or ${t.intent} = 'going'`),
   ],
+);
+
+// ---- Personal settings (AUTH-004..006, P1-T02). ----
+
+// AUTH-005 avatar uploads (ADR-028): quarantined -> ready | rejected; ready -> deleted when replaced or removed. The
+// bytes live in private storage under server-generated keys; this row is the only way to reach them.
+export const mediaAssets = pgTable(
+  'media_assets',
+  {
+    id: uuid('id').primaryKey(),
+    ownerUserId: text('owner_user_id')
+      .notNull()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    purpose: text('purpose').notNull(),
+    state: text('state').notNull(),
+    byteSize: integer('byte_size').notNull(),
+    width: integer('width'),
+    height: integer('height'),
+    errorCode: text('error_code'),
+    createdAt: tz('created_at').notNull(),
+    updatedAt: tz('updated_at').notNull(),
+  },
+  (t) => [
+    // The composite key the profile's avatar reference points at, so an avatar can only be its owner's own asset.
+    unique('media_assets_id_owner').on(t.id, t.ownerUserId),
+    index('media_assets_owner_time').on(t.ownerUserId, t.createdAt),
+    check('media_assets_purpose', sql`${t.purpose} in ('avatar')`),
+    check('media_assets_state', sql`${t.state} in ('quarantined', 'ready', 'rejected', 'deleted')`),
+    check('media_assets_byte_size', sql`${t.byteSize} between 1 and 15728640`),
+    // coalesce: a NULL dimension must fail this check, not make it NULL (a CHECK passes on NULL).
+    check(
+      'media_assets_ready_dimensions',
+      sql`${t.state} <> 'ready' or (coalesce(${t.width}, 0) > 0 and coalesce(${t.height}, 0) > 0)`,
+    ),
+  ],
+);
+
+// AUTH-005. One row per identity, created on first save; a guest never gets one (settings are account-only).
+// Contact details (the email address) live only in auth_users and are never part of a profile.
+export const profiles = pgTable(
+  'profiles',
+  {
+    userId: text('user_id')
+      .primaryKey()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    displayName: text('display_name').notNull(),
+    bio: text('bio').notNull().default(''),
+    // Month and day only: no birth year is collected (DESIGN_SPEC). Hidden unless the owner opts in.
+    birthdayMonth: integer('birthday_month'),
+    birthdayDay: integer('birthday_day'),
+    birthdayVisible: boolean('birthday_visible').notNull().default(false),
+    // Ordered https URLs on the allowlisted hosts (validateProfile); at most 5.
+    socialLinks: text('social_links')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    // The current avatar: one of this person's own ready assets (composite key below), or none.
+    avatarAssetId: uuid('avatar_asset_id'),
+    updatedAt: tz('updated_at').notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      name: 'profiles_avatar_owned',
+      columns: [t.avatarAssetId, t.userId],
+      foreignColumns: [mediaAssets.id, mediaAssets.ownerUserId],
+    }),
+    check('profiles_display_name', sql`char_length(${t.displayName}) between 1 and 64`),
+    check('profiles_bio', sql`char_length(${t.bio}) <= 160`),
+    // Both or neither, written so no branch can evaluate to NULL (a CHECK passes on NULL). 29 February is allowed.
+    check(
+      'profiles_birthday',
+      sql`(${t.birthdayMonth} is null) = (${t.birthdayDay} is null) and (${t.birthdayMonth} is null or (${t.birthdayMonth} between 1 and 12 and ${t.birthdayDay} between 1 and case when ${t.birthdayMonth} = 2 then 29 when ${t.birthdayMonth} in (4, 6, 9, 11) then 30 else 31 end))`,
+    ),
+    check('profiles_social_links', sql`cardinality(${t.socialLinks}) <= 5`),
+  ],
+);
+
+// AUTH-006. Absent row = the category default (on). Transactional messages have no row: they cannot be turned off.
+export const notificationPreferences = pgTable(
+  'notification_preferences',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    category: text('category').notNull(),
+    channel: text('channel').notNull(),
+    enabled: boolean('enabled').notNull(),
+    updatedAt: tz('updated_at').notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.category, t.channel] }),
+    check('notification_preferences_category', sql`${t.category} in ('event', 'conversation', 'community')`),
+    check('notification_preferences_channel', sql`${t.channel} in ('email', 'push')`),
+  ],
+);
+
+// AUTH-006. Muting one event suppresses its non-transactional messages on every channel.
+export const eventMutes = pgTable(
+  'event_mutes',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    eventId: uuid('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    createdAt: created(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.eventId] }), index('event_mutes_event').on(t.eventId)],
 );

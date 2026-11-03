@@ -1228,7 +1228,7 @@
       "phase": "P1",
       "kind": "implementation",
       "title": "Session management / Profile editing / Notification preferences",
-      "status": "planned",
+      "status": "done",
       "feature_ids": [
         "AUTH-004",
         "AUTH-005",
@@ -1276,11 +1276,128 @@
       ],
       "command_status": "required_to_implement_in_P0_not_supplied_as_application_scripts",
       "external_dependency_possible": false,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T23:27:24Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 8.18.7 prebuilt); host load average 6-12 during the final runs (24-42 earlier)",
+          "summary": "verify:task resolved AT-AUTH-004..006: 47 unit, 52 integration (real PostgreSQL, pg-boss, libvips, Better Auth over HTTP), 9 e2e (production build and real worker, 375 px) and 8 axe tests, 0 skipped, no waivers. Earlier runs on this branch, kept as evidence: four browser sign-in waits timed out at load average 30-42 (rerun unchanged at load 11 passed); an ECONNRESET after an upload refused before its body was read (fixed with Connection: close, asserted by e2e); a two-device test ran out of its 30 s budget because both browser contexts shared one network and so the resend delay (fixed: the second device sends its own X-Forwarded-For, as a real phone on another network would).",
+          "artifact_path": "artifacts/verify/P1-T02.json",
+          "command": "pnpm verify:task -- P1-T02",
+          "exit_code": 0,
+          "commit": "Working tree on top of b5424e1 (PR 5 head after the first push); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T23:27:24Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 8.18.7 prebuilt); host load average 6-12 during the final runs (24-42 earlier)",
+          "summary": "Full quality suite on the final tree: Prettier, spec check, lint, typecheck, 222 unit, 165 integration, production build, 46 e2e, 24 axe; prod audit clean (2 known moderate dev advisories: esbuild via drizzle-kit, minimatch via eslint). Earlier runs, kept as evidence: an ESLint fixture case timed out under load once; hosted CI on PR 5 (run 41540889137, head b5424e1) failed 2 sign-in mail waits in tests/auth-code.int.test.ts. Root cause, reproduced deterministically with CI file order (avatar tests, then auth-code, --no-cache): earlier files leave a FIFO backlog of sign-in delivery jobs and the default pg-boss worker takes one job per 2 s poll, so the test email waited about 40 s. Fixed in apps/worker/src/jobs.ts (batches of 10, burst while full, per-job settlement) and pinned by two new tests; this also explains the P1-T01 intermittent.",
+          "artifact_path": "artifacts/p1-t02/quality-pr5-fix2.log",
+          "command": "pnpm quality:check",
+          "exit_code": 0,
+          "commit": "Working tree on top of b5424e1 (PR 5 head after the first push); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T22:25:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 1.3.4 prebuilt); host load average 8-19 during the final runs (24-42 earlier)",
+          "summary": "Negative controls, each mutation applied then restored: keeping image metadata, skipping the byte-signature check, removing the pixel check, the avatar owner check, the upload lock, cancel-on-remove, the missing-original failure, the guest-session lifetime, the session owner filter and the mute invitation check each make their guarding test fail (10 of 10). The burst-delivery test failed (2 of 20 jobs done after 5 s) before the worker change and passes after it (artifacts/p1-t02/burst-before.log, burst-after.log).",
+          "artifact_path": "artifacts/p1-t02/negative-*.log",
+          "command": "pnpm exec vitest run --project integration <test> -t <case> (with each mutation applied)",
+          "exit_code": 1,
+          "commit": "Working tree on top of c806378 (P1-T02 checkpoint); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-02T22:50:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 1.3.4 prebuilt); host load average 8-19 during the final runs (24-42 earlier)",
+          "summary": "Spec structure and traceability check after the final tracker and docs edits.",
+          "artifact_path": "artifacts/p1-t02/spec-check.log",
+          "command": "python3 scripts/validate_spec.py",
+          "exit_code": 0,
+          "commit": "Working tree on top of c806378 (P1-T02 checkpoint); committed together with this evidence."
+        },
+        {
+          "kind": "screenshot_review",
+          "recorded_at": "2026-11-02T22:20:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156; sharp 0.35.5 (libvips 1.3.4 prebuilt); host load average 8-19 during the final runs (24-42 earlier)",
+          "summary": "Reviewed at 375 px: signed-in devices (one and two devices, confirm sign-out everywhere), profile (empty, validation summary, saved, offline), photo (refused file, ready with preview), notifications (saved, muted list), event mute, guest refusal. Review found and fixed: a nav label breaking mid-word, a legend overlapping its hint, every link box marked invalid for one bad link, a stale processing message and a preview missing the new photo.",
+          "artifact_path": "artifacts/screenshots/p1-t02/",
+          "command": "pnpm exec playwright test --project=e2e e2e/settings.e2e.ts",
+          "exit_code": 0,
+          "commit": "Working tree on top of c806378 (P1-T02 checkpoint); committed together with this evidence."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-02T22:56:02Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on TeddyJubu/opengather pull request 5",
+          "summary": "Hosted Quality check failed at b5424e1: 2 sign-in mail waits in tests/auth-code.int.test.ts (delivery jobs created, never fetched within 20 s). Root cause and fix recorded in the quality:check evidence above; the next hosted run on the fixed head is recorded after the merge.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41540889137",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41540889137",
+          "exit_code": 1,
+          "commit": "b5424e1"
+        }
+      ],
       "blockers": [],
       "review": {
-        "status": "not_started",
-        "findings": []
+        "status": "passed",
+        "findings": [
+          {
+            "severity": "moderate",
+            "finding": "Review 1: HTTP /get-session ignored the guest-session lifetime, so an expired guest cookie still read as signed in there.",
+            "resolution": "authHttp applies resolveSession to /get-session; an expired guest row is deleted and the library answers null and clears the cookie (tests/sessions.int.test.ts, HTTP case)."
+          },
+          {
+            "severity": "moderate",
+            "finding": "Review 1: zero-width, word-joiner, bidi and Hangul-filler characters passed in display names (blank or disguised names).",
+            "resolution": "Format characters and Hangul fillers refused; ZWJ/ZWNJ allowed only between visible characters (Bengali, Persian, emoji); a visible character is required. Unit tests include names that must still pass."
+          },
+          {
+            "severity": "moderate",
+            "finding": "Review 1: allowlisted hosts accepted open-redirect URLs (query strings) and // paths; length was measured before normalisation.",
+            "resolution": "Query, fragment and // paths refused; the normalised href is measured. Unit cases for youtube.com/redirect?q=, facebook.com/l.php?u= and percent-encoding growth."
+          },
+          {
+            "severity": "low",
+            "finding": "Review 1: after an invitation was revoked, the muted list still showed that event title and unmute was refused forever.",
+            "resolution": "Unmute needs no invitation (it grants nothing); the muted list joins active invitations (integration test)."
+          },
+          {
+            "severity": "test-gap",
+            "finding": "Review 1: mayNotify skipped the mute check for an event message without an eventId; last-active time overstated precision; server-action responses not asserted no-store.",
+            "resolution": "Event messages must name their event (TypeError, test); last-active removed; e2e asserts no-store on a real Next-Action POST. Declined: a direct Next-Action HTTP test of each action (existing follow-up R8; the domain re-validates every argument)."
+          },
+          {
+            "severity": "important",
+            "finding": "Review 2 (avatar): the upload route buffered up to 15 MB before authenticating, so anyone forging Origin outside a browser could make the server hold bodies.",
+            "resolution": "Session checked first; refused before the body is read, with Connection: close (e2e asserts 403 and the header for an anonymous 2 MB upload)."
+          },
+          {
+            "severity": "important",
+            "finding": "Review 2: removing the photo did not cancel an upload still processing, so the removed photo could return.",
+            "resolution": "removeAvatar marks quarantined uploads deleted in the same transaction and removes their originals; the worker skips them and deletes any variant it already wrote (integration test; mutation fails it)."
+          },
+          {
+            "severity": "important",
+            "finding": "Review 2: orphaned files on crash paths and on identity deletion; no sweep.",
+            "resolution": "Fixed: no .tmp left after a failed write (unit test), a variant written for a cancelled asset is deleted, a missing original fails the job loudly instead of reading as a bad photo. Recorded (ADR-028): a periodic sweep belongs to the retention job; file removal on account deletion belongs to AUTH-008."
+          },
+          {
+            "severity": "moderate",
+            "finding": "Review 2: a 36-character id of dashes reached the uuid column and returned 500.",
+            "resolution": "readAvatar accepts only UUIDs; malformed ids are 404 (integration and e2e)."
+          },
+          {
+            "severity": "test-gap",
+            "finding": "Review 2: XMP/IPTC assertions were vacuous; no storage key tests; no nosniff/CORP check; no stalled-status test; truncated files.",
+            "resolution": "Input now carries EXIF GPS, XMP and an ICC profile, all asserted gone; storage key, traversal and temp-file unit tests; nosniff and CORP asserted; stalled status and truncated JPEG tested. Declined: failOn warning (a truncated JPEG is already rejected, and warning would refuse legitimate photos)."
+          },
+          {
+            "severity": "important",
+            "finding": "PR 5 bot review (cubic, 18 inline findings): a lock-order inversion between remove and processing (deadlock); removal racing an uncommitted upload; a STORAGE_ROOT inside the web public directory; retry leaving an original after a crash; millisecond ties in adoption; a second full-size upload buffer; UI state bugs (editable preferences during save, polling cap, stale success hiding errors, photo section after first save, toggle name); docs overstating DB checks, LGPL notice detail, TTL wording; test gaps (stream instrumentation, email in the privacy fixture, POSIX-only path assertion).",
+            "resolution": "All 18 fixed, with tests where testable: one lock order (upload lock, profile, assets) on every avatar path; remove takes the upload lock; assertPrivateStorage refuses public/ and .next/; retries clean terminal assets; (createdAt, id) ordering; preallocated body from Content-Length; fieldsets disabled while saving, slower continued polling, success cleared per attempt, router.refresh after save, stable toggle name with aria-pressed; ADR-029, OPERATIONS.md and THREAT_MODEL.md corrected; instrumented stream tests, a private marker email in the fixture, isAbsolute assertion."
+          }
+        ]
       }
     },
     {

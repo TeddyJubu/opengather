@@ -2,6 +2,7 @@ import { latestWorkerHeartbeat, ping, upsertWorkerHeartbeat, type Db } from '@op
 import type { Actor } from './actor.ts';
 import { PRODUCT_NAME } from './brand.ts';
 import { authorize, type DeploymentMode } from './policy.ts';
+import type { ImageProcessor, MediaStorage } from './avatar.ts';
 import type { AuthLimits, EmailPort, JobQueue, SignInCodes, Transaction } from './ports.ts';
 
 export interface SystemDeps {
@@ -11,6 +12,9 @@ export interface SystemDeps {
   /** ADR-023: business rows and their jobs commit together. */
   transaction: Transaction;
   signInCodes: SignInCodes;
+  /** AUTH-005: private media bytes, and the decoder the worker re-encodes uploads with. */
+  storage: MediaStorage;
+  images: ImageProcessor;
   authLimits: AuthLimits;
   mode: DeploymentMode;
   now: () => Date;
