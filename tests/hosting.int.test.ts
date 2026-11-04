@@ -358,4 +358,13 @@ describe('PR #6 review fixes', () => {
     expect(after.event.startsAt).toEqual(before.event.startsAt);
     expect(after.event.startsAt!.toISOString()).toBe('2027-11-07T06:30:00.000Z');
   });
+
+  it('stores a 120-character title, counted in characters, and the database itself refuses 121 (AT-EVT-002)', async () => {
+    const host = await account();
+    const title = 'ই'.repeat(120);
+    const r = await createEvent(rt.deps, host, input({ title }));
+    if (r.status !== 'saved') throw new Error(`create failed: ${JSON.stringify(r)}`);
+    expect(await one(sql`select title from events where slug = ${r.slug}`)).toEqual({ title });
+    await expect(rt.deps.db.execute(sql`update events set title = ${'x'.repeat(121)} where slug = ${r.slug}`)).rejects.toThrow();
+  });
 });

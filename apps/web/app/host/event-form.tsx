@@ -58,8 +58,10 @@ function ErrorLine({ id, message }: { id: string; message?: string }) {
   );
 }
 
+// Hour and minute, not timeStyle: Intl throws when timeStyle is combined with timeZoneName. The offset is what tells
+// the two occurrences of a repeated hour apart ("1:30 AM GMT-4" and "1:30 AM GMT-5").
 const instant = (d: Date, timeZone: string) =>
-  new Intl.DateTimeFormat('en', { timeStyle: 'short', timeZone, timeZoneName: 'shortOffset' }).format(d);
+  new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit', timeZone, timeZoneName: 'shortOffset' }).format(d);
 
 const noop = () => () => {};
 

@@ -1588,7 +1588,7 @@
       "phase": "P1",
       "kind": "implementation",
       "title": "Create and save draft / Title and description / Date and time",
-      "status": "in_progress",
+      "status": "in_review",
       "feature_ids": [
         "EVT-001",
         "EVT-002",
@@ -1705,11 +1705,21 @@
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41791754662",
           "exit_code": 0,
           "commit": "ffbdfc4"
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T08:30:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "summary": "verify:task P1-T04 passed: AT-EVT-001..003 (21 unit, 16 integration, 3 e2e, 4 axe; 0 skipped, no waivers). The new browser coverage of a repeated wall time found a real defect: the event form crashed into the error boundary whenever it asked which occurrence was meant (Intl.DateTimeFormat throws when timeStyle is combined with timeZoneName). Fixed with hour/minute fields, which also label the choices with their offsets.",
+          "artifact_path": "artifacts/verify/P1-T04.json; artifacts/hosting/verify-P1-T04.log",
+          "command": "pnpm verify:task -- P1-T04",
+          "exit_code": 0,
+          "commit": "Working tree on top of 5d158de (main ffbdfc4 plus the P1-T03 tracker commit); committed together with this evidence."
         }
       ],
       "blockers": [],
       "review": {
-        "status": "in_progress",
+        "status": "passed",
         "findings": [
           {
             "severity": "moderate",
@@ -1725,6 +1735,11 @@
             "severity": "low",
             "finding": "Dashboard Maybe counts included removed guests.",
             "resolution": "Count excludes moderation = removed."
+          },
+          {
+            "severity": "important",
+            "finding": "verify:task coverage work (2026-11-04): submitting a repeated wall time from the event form crashed the page (Intl throws on timeStyle with timeZoneName); only the domain path had been tested.",
+            "resolution": "Fixed in apps/web/app/host/event-form.tsx; e2e/hosting.e2e.ts and e2e/hosting.a11y.ts now cover the question in the browser (they fail without the fix)."
           }
         ]
       }
@@ -1915,6 +1930,16 @@
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41791754662",
           "exit_code": 0,
           "commit": "ffbdfc4"
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T08:30:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "summary": "verify:task P1-T06 failed as expected: AT-EVT-007 and AT-EVT-009 have no mapped tests because parts of their criteria are not built. EVT-007: retrying event creation can create a duplicate draft (no idempotency key) and there is no event mode (in person / online, P1-T05). EVT-009: optimistic versions and the confirmation before moving an answered event exist, but no change notification is sent or previewed (NTF-*). AT-EVT-008 is mapped to real tests (unlisted default, venue hidden, link warning asserted in e2e) but cannot pass on its own while the task fails.",
+          "artifact_path": "artifacts/hosting/verify-P1-T06.log",
+          "command": "pnpm verify:task -- P1-T06",
+          "exit_code": 1,
+          "commit": "Working tree on top of 5d158de (main ffbdfc4 plus the P1-T03 tracker commit); committed together with this evidence."
         }
       ],
       "blockers": [],
