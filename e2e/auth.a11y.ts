@@ -76,7 +76,8 @@ for (const viewport of [
       await page.getByRole('button', { name: 'Email me a code' }).click();
       await page.getByLabel('6-digit code').fill(await codeFor(stranger));
       await page.getByRole('button', { name: 'Confirm and open invitation' }).click();
-      await expect(page.getByRole('alert')).toBeVisible();
+      // Filtered by text: Next's route announcer is also an (empty) alert once a client navigation has happened.
+      await expect(page.getByRole('alert').filter({ hasText: 'We could not find an invitation for' })).toBeVisible();
       await noViolations(page, 'denied');
     });
   }
