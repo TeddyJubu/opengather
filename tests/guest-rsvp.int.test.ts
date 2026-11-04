@@ -23,7 +23,7 @@ describe('guest RSVP', () => {
     const email = uniqueEmail('rsvp');
     const event = await seedEvent(rt, { title: 'Rooftop supper', invite: [email] });
     const anonymous = await loadInvitation(rt.deps, { kind: 'anonymous' }, event.slug);
-    expect(anonymous).toEqual({ state: 'verify', signedInElsewhere: false });
+    expect(anonymous).toEqual({ state: 'verify', signedInElsewhere: false, preview: null });
     expect(JSON.stringify(anonymous)).not.toContain('Rooftop');
 
     const actor = await guestFor(event, email);
@@ -56,7 +56,7 @@ describe('guest RSVP', () => {
     await respondToInvitation(rt.deps, actor, event.slug, 'going');
     expect(await capacity(event.id)).toMatchObject({ confirmed_seats: 1 });
     const declined = await respondToInvitation(rt.deps, actor, event.slug, 'declined');
-    expect(declined.participation).toMatchObject({ intent: 'declined', allocation: 'released' });
+    expect(declined).toMatchObject({ status: 'saved', participation: { intent: 'declined', allocation: 'released' } });
     await respondToInvitation(rt.deps, actor, event.slug, 'declined');
     await respondToInvitation(rt.deps, actor, event.slug, 'maybe');
     expect(await capacity(event.id)).toMatchObject({ confirmed_seats: 0 });
@@ -70,7 +70,8 @@ describe('guest RSVP', () => {
     const results = await Promise.all(actors.map((a) => respondToInvitation(rt.deps, a, event.slug, 'going')));
     expect(results.filter((r) => r.status === 'saved')).toHaveLength(2);
     expect(results.filter((r) => r.status === 'full')).toHaveLength(4);
-    for (const r of results.filter((x) => x.status === 'full')) expect(r.participation.allocation).toBe('none');
+    for (const r of results.filter((x) => x.status === 'full'))
+      expect(r).toMatchObject({ participation: { allocation: 'none' } });
     expect(await capacity(event.id)).toMatchObject({ total: 2, confirmed_seats: 2 });
   });
 
@@ -142,7 +143,7 @@ describe('guest RSVP', () => {
     const secret = await seedEvent(rt, { title: 'SECRET-MARKER-7f3a', invite: [email] });
     const actor = await guestFor(mine, email);
     const view = await loadInvitation(rt.deps, actor, secret.slug);
-    expect(view).toEqual({ state: 'verify', signedInElsewhere: true });
+    expect(view).toEqual({ state: 'verify', signedInElsewhere: true, preview: null });
     expect(JSON.stringify(view)).not.toContain('SECRET-MARKER');
   });
 

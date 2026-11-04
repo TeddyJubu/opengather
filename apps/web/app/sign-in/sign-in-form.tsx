@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { EmailCodeForm } from '@/ui/email-code-form';
 
-export function SignInForm({ codeMinutes }: { codeMinutes: number }) {
+export function SignInForm({ codeMinutes, next }: { codeMinutes: number; next: string }) {
   const router = useRouter();
   return (
     <EmailCodeForm
@@ -11,7 +11,7 @@ export function SignInForm({ codeMinutes }: { codeMinutes: number }) {
       codeMinutes={codeMinutes}
       submitLabel="Sign in"
       onVerified={() => {
-        router.push('/account');
+        router.push(next);
         router.refresh();
       }}
     />

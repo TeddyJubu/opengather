@@ -1,7 +1,15 @@
 import { hostname } from 'node:os';
 import { PgBoss, fromDrizzle } from 'pg-boss';
 import { createDb, sql, type Tx } from '@opengather/db';
-import { AVATAR_JOB, DIAGNOSTIC_EMAIL_JOB, SIGN_IN_CODE_JOB, type SystemDeps } from '@opengather/domain';
+import {
+  ACCOUNT_DELETE_JOB,
+  AVATAR_JOB,
+  DIAGNOSTIC_EMAIL_JOB,
+  EVENT_EMAIL_JOB,
+  EXPORT_JOB,
+  SIGN_IN_CODE_JOB,
+  type SystemDeps,
+} from '@opengather/domain';
 import { createAuth, type Auth } from './auth.ts';
 import type { Config } from './config.ts';
 import { createFileStorage, createSharpImages } from './media.ts';
@@ -13,6 +21,13 @@ const QUEUES = [
   { name: SIGN_IN_CODE_JOB, options: { retryLimit: 5, retryBackoff: true, expireInSeconds: 60, deleteAfterSeconds: 3600 } },
   // One avatar re-encode is bounded by its 40 MP limit: well under a minute. After the retries the photo shows as failed.
   { name: AVATAR_JOB, options: { retryLimit: 3, retryBackoff: true, expireInSeconds: 60, deleteAfterSeconds: 3600 } },
+  // AUTH-008. Both handlers are idempotent, so retries are safe; a deletion keeps retrying longer because it must finish.
+  { name: EXPORT_JOB, options: { retryLimit: 3, retryBackoff: true, expireInSeconds: 300, deleteAfterSeconds: 86400 } },
+  { name: ACCOUNT_DELETE_JOB, options: { retryLimit: 10, retryBackoff: true, expireInSeconds: 300 } },
+  // INV-003, EVT-013: one email per job; the handler rechecks state and blocks at send time, so retries are safe. The
+  // worker takes 10 at a time and sends them in turn, each bounded by the SMTP timeouts (25 s), so the lease covers a
+  // whole slow batch: a lease that ran out mid-batch would hand a still-sending email to another worker.
+  { name: EVENT_EMAIL_JOB, options: { retryLimit: 5, retryBackoff: true, expireInSeconds: 300, deleteAfterSeconds: 86400 } },
 ];
 
 export interface Runtime {
@@ -66,7 +81,7 @@ export function createRuntime(config: Config, role: 'web' | 'worker'): Runtime {
     email: createSmtpEmail(config.smtpUrl, config.mailFrom, config.mode === 'production'),
     mode: config.mode,
     now: () => new Date(),
-    mail: { from: config.mailFrom, diagnosticRecipient: config.diagnosticRecipient },
+    mail: { from: config.mailFrom, diagnosticRecipient: config.diagnosticRecipient, publicUrl: config.publicUrl },
     transaction,
     authLimits: config.authLimits,
     storage: createFileStorage(config.storageRoot),

@@ -1,6 +1,6 @@
 # Next implementation session
 
-## Current reality (2026-11-03)
+## Current reality (2026-11-04)
 
 Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.github/workflows/ci.yml`) runs `pnpm quality:check` on pushes and pull requests, plus an OSV-Scanner dependency review on pull requests (ADR-020). A clean checkout runs with `pnpm install && pnpm dev` (PostgreSQL + Mailpit in Docker, migrations, web at http://127.0.0.1:3210, worker).
 
@@ -11,9 +11,21 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 | P0-T03 (FND-008..010) | done. Hosted CI on pull request 2 passed at `01de150` ([run 41324881321](https://github.com/TeddyJubu/opengather/actions/runs/41324881321)). |
 | P1-T01 (AUTH-001..003) | done. Pull request 4 merged to `main` at `dbeef1f` (2026-11-02). Hosted CI passed on the final PR head `5b69866` ([run 41407215496](https://github.com/TeddyJubu/opengather/actions/runs/41407215496)) and on `main` after the merge ([run 41426655787](https://github.com/TeddyJubu/opengather/actions/runs/41426655787)). Better Auth email codes, event-scoped guest sessions, account claim, minimal invitation core (ADR-027). |
 | P1-T02 (AUTH-004..006) | done. Pull request 5 merged to `main` at `47a27d6` (2026-11-03). Hosted CI passed on the final PR head `2dc4771` ([run 41546067371](https://github.com/TeddyJubu/opengather/actions/runs/41546067371)) and on `main` after the merge ([run 41643584484](https://github.com/TeddyJubu/opengather/actions/runs/41643584484)). Sessions (sign out one or everywhere, one-day guest lifetime), profile with a worker-sanitised avatar, notification preferences and per-event mute (ADR-028, ADR-029). |
+| P1-T03 (AUTH-007..010) | in_review. Committed locally as `30b8a09` (not pushed). `verify:task -- P1-T03` exit 0. Blocks, private export and deletion, invitation recovery, display preferences; migration 0004 (ADR-030). Fresh-context review passed; needs a pull request and hosted CI before `done`. |
+| P1-T04, P1-T06, P1-T08, P1-T10 (hosting MVP, ADR-031) | in_progress. Drafts, publish, visibility, optimistic edits, share links, email invitations, guest list, removal, cancel; migration 0005. 13 integration, 2 e2e, 4 axe and 6 unit tests pass; fresh review findings fixed. `verify:task` not run for these tasks. |
 | P0-GATE | done. Every ROADMAP P0 gate item has evidence (`tasks/backlog.json` P0-GATE `gate_items`). Investigations 1, 3 and 4 closed (ADR-025, ADR-024, ADR-023); investigation 5 moved to P1-T05 by owner decision (DECISIONS.md CC-001). Fresh review fixes R1, R2, R4..R7 landed with tests. |
 
-## Last verification (actually run, P1-T02, working tree on top of PR 5 head `b5424e1`)
+## Last verification (actually run, P1-T03, working tree on top of `fa1b3ab`)
+
+| Command | Exit | Artifact |
+|---|---|---|
+| `pnpm verify:task -- P1-T03` run 1 | 1 (axe colour-contrast on the display page right after saving a dark theme: buttons mid colour transition; fixed by swapping theme attributes with transitions off) | terminal output |
+| `pnpm verify:task -- P1-T03` run 2 | 1 (axe document-title on `/account-deleted`: the client redirect changes the URL before the title commits; the test now waits for the title) | terminal output |
+| `pnpm exec playwright test e2e/account-data.a11y.ts --repeat-each 3` | 0 (24/24) | artifacts/p1-t03/a11y-repeat.log |
+| `pnpm verify:task -- P1-T03` final | 0 (42 unit, 10 integration, 5 e2e, 8 axe, 0 skipped, no waivers) | artifacts/verify/P1-T03.json, artifacts/p1-t03/verify-task.log |
+| `pnpm quality:check` | 0 (226 unit, 175 integration, 51 e2e, 32 axe; prod audit clean) | artifacts/p1-t03/quality-check.log |
+
+## Previous verification (P1-T02, working tree on top of PR 5 head `b5424e1`)
 
 | Command | Exit | Artifact |
 |---|---|---|
@@ -31,8 +43,9 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 
 ## Next action
 
-1. Start P1-T03 (AUTH-007..010). AUTH-008 (export and deletion) must also delete a person's avatar files from `STORAGE_ROOT`: today deleting the identity row cascades the rows only (ADR-028).
-2. P1-T05 owns bounded investigation 5 (CC-001): capture phone-size screenshots of the real invitation/editor/RSVP flow and get the owner's review before the theme set grows past the first theme. Record it as `{"kind": "owner_review", "owner_review": "investigation-5", ...}` evidence; `verify:task -- P1-T05` fails until it exists.
+1. Branch `claude/p1-t03-60dfbb` is pushed as PR TeddyJubu/opengather#6 (P1-T03 and the hosting commits, plus the fixes for the PR's automated review). Get hosted CI green, then set P1-T03 `done`. P1-T03's fresh-context review passed (findings in `tasks/backlog.json`).
+2. Hosting MVP (ADR-031) is implemented and tested but its tasks are `in_progress`: run `pnpm verify:task -- P1-T04` (and P1-T06, P1-T10) and add any missing per-contract tests the contracts in `tasks/test-contracts.json` name, then finish the rest of each task (P1-T08: EVT-014 archive/delete, then `pnpm verify:task -- P1-T08`; P1-T10: nothing beyond verification). Respect order: P1-T05 (cover, themes, owner design review) sits between P1-T04 and P1-T06.
+3. P1-T05 owns bounded investigation 5 (CC-001): capture phone-size screenshots of the real invitation/editor/RSVP flow and get the owner's review before the theme set grows past the first theme. Record it as `{"kind": "owner_review", "owner_review": "investigation-5", ...}` evidence; `verify:task -- P1-T05` fails until it exists.
 
 ## Proposed follow-ups (not yet tasks)
 
@@ -44,6 +57,8 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 - The compose file, when written, needs a worker memory limit sized for a 40 MP decode (about 160-320 MB per image) and one media volume mounted at the same `STORAGE_ROOT` in web and worker.
 
 ## Known limits carried forward
+
+- P1-T03 (ADR-030) residual risks: no sender calls `mayContact` yet (INV-*/MSG-* must); expired export files that are never read again are not swept (retention job); one queued export is the only rate limit; deletion has no grace period or undo; the ownership-transfer and retained-ledger rows on the deletion page are always empty until ORG-*/EVT-* hosting and PAY-*.
 
 - `Runtime.transaction` (ADR-023) is the only supported way to enqueue a job together with business rows. Set each queue's `expireInSeconds` to its handler's real bound. Crash recovery takes that interval plus up to about 60s for pg-boss to detect the expired claim (the longer of `superviseIntervalSeconds` and `monitorIntervalSeconds`, both 60s by default), so about 960s with the 900s default.
 - Settings (ADR-029) residual risks: no sender calls `mayNotify` yet (the first notification feature must); push preferences are stored before push delivery exists; a browser that switches invitations keeps its old guest row until that row's one-day lifetime ends; Next's server-action origin check admits a request with no `Origin` header.
@@ -71,6 +86,7 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 - Local global Node is 26.7.0 (below the 26.12.1 security floor), so pnpm warns `Unsupported engine`; scripts still run on the pinned 26.13.0 that pnpm downloads. Fix with `brew upgrade node`.
 - In the agent sandbox, Docker's socket, OrbStack startup, the pnpm store and local ports need sandbox bypass; contributors are unaffected.
 - New desktop-app worktrees (`.claude/worktrees/*`) get a clone of the root `node_modules` only, without the per-package `apps/*/node_modules` and `packages/*/node_modules`. Lint passes, but typecheck and `packages/db` tests fail with `Cannot find module 'drizzle-orm'`. Run `pnpm install --frozen-lockfile --offline` first, outside the sandbox. Inside it, pnpm falls back to an empty worktree-local store and asks to delete `node_modules`; do not force that with `CI=true`.
+- In this worktree the pnpm store lives at `.pnpm-store/` (now in `.gitignore` and `.prettierignore`). `verify:task`, `test:e2e` and `quality:check` need Docker's socket and local port binding, so they run outside the agent sandbox (or with `sandbox.network.allowLocalBinding: true`).
 - `NODE_USE_SYSTEM_CA=1` in the shell makes the sandboxed Node print "failed to copy trust settings"; this is harmless noise.
 
 ## Outstanding owner decisions

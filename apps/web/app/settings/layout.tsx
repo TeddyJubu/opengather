@@ -9,6 +9,9 @@ const SECTIONS = [
   { href: '/settings/profile', label: 'Profile' },
   { href: '/settings/sessions', label: 'Signed-in devices' },
   { href: '/settings/notifications', label: 'Notifications' },
+  { href: '/settings/display', label: 'Display' },
+  { href: '/settings/blocks', label: 'Blocked people' },
+  { href: '/settings/data', label: 'Your data' },
 ];
 
 // The experience only: layouts render in parallel with their page, so every page's data call is authorized itself.

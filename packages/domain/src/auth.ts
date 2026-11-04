@@ -1,6 +1,7 @@
 import {
   codeRequestHistory,
   findEventBySlug,
+  findInvitation,
   hasActiveInvitation,
   insertCodeRequest,
   latestCodeRequest,
@@ -99,11 +100,17 @@ export async function deliverSignInCode(deps: SystemDeps, actor: Actor, requestI
 
 /**
  * ADR-024: the guest scope for a verified email. The request only names the event (by its link slug); the scope is
- * granted only when that email holds an active invitation to it. Unknown links and missing invitations look the same.
+ * granted when that email holds an active invitation to it, or the event is open to its link (ADR-031). Unknown links
+ * and missing invitations look the same.
  */
 export async function guestScopeFor(deps: SystemDeps, verifiedEmail: string, slug: string): Promise<string | null> {
   const event = await findEventBySlug(deps.db, slug);
-  return event && (await hasActiveInvitation(deps.db, event.id, verifiedEmail)) ? event.id : null;
+  if (!event) return null;
+  if (await hasActiveInvitation(deps.db, event.id, verifiedEmail)) return event.id;
+  // ADR-031: an unlisted or public event's link is its viewing grant, so any verified address may answer it, unless
+  // the host removed that address (a revoked invitation).
+  const open = event.status === 'published' && event.visibility !== 'invite_only';
+  return open && !(await findInvitation(deps.db, event.id, verifiedEmail)) ? event.id : null;
 }
 
 /**

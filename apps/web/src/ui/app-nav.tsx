@@ -8,6 +8,7 @@ export interface NavItem {
   label: string;
 }
 
+// Six or more destinations (development adds the diagnostics pages) use smaller labels on a phone so words never split.
 const isCurrent = (pathname: string, href: string) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
 
 /**
@@ -27,7 +28,7 @@ export function AppNav({ items }: { items: NavItem[] }) {
             <Link
               href={item.href}
               aria-current={isCurrent(pathname, item.href) ? 'page' : undefined}
-              className="flex min-h-14 items-center justify-center px-1 text-center md:px-3 text-sm font-semibold text-text-muted no-underline hover:text-text aria-[current=page]:text-primary aria-[current=page]:shadow-[inset_0_3px_0_var(--og-primary)] md:min-h-11 md:aria-[current=page]:shadow-[inset_0_-3px_0_var(--og-primary)]"
+              className={`flex min-h-14 items-center justify-center px-1 text-center md:px-3 ${items.length > 5 ? 'text-xs' : 'text-sm'} font-semibold md:text-sm text-text-muted no-underline hover:text-text aria-[current=page]:text-primary aria-[current=page]:shadow-[inset_0_3px_0_var(--og-primary)] md:min-h-11 md:aria-[current=page]:shadow-[inset_0_-3px_0_var(--og-primary)]`}
             >
               {item.label}
             </Link>

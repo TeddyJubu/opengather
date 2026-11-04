@@ -1425,7 +1425,7 @@
       "phase": "P1",
       "kind": "implementation",
       "title": "Block and unblock / Data export and deletion / Account recovery / Accessibility and display settings",
-      "status": "planned",
+      "status": "in_review",
       "feature_ids": [
         "AUTH-007",
         "AUTH-008",
@@ -1479,11 +1479,53 @@
       ],
       "command_status": "required_to_implement_in_P0_not_supplied_as_application_scripts",
       "external_dependency_possible": false,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-03T18:57:07Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 7",
+          "summary": "verify:task resolved AT-AUTH-007..010: 42 unit, 10 integration (real PostgreSQL and pg-boss), 5 e2e (production build and real worker, 375 px) and 8 axe tests, 0 skipped, no waivers. Earlier runs on this branch, kept as evidence: axe found a colour-contrast failure on the display page right after saving a dark theme (buttons were still transitioning through in-between colours; fixed by swapping theme attributes with transitions off), then a document-title failure on /account-deleted (axe ran before the client redirect committed the title; the test now waits for the title). A three-fold repeat of the a11y file then passed 24/24 (artifacts/p1-t03/a11y-repeat.log).",
+          "artifact_path": "artifacts/verify/P1-T03.json",
+          "command": "pnpm verify:task -- P1-T03",
+          "exit_code": 0,
+          "commit": "Working tree on top of fa1b3ab (uncommitted P1-T03 changes)."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T00:00:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "summary": "quality:check passed on the final tree: format, spec, lint, typecheck, 226 unit, 175 integration, production build, 51 e2e, 32 axe; production dependency audit found no known vulnerabilities.",
+          "artifact_path": "artifacts/p1-t03/quality-check.log",
+          "command": "pnpm quality:check",
+          "exit_code": 0,
+          "commit": "Working tree on top of fa1b3ab (uncommitted P1-T03 changes)."
+        }
+      ],
       "blockers": [],
       "review": {
-        "status": "not_started",
-        "findings": []
+        "status": "passed",
+        "findings": [
+          {
+            "severity": "moderate",
+            "finding": "Fresh review 2026-11-04: an export whose pg-boss retries ran out stayed queued, and the one-queued-export index then blocked every later request.",
+            "resolution": "requestExport queues a queued row older than an hour again (idempotent handler); tests/account-data.int.test.ts \"export retry after the worker gave up\"."
+          },
+          {
+            "severity": "moderate",
+            "finding": "Fresh review: an export or avatar file written by a worker while the deletion ran could outlive the deleted identity.",
+            "resolution": "processDeletion removes files before and again after the commit, with ids read under row locks; a worker that writes after the lock finds its row gone and removes its own file."
+          },
+          {
+            "severity": "low",
+            "finding": "Fresh review: deletion read seated participations before taking the capacity lock.",
+            "resolution": "Each seat is re-read under the capacity-then-participation lock order before it is returned."
+          },
+          {
+            "severity": "low",
+            "finding": "Fresh review: a deletion that exhausts its retries stays processing with no signal.",
+            "resolution": "Accepted for P1: recorded in ADR-030 known limits; operator surfacing arrives with OPS-* monitoring."
+          }
+        ]
       }
     },
     {
@@ -1491,7 +1533,7 @@
       "phase": "P1",
       "kind": "implementation",
       "title": "Create and save draft / Title and description / Date and time",
-      "status": "planned",
+      "status": "in_progress",
       "feature_ids": [
         "EVT-001",
         "EVT-002",
@@ -1539,11 +1581,57 @@
       ],
       "command_status": "required_to_implement_in_P0_not_supplied_as_application_scripts",
       "external_dependency_possible": false,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T04:00:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "commit": "afe3784 plus working-tree review fixes (claude/p1-t03-60dfbb, not pushed)",
+          "command": "pnpm exec vitest run --project integration tests/hosting.int.test.ts; pnpm exec playwright test --project=e2e e2e/hosting.e2e.ts; pnpm exec playwright test --project=a11y e2e/hosting.a11y.ts",
+          "exit_code": 0,
+          "artifact_path": "artifacts/hosting/",
+          "summary": "EVT-001..003 implemented (ADR-031): autosaving drafts visible to the host only, 120-character title, plain-text description rendered as safe React links and lists, start/optional end in an IANA zone with skipped-hour refusal and repeated-hour choice (Intl). Not run: verify:task. Remaining before done: verify:task, fresh review sign-off, hosted CI. Checks run: 13 integration (real PostgreSQL, worker handlers, Mailpit), 2 e2e (production build, real worker, three browser contexts, phone size), 4 axe runs (WCAG 2.2 AA, light/dark, 375/1440 px), all passing; screenshots reviewed at 375 px (two layout fixes). Fresh-context review: 0 high, 2 moderate (re-inviting a removed guest; comment contradicting removal wording) fixed, 1 low fixed."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T04:00:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "commit": "afe3784 plus working-tree review fixes (claude/p1-t03-60dfbb, not pushed)",
+          "command": "pnpm quality:check",
+          "exit_code": 0,
+          "artifact_path": "artifacts/hosting/quality-check-4.log",
+          "summary": "quality:check passed on the final tree: format, spec, lint, typecheck, 232 unit, 189 integration, build, 53 e2e, 36 axe, production audit clean. Run 3 failed and is kept as evidence (artifacts/hosting/quality-check-3.log): the new hosting e2e typed into the sign-in form before React hydrated the redirected page, so hydration cleared the field; the hosting tests now wait for the network to settle before typing. Runs 1 and 2: formatting only / stopped to apply review fixes."
+        },
+        {
+          "kind": "command",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 30 from other applications",
+          "commit": "6bc9c51 plus working-tree fixes for the 22 automated review findings on PR TeddyJubu/opengather#6",
+          "command": "pnpm quality:check",
+          "exit_code": 1,
+          "artifact_path": "artifacts/hosting/quality-check-5.log; artifacts/hosting/quality-check-6.log",
+          "summary": "Both runs failed in e2e only; 232 unit and 193 integration passed in both. Run 5: 2 of 53 e2e failed (hosting main flow hit the 30 s test timeout at 31.8 s; the new export test signed a second account in on the same network and met the per-network code delay, fixed by using another network). Run 6, with the host at load average about 30: 6 of 53 failed, 4 of them in areas this change does not touch (design, settings, auth), all timing; the hosting main flow again hit the 30 s timeout (39.7 s against about 12 s normally) and is now marked slow. Focused reruns: hosting and account-data e2e 7 of 7, hosting e2e repeated 6 times on 4 workers 12 of 12. Not yet a passing full local run; hosted CI decides."
+        }
+      ],
       "blockers": [],
       "review": {
-        "status": "not_started",
-        "findings": []
+        "status": "in_progress",
+        "findings": [
+          {
+            "severity": "moderate",
+            "finding": "Re-inviting a removed guest un-revoked the row and emailed an invitation they could not use.",
+            "resolution": "Removed participants are skipped in the preview and in sendInvitations; tests/hosting.int.test.ts."
+          },
+          {
+            "severity": "moderate",
+            "finding": "Removed-after-answering guests see \"can no longer respond\" while removed-before-answering see the generic page; the code comment claimed otherwise.",
+            "resolution": "Kept the ADR-027 behaviour tested since P1-T01 (tests/guest-rsvp.int.test.ts); comment corrected and the difference recorded in ADR-031."
+          },
+          {
+            "severity": "low",
+            "finding": "Dashboard Maybe counts included removed guests.",
+            "resolution": "Count excludes moderation = removed."
+          }
+        ]
       }
     },
     {
@@ -1615,7 +1703,7 @@
       "phase": "P1",
       "kind": "implementation",
       "title": "Publish validation / Public, unlisted, and invite-only modes / Edit published event",
-      "status": "planned",
+      "status": "in_progress",
       "feature_ids": [
         "EVT-007",
         "EVT-008",
@@ -1663,11 +1751,57 @@
       ],
       "command_status": "required_to_implement_in_P0_not_supplied_as_application_scripts",
       "external_dependency_possible": false,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T04:00:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "commit": "afe3784 plus working-tree review fixes (claude/p1-t03-60dfbb, not pushed)",
+          "command": "pnpm exec vitest run --project integration tests/hosting.int.test.ts; pnpm exec playwright test --project=e2e e2e/hosting.e2e.ts; pnpm exec playwright test --project=a11y e2e/hosting.a11y.ts",
+          "exit_code": 0,
+          "artifact_path": "artifacts/hosting/",
+          "summary": "EVT-007..009 implemented (ADR-031): idempotent publish with past-date validation; unlisted (default), invite-only and public visibility, venue hidden until a confirmed place; optimistic version checks and a confirmation before moving a published event people answered (no automatic guest notification yet, NTF-*). Not run: verify:task. P1-T05 (cover, themes, owner design review CC-001) is still planned. Checks run: 13 integration (real PostgreSQL, worker handlers, Mailpit), 2 e2e (production build, real worker, three browser contexts, phone size), 4 axe runs (WCAG 2.2 AA, light/dark, 375/1440 px), all passing; screenshots reviewed at 375 px (two layout fixes). Fresh-context review: 0 high, 2 moderate (re-inviting a removed guest; comment contradicting removal wording) fixed, 1 low fixed."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T04:00:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "commit": "afe3784 plus working-tree review fixes (claude/p1-t03-60dfbb, not pushed)",
+          "command": "pnpm quality:check",
+          "exit_code": 0,
+          "artifact_path": "artifacts/hosting/quality-check-4.log",
+          "summary": "quality:check passed on the final tree: format, spec, lint, typecheck, 232 unit, 189 integration, build, 53 e2e, 36 axe, production audit clean. Run 3 failed and is kept as evidence (artifacts/hosting/quality-check-3.log): the new hosting e2e typed into the sign-in form before React hydrated the redirected page, so hydration cleared the field; the hosting tests now wait for the network to settle before typing. Runs 1 and 2: formatting only / stopped to apply review fixes."
+        },
+        {
+          "kind": "command",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 30 from other applications",
+          "commit": "6bc9c51 plus working-tree fixes for the 22 automated review findings on PR TeddyJubu/opengather#6",
+          "command": "pnpm quality:check",
+          "exit_code": 1,
+          "artifact_path": "artifacts/hosting/quality-check-5.log; artifacts/hosting/quality-check-6.log",
+          "summary": "Both runs failed in e2e only; 232 unit and 193 integration passed in both. Run 5: 2 of 53 e2e failed (hosting main flow hit the 30 s test timeout at 31.8 s; the new export test signed a second account in on the same network and met the per-network code delay, fixed by using another network). Run 6, with the host at load average about 30: 6 of 53 failed, 4 of them in areas this change does not touch (design, settings, auth), all timing; the hosting main flow again hit the 30 s timeout (39.7 s against about 12 s normally) and is now marked slow. Focused reruns: hosting and account-data e2e 7 of 7, hosting e2e repeated 6 times on 4 workers 12 of 12. Not yet a passing full local run; hosted CI decides."
+        }
+      ],
       "blockers": [],
       "review": {
-        "status": "not_started",
-        "findings": []
+        "status": "in_progress",
+        "findings": [
+          {
+            "severity": "moderate",
+            "finding": "Re-inviting a removed guest un-revoked the row and emailed an invitation they could not use.",
+            "resolution": "Removed participants are skipped in the preview and in sendInvitations; tests/hosting.int.test.ts."
+          },
+          {
+            "severity": "moderate",
+            "finding": "Removed-after-answering guests see \"can no longer respond\" while removed-before-answering see the generic page; the code comment claimed otherwise.",
+            "resolution": "Kept the ADR-027 behaviour tested since P1-T01 (tests/guest-rsvp.int.test.ts); comment corrected and the difference recorded in ADR-031."
+          },
+          {
+            "severity": "low",
+            "finding": "Dashboard Maybe counts included removed guests.",
+            "resolution": "Count excludes moderation = removed."
+          }
+        ]
       }
     },
     {
@@ -1735,7 +1869,7 @@
       "phase": "P1",
       "kind": "implementation",
       "title": "Cancel event / Delete and archive / Dashboard and history",
-      "status": "planned",
+      "status": "in_progress",
       "feature_ids": [
         "EVT-013",
         "EVT-014",
@@ -1783,11 +1917,57 @@
       ],
       "command_status": "required_to_implement_in_P0_not_supplied_as_application_scripts",
       "external_dependency_possible": false,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T04:00:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "commit": "afe3784 plus working-tree review fixes (claude/p1-t03-60dfbb, not pushed)",
+          "command": "pnpm exec vitest run --project integration tests/hosting.int.test.ts; pnpm exec playwright test --project=e2e e2e/hosting.e2e.ts; pnpm exec playwright test --project=a11y e2e/hosting.a11y.ts",
+          "exit_code": 0,
+          "artifact_path": "artifacts/hosting/",
+          "summary": "EVT-013 implemented: idempotent cancel closes answers and emails Going/Maybe guests; a draft cancel deletes it; account deletion cancels a host's events. EVT-014 (archive/delete) not implemented; EVT-015 partial (host dashboard with status and counts, guest list labels). Checks run: 13 integration (real PostgreSQL, worker handlers, Mailpit), 2 e2e (production build, real worker, three browser contexts, phone size), 4 axe runs (WCAG 2.2 AA, light/dark, 375/1440 px), all passing; screenshots reviewed at 375 px (two layout fixes). Fresh-context review: 0 high, 2 moderate (re-inviting a removed guest; comment contradicting removal wording) fixed, 1 low fixed."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T04:00:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "commit": "afe3784 plus working-tree review fixes (claude/p1-t03-60dfbb, not pushed)",
+          "command": "pnpm quality:check",
+          "exit_code": 0,
+          "artifact_path": "artifacts/hosting/quality-check-4.log",
+          "summary": "quality:check passed on the final tree: format, spec, lint, typecheck, 232 unit, 189 integration, build, 53 e2e, 36 axe, production audit clean. Run 3 failed and is kept as evidence (artifacts/hosting/quality-check-3.log): the new hosting e2e typed into the sign-in form before React hydrated the redirected page, so hydration cleared the field; the hosting tests now wait for the network to settle before typing. Runs 1 and 2: formatting only / stopped to apply review fixes."
+        },
+        {
+          "kind": "command",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 30 from other applications",
+          "commit": "6bc9c51 plus working-tree fixes for the 22 automated review findings on PR TeddyJubu/opengather#6",
+          "command": "pnpm quality:check",
+          "exit_code": 1,
+          "artifact_path": "artifacts/hosting/quality-check-5.log; artifacts/hosting/quality-check-6.log",
+          "summary": "Both runs failed in e2e only; 232 unit and 193 integration passed in both. Run 5: 2 of 53 e2e failed (hosting main flow hit the 30 s test timeout at 31.8 s; the new export test signed a second account in on the same network and met the per-network code delay, fixed by using another network). Run 6, with the host at load average about 30: 6 of 53 failed, 4 of them in areas this change does not touch (design, settings, auth), all timing; the hosting main flow again hit the 30 s timeout (39.7 s against about 12 s normally) and is now marked slow. Focused reruns: hosting and account-data e2e 7 of 7, hosting e2e repeated 6 times on 4 workers 12 of 12. Not yet a passing full local run; hosted CI decides."
+        }
+      ],
       "blockers": [],
       "review": {
-        "status": "not_started",
-        "findings": []
+        "status": "in_progress",
+        "findings": [
+          {
+            "severity": "moderate",
+            "finding": "Re-inviting a removed guest un-revoked the row and emailed an invitation they could not use.",
+            "resolution": "Removed participants are skipped in the preview and in sendInvitations; tests/hosting.int.test.ts."
+          },
+          {
+            "severity": "moderate",
+            "finding": "Removed-after-answering guests see \"can no longer respond\" while removed-before-answering see the generic page; the code comment claimed otherwise.",
+            "resolution": "Kept the ADR-027 behaviour tested since P1-T01 (tests/guest-rsvp.int.test.ts); comment corrected and the difference recorded in ADR-031."
+          },
+          {
+            "severity": "low",
+            "finding": "Dashboard Maybe counts included removed guests.",
+            "resolution": "Count excludes moderation = removed."
+          }
+        ]
       }
     },
     {
@@ -1843,7 +2023,7 @@
       "phase": "P1",
       "kind": "implementation",
       "title": "Shareable event links / Native share sheet and copy / Email invitations",
-      "status": "planned",
+      "status": "in_progress",
       "feature_ids": [
         "INV-001",
         "INV-002",
@@ -1891,11 +2071,57 @@
       ],
       "command_status": "required_to_implement_in_P0_not_supplied_as_application_scripts",
       "external_dependency_possible": false,
-      "evidence": [],
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T04:00:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "commit": "afe3784 plus working-tree review fixes (claude/p1-t03-60dfbb, not pushed)",
+          "command": "pnpm exec vitest run --project integration tests/hosting.int.test.ts; pnpm exec playwright test --project=e2e e2e/hosting.e2e.ts; pnpm exec playwright test --project=a11y e2e/hosting.a11y.ts",
+          "exit_code": 0,
+          "artifact_path": "artifacts/hosting/",
+          "summary": "INV-001..003 implemented: unguessable links as the viewing grant for unlisted/public events, copy and Web Share with fallback text, previewed email invitations as one row and one deduplicated worker job per address with send-time rechecks including blocks (mayContact). INV-005 partial (queued vs handed to transport). Not run: verify:task. Checks run: 13 integration (real PostgreSQL, worker handlers, Mailpit), 2 e2e (production build, real worker, three browser contexts, phone size), 4 axe runs (WCAG 2.2 AA, light/dark, 375/1440 px), all passing; screenshots reviewed at 375 px (two layout fixes). Fresh-context review: 0 high, 2 moderate (re-inviting a removed guest; comment contradicting removal wording) fixed, 1 low fixed."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T04:00:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "commit": "afe3784 plus working-tree review fixes (claude/p1-t03-60dfbb, not pushed)",
+          "command": "pnpm quality:check",
+          "exit_code": 0,
+          "artifact_path": "artifacts/hosting/quality-check-4.log",
+          "summary": "quality:check passed on the final tree: format, spec, lint, typecheck, 232 unit, 189 integration, build, 53 e2e, 36 axe, production audit clean. Run 3 failed and is kept as evidence (artifacts/hosting/quality-check-3.log): the new hosting e2e typed into the sign-in form before React hydrated the redirected page, so hydration cleared the field; the hosting tests now wait for the network to settle before typing. Runs 1 and 2: formatting only / stopped to apply review fixes."
+        },
+        {
+          "kind": "command",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 30 from other applications",
+          "commit": "6bc9c51 plus working-tree fixes for the 22 automated review findings on PR TeddyJubu/opengather#6",
+          "command": "pnpm quality:check",
+          "exit_code": 1,
+          "artifact_path": "artifacts/hosting/quality-check-5.log; artifacts/hosting/quality-check-6.log",
+          "summary": "Both runs failed in e2e only; 232 unit and 193 integration passed in both. Run 5: 2 of 53 e2e failed (hosting main flow hit the 30 s test timeout at 31.8 s; the new export test signed a second account in on the same network and met the per-network code delay, fixed by using another network). Run 6, with the host at load average about 30: 6 of 53 failed, 4 of them in areas this change does not touch (design, settings, auth), all timing; the hosting main flow again hit the 30 s timeout (39.7 s against about 12 s normally) and is now marked slow. Focused reruns: hosting and account-data e2e 7 of 7, hosting e2e repeated 6 times on 4 workers 12 of 12. Not yet a passing full local run; hosted CI decides."
+        }
+      ],
       "blockers": [],
       "review": {
-        "status": "not_started",
-        "findings": []
+        "status": "in_progress",
+        "findings": [
+          {
+            "severity": "moderate",
+            "finding": "Re-inviting a removed guest un-revoked the row and emailed an invitation they could not use.",
+            "resolution": "Removed participants are skipped in the preview and in sendInvitations; tests/hosting.int.test.ts."
+          },
+          {
+            "severity": "moderate",
+            "finding": "Removed-after-answering guests see \"can no longer respond\" while removed-before-answering see the generic page; the code comment claimed otherwise.",
+            "resolution": "Kept the ADR-027 behaviour tested since P1-T01 (tests/guest-rsvp.int.test.ts); comment corrected and the difference recorded in ADR-031."
+          },
+          {
+            "severity": "low",
+            "finding": "Dashboard Maybe counts included removed guests.",
+            "resolution": "Count excludes moderation = removed."
+          }
+        ]
       }
     },
     {

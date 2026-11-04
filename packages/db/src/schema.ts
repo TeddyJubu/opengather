@@ -11,6 +11,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -43,14 +44,48 @@ export const authUsers = pgTable(
   (t) => [check('auth_users_kind', sql`${t.kind} in ('guest', 'account')`)],
 );
 
-export const events = pgTable('events', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  // ponytail: minimal invitation fields only (ADR-027); EVT-001..006 own drafts, editing, location and design.
-  slug: text('slug').notNull().unique(),
-  title: text('title').notNull(),
-  startsAt: tz('starts_at'),
-  timeZone: text('time_zone').notNull(),
-  createdAt: created(),
+// EVT-001..009, EVT-013 (ADR-031). Lifecycle draft -> published -> canceled (STATE_MACHINES §1); ended is derived from
+// the clock, archive and delete arrive with EVT-014. The exact venue lives in event_venues, never in this row.
+export const events = pgTable(
+  'events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // Random and unguessable: for an unlisted event the link itself is the viewing grant (INV-001).
+    slug: text('slug').notNull().unique(),
+    // Null only for events whose owner deleted their account (and the pre-hosting seed rows).
+    ownerId: text('owner_id').references(() => authUsers.id, { onDelete: 'set null' }),
+    status: text('status').notNull().default('draft'),
+    visibility: text('visibility').notNull().default('unlisted'),
+    title: text('title').notNull(),
+    // Plain text. Links and "- " lists are rendered as React elements, never as HTML (EVT-002).
+    description: text('description').notNull().default(''),
+    startsAt: tz('starts_at'),
+    endsAt: tz('ends_at'),
+    timeZone: text('time_zone').notNull(),
+    // Coarse public area ("Dhanmondi, Dhaka"). The exact address or video link is in event_venues.
+    locationArea: text('location_area'),
+    // Optimistic concurrency for edits (EVT-009): every saved edit increments it.
+    version: integer('version').notNull().default(1),
+    createdAt: created(),
+    updatedAt: tz('updated_at').notNull().defaultNow(),
+    publishedAt: tz('published_at'),
+    canceledAt: tz('canceled_at'),
+  },
+  (t) => [
+    index('events_owner').on(t.ownerId),
+    check('events_status', sql`${t.status} in ('draft', 'published', 'canceled')`),
+    check('events_visibility', sql`${t.visibility} in ('public', 'unlisted', 'invite_only')`),
+    check('events_title_length', sql`char_length(${t.title}) between 1 and 120`),
+    check('events_ends_after_start', sql`${t.endsAt} is null or (${t.startsAt} is not null and ${t.endsAt} > ${t.startsAt})`),
+  ],
+);
+
+// EVT-004: the exact address or meeting link, readable only by hosts and admitted guests.
+export const eventVenues = pgTable('event_venues', {
+  eventId: uuid('event_id')
+    .primaryKey()
+    .references(() => events.id, { onDelete: 'cascade' }),
+  detail: text('detail').notNull(),
 });
 
 export const authSessions = pgTable(
@@ -164,10 +199,17 @@ export const invitations = pgTable(
       .references(() => events.id, { onDelete: 'cascade' }),
     // Lowercased exactly as Better Auth stores user emails, so lookup by the verified address is an equality match.
     recipientEmail: text('recipient_email').notNull(),
+    // 'host': the host added this address (INV-003). 'link': the person joined an unlisted or public event by its link.
+    source: text('source').notNull().default('host'),
+    // INV-003/005: when the host asked for the email, and when the worker handed it to the mail transport. Handing it
+    // over is not proof of delivery.
+    emailRequestedAt: tz('email_requested_at'),
+    emailedAt: tz('emailed_at'),
     createdAt: created(),
     revokedAt: tz('revoked_at'),
   },
   (t) => [
+    check('invitations_source', sql`${t.source} in ('host', 'link')`),
     unique('invitations_event_recipient').on(t.eventId, t.recipientEmail),
     index('invitations_recipient').on(t.recipientEmail),
     check('invitations_email_lowercase', sql`${t.recipientEmail} = lower(${t.recipientEmail})`),
@@ -313,4 +355,86 @@ export const eventMutes = pgTable(
     createdAt: created(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.eventId] }), index('event_mutes_event').on(t.eventId)],
+);
+
+// ---- Safety, data rights and display (AUTH-007..010, P1-T03). ----
+
+// AUTH-007. Keyed by the blocked address, not an account id: blocking never reveals whether the other person has an
+// account, and it covers guests (whose identity is a verified address). No reason is stored or ever shown.
+export const blocks = pgTable(
+  'blocks',
+  {
+    blockerUserId: text('blocker_user_id')
+      .notNull()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    blockedEmail: text('blocked_email').notNull(),
+    createdAt: created(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.blockerUserId, t.blockedEmail] }),
+    index('blocks_blocked').on(t.blockedEmail),
+    check('blocks_email_lowercase', sql`${t.blockedEmail} = lower(${t.blockedEmail})`),
+  ],
+);
+
+// AUTH-010. Absent row = follow the operating system for everything.
+export const displayPreferences = pgTable(
+  'display_preferences',
+  {
+    userId: text('user_id')
+      .primaryKey()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    theme: text('theme').notNull().default('system'),
+    motion: text('motion').notNull().default('system'),
+    contrast: text('contrast').notNull().default('system'),
+    updatedAt: tz('updated_at').notNull().defaultNow(),
+  },
+  (t) => [
+    check('display_preferences_theme', sql`${t.theme} in ('system', 'light', 'dark')`),
+    check('display_preferences_motion', sql`${t.motion} in ('system', 'reduce', 'allow')`),
+    check('display_preferences_contrast', sql`${t.contrast} in ('system', 'standard', 'more')`),
+  ],
+);
+
+// AUTH-008. A private export file at `exports/<id>/export.json`, readable by its owner until it expires.
+export const exportJobs = pgTable(
+  'export_jobs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    state: text('state').notNull().default('queued'),
+    byteSize: integer('byte_size'),
+    createdAt: created(),
+    readyAt: tz('ready_at'),
+    expiresAt: tz('expires_at'),
+  },
+  (t) => [
+    index('export_jobs_user_time').on(t.userId, t.createdAt),
+    // One export in flight per person: asking twice while it runs returns the same job.
+    uniqueIndex('export_jobs_one_queued')
+      .on(t.userId)
+      .where(sql`${t.state} = 'queued'`),
+    check('export_jobs_state', sql`${t.state} in ('queued', 'ready', 'failed', 'expired')`),
+  ],
+);
+
+// AUTH-008. The deletion ledger outlives the account on purpose: no foreign key, and no contact details. It proves a
+// request was made and finished, which is all an operator needs to answer "was my data deleted?".
+export const accountDeletions = pgTable(
+  'account_deletions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id').notNull(),
+    state: text('state').notNull().default('processing'),
+    requestedAt: tz('requested_at').notNull(),
+    completedAt: tz('completed_at'),
+  },
+  (t) => [
+    uniqueIndex('account_deletions_one_open')
+      .on(t.userId)
+      .where(sql`${t.state} = 'processing'`),
+    check('account_deletions_state', sql`${t.state} in ('processing', 'completed')`),
+  ],
 );

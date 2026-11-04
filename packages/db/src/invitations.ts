@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, isNull, lt, ne, sql } from 'drizzle-orm';
 import type { Db, Tx } from './client.ts';
 import { authCodeRequests, authUsers, eventCapacity, events, invitations, participations } from './schema.ts';
 
@@ -10,7 +10,7 @@ export type CapacityRow = typeof eventCapacity.$inferSelect;
 /** Same rule as Better Auth: the whole address lowercased, nothing else rewritten (no dot or plus-tag stripping). */
 export const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
-// ---- Events and invitations (minimal, ADR-027). Host-facing commands arrive with EVT-* and INV-*. ----
+// ---- Events and invitations (ADR-027). Host commands are in events.ts (ADR-031). ----
 
 /** An IANA zone name such as Asia/Dhaka or UTC; numeric offsets and unknown names are refused. */
 export function isIanaTimeZone(zone: string): boolean {
@@ -31,7 +31,15 @@ export async function insertEvent(
   return db.transaction(async (tx) => {
     const [row] = await tx
       .insert(events)
-      .values({ slug: e.slug, title: e.title, timeZone: e.timeZone, startsAt: e.startsAt ?? null })
+      // Seed and test events: published and invite-only, as every event was before hosting (ADR-031).
+      .values({
+        slug: e.slug,
+        title: e.title,
+        timeZone: e.timeZone,
+        startsAt: e.startsAt ?? null,
+        status: 'published',
+        visibility: 'invite_only',
+      })
       .returning();
     await tx.insert(eventCapacity).values({ eventId: row!.id, total: e.capacity ?? null });
     return row!;
@@ -124,6 +132,7 @@ export async function invitationsForIdentity(db: Q, userId: string, email: strin
       title: events.title,
       startsAt: events.startsAt,
       timeZone: events.timeZone,
+      status: events.status,
       intent: participations.intent,
       allocation: participations.allocation,
       moderation: participations.moderation,
@@ -131,7 +140,7 @@ export async function invitationsForIdentity(db: Q, userId: string, email: strin
     .from(invitations)
     .innerJoin(events, eq(events.id, invitations.eventId))
     .leftJoin(participations, and(eq(participations.eventId, events.id), eq(participations.userId, userId)))
-    .where(and(eq(invitations.recipientEmail, normalizeEmail(email)), isNull(invitations.revokedAt)))
+    .where(and(eq(invitations.recipientEmail, normalizeEmail(email)), isNull(invitations.revokedAt), ne(events.status, 'draft')))
     .orderBy(asc(events.startsAt), asc(events.id));
 }
 

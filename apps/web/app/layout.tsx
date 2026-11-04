@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { PRODUCT_NAME, WORKING_NAME_NOTICE } from '@/server/brand';
 import { viewerKind } from '@/server/invitations';
+import { myDisplay } from '@/server/settings';
 import { diagnosticsVisible } from '@/server/system';
 import { AppNav, type NavItem } from '@/ui/app-nav';
 import { display, sans } from './fonts';
@@ -22,6 +23,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     ...((await viewerKind()) === 'account'
       ? [
           { href: '/account', label: 'Your events' },
+          { href: '/host', label: 'Host' },
           { href: '/settings', label: 'Settings' },
         ]
       : [{ href: '/sign-in', label: 'Sign in' }]),
@@ -32,8 +34,17 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         ]
       : []),
   ];
+  // 'system' sets no attribute, so the stylesheet's media queries follow the device (AUTH-010).
+  const prefs = await myDisplay();
+  const pick = (v: string) => (v === 'system' ? undefined : v);
   return (
-    <html lang="en" className={`${sans.variable} ${display.variable}`}>
+    <html
+      lang="en"
+      className={`${sans.variable} ${display.variable}`}
+      data-theme={pick(prefs.theme)}
+      data-motion={pick(prefs.motion)}
+      data-contrast={pick(prefs.contrast)}
+    >
       <body className="flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
         <a
           href="#main"

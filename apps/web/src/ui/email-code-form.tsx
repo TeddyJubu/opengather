@@ -32,8 +32,11 @@ const OFFLINE = 'You appear to be offline. Check your connection, then try again
 const wait = (s: number) => `Please wait ${s} second${s === 1 ? '' : 's'} before asking for another code.`;
 
 export interface EmailCodeFormProps {
-  /** Added to the sign-in request: the invitation link it names, or the explicit choice to create an account. */
-  signInFields: { guestEvent: string } | { createAccount: true };
+  /**
+   * Added to the sign-in request: the invitation link it names, or the explicit choice to create an account. Neither
+   * (AUTH-009 recovery) proves the address only: an unscoped guest session, or the existing account.
+   */
+  signInFields: { guestEvent: string } | { createAccount: true } | Record<string, never>;
   /** The server's configured code lifetime (AUTH_CODE_TTL_SECONDS), so the hint never contradicts it. */
   codeMinutes: number;
   emailLabel?: ReactNode;

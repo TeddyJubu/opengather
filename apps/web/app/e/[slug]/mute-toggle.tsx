@@ -37,7 +37,7 @@ export function MuteToggle({ slug, muted: initial }: { slug: string; muted: bool
             ? 'This invitation is no longer available to you, so nothing was changed.'
             : r.status === 'error'
               ? 'Nothing was changed. Try again.'
-              : 'We could not reach the server, so nothing was changed. Check your connection and try again.',
+              : 'We could not confirm with the server whether this worked. Reload the page to see the current state.',
       });
   }
 
