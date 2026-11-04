@@ -68,7 +68,8 @@ export function DisplayForm({ initial }: { initial: Display }) {
   return (
     <form onSubmit={save} className="grid gap-4" aria-busy={pending}>
       {GROUPS.map((g) => (
-        <fieldset key={g.key} className="grid gap-2 rounded-md border border-border bg-surface p-4">
+        // Locked while saving, as the notifications form is: a choice made mid-save would show as saved but not be.
+        <fieldset key={g.key} disabled={pending} className="grid gap-2 rounded-md border border-border bg-surface p-4">
           <legend className="px-1 font-semibold">{g.legend}</legend>
           {g.options.map(([value, label]) => (
             <label key={value} className="flex min-h-11 items-center gap-3">

@@ -35,7 +35,7 @@ import type { Actor } from './actor.ts';
 import { PRODUCT_NAME } from './brand.ts';
 import { authorize, ForbiddenError } from './policy.ts';
 import type { SystemDeps } from './system.ts';
-import { resolveLocal, toLocal } from './zoned.ts';
+import { resolveLocal, toLocal, type LocalDateTime } from './zoned.ts';
 
 // ---- Input (EVT-002..004, EVT-008). Pure, so every rule is unit-tested. ----
 
@@ -152,16 +152,21 @@ export function publishProblems(e: Pick<EventRow, 'title' | 'startsAt' | 'endsAt
 export function eventToInput(e: EventRow, venue: string | null, capacity: number | null): EventInput {
   const start = e.startsAt ? toLocal(e.startsAt, e.timeZone) : null;
   const end = e.endsAt ? toLocal(e.endsAt, e.timeZone) : null;
+  // A wall time in a repeated hour is ambiguous again once read back; the stored instant says which one it was.
+  const choice = (local: LocalDateTime | null, at: Date | null) => {
+    const r = local && at ? resolveLocal(local, e.timeZone) : null;
+    return r?.kind === 'ambiguous' ? (r.earlier.getTime() === at!.getTime() ? 'earlier' : 'later') : '';
+  };
   return {
     title: e.title,
     description: e.description,
     tbd: !e.startsAt,
     startDate: start?.date ?? '',
     startTime: start?.time ?? '',
-    startChoice: '',
+    startChoice: choice(start, e.startsAt),
     endDate: end?.date ?? '',
     endTime: end?.time ?? '',
-    endChoice: '',
+    endChoice: choice(end, e.endsAt),
     timeZone: e.timeZone,
     locationArea: e.locationArea ?? '',
     venue: venue ?? '',
@@ -398,9 +403,8 @@ export type InviteResult = { status: 'sent'; count: number } | { status: 'not_pu
 export async function sendInvitations(deps: SystemDeps, actor: Actor, slug: string, emails: string[]): Promise<InviteResult> {
   await ownedEvent(deps, actor, slug);
   const host = (actor as { email: string }).email;
-  const list = [...new Set(emails.filter((e) => typeof e === 'string' && EMAIL.test(e)).map(normalizeEmail))].filter(
-    (e) => e !== normalizeEmail(host),
-  );
+  const valid = (e: unknown): e is string => typeof e === 'string' && e.length <= 254 && EMAIL.test(e);
+  const list = [...new Set(emails.filter(valid).map(normalizeEmail))].filter((e) => e !== normalizeEmail(host));
   if (list.length > MAX_INVITES_PER_REQUEST) return { status: 'too_many' };
   return deps.transaction(async (tx, enqueue) => {
     const event = await lockOwned(tx, actor, slug);

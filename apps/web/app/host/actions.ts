@@ -89,7 +89,9 @@ export async function previewInvitesAction(slug: string, raw: string): Promise<P
 }
 
 export async function sendInvitesAction(slug: string, emails: string[]): Promise<InviteResult | Failure> {
-  if (!isString(slug) || !Array.isArray(emails) || emails.length > 500 || !emails.every(isString)) return { status: 'error' };
+  // 254: the longest valid address, as the preview enforces (a direct call skips the preview).
+  if (!isString(slug) || !Array.isArray(emails) || emails.length > 500 || !emails.every((e) => isString(e) && e.length <= 254))
+    return { status: 'error' };
   const r = await guarded('invite', () => invite(slug, emails));
   revalidatePath(`/host/${slug}`);
   return r;

@@ -14,8 +14,7 @@ import {
   invitationsForIdentity,
   latestExport,
   listBlocks as listBlockRows,
-  listExportIds,
-  listMediaIds,
+  lockIdentity,
   listOwnedEvents,
   countLiveOwnedEvents,
   deleteDraft,
@@ -209,8 +208,10 @@ export async function processExport(deps: SystemDeps, actor: Actor, exportId: st
   await deps.storage.put(exportKey(exportId), bytes);
   const now = deps.now();
   const marked = await markExportReady(deps.db, exportId, bytes.byteLength, now, new Date(now.getTime() + EXPORT_TTL_MS));
-  if (!marked) await deps.storage.remove(exportKey(exportId));
-  return marked ? 'ready' : 'skipped';
+  if (marked) return 'ready';
+  // Another run of this job may have marked the same key ready: its file is the one now served, so it stays.
+  if ((await findExport(deps.db, exportId))?.state !== 'ready') await deps.storage.remove(exportKey(exportId));
+  return 'skipped';
 }
 
 /** The export file for its owner only, before it expires. Anyone else, or an unknown id, gets null (a 404). */
@@ -256,39 +257,37 @@ export async function requestDeletion(deps: SystemDeps, actor: Actor, typedEmail
 }
 
 /**
- * Worker handler, at least once. Files first (a retry finds the same rows and removes them again), then one
- * transaction that gives back every confirmed seat and deletes the identity, so capacity never leaks.
+ * Worker handler, at least once. One transaction gives back every confirmed seat, removes the person's files and
+ * deletes the identity, so capacity never leaks and a failed file removal rolls back and is retried.
  */
 export async function processDeletion(deps: SystemDeps, actor: Actor, deletionId: string): Promise<'completed' | 'skipped'> {
   authorize(actor, 'system.processAccountData', deps.mode);
   const row = await findDeletion(deps.db, deletionId);
   if (!row || row.state !== 'processing') return 'skipped';
-  const removeFiles = async (files: { media: string[]; exports: string[] }) => {
-    for (const id of files.media) for (const key of avatarKeys(id)) await deps.storage.remove(key);
-    for (const id of files.exports) await deps.storage.remove(exportKey(id));
-  };
-  // Before (so a crash after the commit leaves nothing) and after, with the ids read under lock (so a file a worker
-  // wrote in between is either in that list or removed by the worker, which finds its row gone).
-  await removeFiles({ media: await listMediaIds(deps.db, row.userId), exports: await listExportIds(deps.db, row.userId) });
-  const files = await deps.transaction(async (tx, enqueue) => {
-    // Lock order: events, then capacity (inside the seat loop), then participation, as every other writer.
+  await deps.transaction(async (tx, enqueue) => {
+    // Lock order: identity (an RSVP in flight holds it shared, so its seat is visible below), events, capacity (inside
+    // the seat loop), participation, as every other writer.
+    await lockIdentity(tx, row.userId, 'update');
     for (const event of await lockLiveOwnedEvents(tx, row.userId)) {
       if (event.status === 'draft') await deleteDraft(tx, event.id);
       else if (await markCanceled(tx, event.id, deps.now()))
         for (const { id } of await listInvitationsToNotify(tx, event.id))
           await enqueue(EVENT_EMAIL_JOB, { invitationId: id, kind: 'canceled' });
     }
-    const locked = await lockFileRows(tx, row.userId);
     for (const seat of await listSeatedParticipations(tx, row.userId)) {
       await lockCapacity(tx, seat.eventId);
       // Re-read under the lock order (capacity, then participation): the unlocked list only says where to look.
       const p = await lockOrCreateParticipation(tx, seat.eventId, row.userId);
       if (p.allocation === 'confirmed') await addConfirmedSeats(tx, seat.eventId, -p.partySize);
     }
+    // Files go before the commit, with the rows locked: a removal that fails rolls everything back for the retry, and an
+    // export worker that wrote a file meanwhile finds its row gone when marking it ready and removes the file itself.
+    // ponytail: storage calls inside the transaction hold its locks a little longer; fine at one person's few files.
+    const files = await lockFileRows(tx, row.userId);
+    for (const id of files.media) for (const key of avatarKeys(id)) await deps.storage.remove(key);
+    for (const id of files.exports) await deps.storage.remove(exportKey(id));
     await finishDeletion(tx, deletionId, row.userId, deps.now());
-    return locked;
   });
-  await removeFiles(files);
   return 'completed';
 }
 

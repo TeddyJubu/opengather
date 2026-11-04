@@ -6,6 +6,9 @@ import { createDb, findEventBySlug, insertEvent, insertInvitation } from '@openg
 import { seed } from '@opengather/test-support';
 
 const url = process.env.DATABASE_URL ?? 'postgres://opengather:opengather@127.0.0.1:55432/opengather';
+// Loopback alone is not enough: a self-hosted production database is often on 127.0.0.1 too.
+if (process.env.OPENGATHER_MODE === 'production' || process.env.NODE_ENV === 'production')
+  throw new Error('demo:seed never runs in production mode');
 if (!['127.0.0.1', 'localhost', '[::1]'].includes(new URL(url).hostname))
   throw new Error('demo:seed only runs against a local database');
 

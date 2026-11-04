@@ -15,7 +15,8 @@ export interface SessionRow {
 }
 
 const OFFLINE = 'You appear to be offline, so nothing was signed out. Try again once you are back online.';
-const UNREACHABLE = 'We could not reach the server, so nothing was signed out. Check your connection and try again.';
+const UNREACHABLE =
+  'We could not confirm with the server whether this worked. Check your connection, then reload the page to see which devices are signed in.';
 const DENIED = 'Your own session has ended, so you cannot manage devices from here. Sign in again.';
 
 /** The server renders UTC (it does not know your zone); the browser then shows its own local time. */

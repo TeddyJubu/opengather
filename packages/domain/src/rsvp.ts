@@ -12,6 +12,7 @@ import {
   lockCapacity,
   lockOrCreateParticipation,
   shareLockEvent,
+  lockIdentity,
   updateParticipation,
   type EventRow,
   type ParticipationRow,
@@ -146,16 +147,19 @@ export async function respondToInvitation(deps: SystemDeps, actor: Actor, slug: 
   authorize(actor, 'event.respond', deps.mode, event.id);
   const { email, userId } = actor;
   return deps.db.transaction(async (tx): Promise<RsvpResult> => {
-    // Lock order: event (shared, so a cancel waits for this answer or this answer sees the cancel), capacity, participation.
+    // Lock order: identity (shared, so an account deletion waits for this seat or this answer finds the identity gone),
+    // event (shared, so a cancel waits for this answer or this answer sees the cancel), capacity, participation.
+    if (!(await lockIdentity(tx, userId, 'share'))) throw new ForbiddenError('event.respond');
     const locked = await shareLockEvent(tx, event.id);
-    if (!locked || locked.status !== 'published') return { status: 'closed' };
-    const capacity = await lockCapacity(tx, event.id);
+    if (!locked || locked.status === 'draft') throw new ForbiddenError('event.respond');
     // Admission is rechecked inside the transaction: a revoked invitation stops a session that was scoped before it.
-    if (!(await hasActiveInvitation(tx, event.id, email))) {
-      // An unlisted or public event admits anyone verified at its link, unless the host removed them.
-      if (!byLink(locked) || (await findInvitation(tx, event.id, email))) throw new ForbiddenError('event.respond');
-      await addLinkInvitation(tx, event.id, email, deps.now());
-    }
+    // It comes before "closed", so someone who may not see the event cannot tell it exists (ADR-031).
+    const invited = await hasActiveInvitation(tx, event.id, email);
+    // An unlisted or public event admits anyone verified at its link, unless the host removed them.
+    if (!invited && (!byLink(locked) || (await findInvitation(tx, event.id, email)))) throw new ForbiddenError('event.respond');
+    if (locked.status !== 'published') return { status: 'closed' };
+    const capacity = await lockCapacity(tx, event.id);
+    if (!invited) await addLinkInvitation(tx, event.id, email, deps.now());
     const current = await lockOrCreateParticipation(tx, event.id, userId);
     const plan = planRsvp(current, intent, capacity);
     if (!plan.ok) {

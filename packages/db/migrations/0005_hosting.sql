@@ -23,6 +23,9 @@ ALTER TABLE "events" ADD CONSTRAINT "events_owner_id_auth_users_id_fk" FOREIGN K
 CREATE INDEX "events_owner" ON "events" USING btree ("owner_id");--> statement-breakpoint
 ALTER TABLE "events" ADD CONSTRAINT "events_status" CHECK ("events"."status" in ('draft', 'published', 'canceled'));--> statement-breakpoint
 ALTER TABLE "events" ADD CONSTRAINT "events_visibility" CHECK ("events"."visibility" in ('public', 'unlisted', 'invite_only'));--> statement-breakpoint
+-- Titles had no length limit before; trim legacy rows so the constraint below can be added.
+UPDATE "events" SET "title" = left(btrim("title"), 120) WHERE char_length("title") > 120 OR "title" <> btrim("title");--> statement-breakpoint
+UPDATE "events" SET "title" = 'Untitled event' WHERE "title" = '';--> statement-breakpoint
 ALTER TABLE "events" ADD CONSTRAINT "events_title_length" CHECK (char_length("events"."title") between 1 and 120);--> statement-breakpoint
 ALTER TABLE "events" ADD CONSTRAINT "events_ends_after_start" CHECK ("events"."ends_at" is null or ("events"."starts_at" is not null and "events"."ends_at" > "events"."starts_at"));--> statement-breakpoint
 ALTER TABLE "invitations" ADD CONSTRAINT "invitations_source" CHECK ("invitations"."source" in ('host', 'link'));

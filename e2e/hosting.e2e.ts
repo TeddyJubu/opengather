@@ -40,6 +40,8 @@ async function invitationEmailTo(to: string): Promise<string> {
 }
 
 test('a host creates, publishes and invites; guests answer; the host removes one and cancels', async ({ page, browser }) => {
+  // Three browser contexts and a worker-sent email: about 12 s normally, past the default 30 s on a loaded host.
+  test.slow();
   const host = email('host');
   await signInAt(page, '/host', host);
   await expect(page.getByRole('heading', { name: 'Hosting' })).toBeVisible();

@@ -24,8 +24,10 @@ const QUEUES = [
   // AUTH-008. Both handlers are idempotent, so retries are safe; a deletion keeps retrying longer because it must finish.
   { name: EXPORT_JOB, options: { retryLimit: 3, retryBackoff: true, expireInSeconds: 300, deleteAfterSeconds: 86400 } },
   { name: ACCOUNT_DELETE_JOB, options: { retryLimit: 10, retryBackoff: true, expireInSeconds: 300 } },
-  // INV-003, EVT-013: one email per job; the handler rechecks state and blocks at send time, so retries are safe.
-  { name: EVENT_EMAIL_JOB, options: { retryLimit: 5, retryBackoff: true, expireInSeconds: 60, deleteAfterSeconds: 86400 } },
+  // INV-003, EVT-013: one email per job; the handler rechecks state and blocks at send time, so retries are safe. The
+  // worker takes 10 at a time and sends them in turn, each bounded by the SMTP timeouts (25 s), so the lease covers a
+  // whole slow batch: a lease that ran out mid-batch would hand a still-sending email to another worker.
+  { name: EVENT_EMAIL_JOB, options: { retryLimit: 5, retryBackoff: true, expireInSeconds: 300, deleteAfterSeconds: 86400 } },
 ];
 
 export interface Runtime {

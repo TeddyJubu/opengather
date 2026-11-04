@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { EmailCodeForm } from '@/ui/email-code-form';
 import { Button } from '@/ui/primitives';
 import { openRecoveredAction } from '../settings/actions';
-import { DENIED, OFFLINE, UNREACHABLE, unreachable, type Message } from '../settings/form-messages';
+import { OFFLINE, UNREACHABLE, unreachable, type Message } from '../settings/form-messages';
 
 export function RecoverForm({ codeMinutes }: { codeMinutes: number }) {
   const router = useRouter();
@@ -35,7 +35,13 @@ export function RecoverList({ items }: { items: Item[] }) {
     setMessage({
       tone: 'error',
       text:
-        r.status === 'denied' ? DENIED : r.status === 'error' ? 'That invitation could not be opened. Try again.' : UNREACHABLE,
+        // Denied: the invitation was withdrawn meanwhile (a new code cannot help) or the session ended. Reloading shows
+        // whichever is true: the current list, or the email form.
+        r.status === 'denied'
+          ? 'That invitation is no longer available. Reload the page to see your current invitations.'
+          : r.status === 'error'
+            ? 'That invitation could not be opened. Try again.'
+            : UNREACHABLE,
     });
   }
 

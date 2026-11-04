@@ -44,7 +44,7 @@ Invite-only events from before hosting existed, with no host, invited to `nusrat
 | --------------------- | ------------------------------------------------------------------- |
 | `/e/demo-1`           | Bangla title, Asia/Dhaka time                                       |
 | `/e/demo-2`           | An event that has already ended                                     |
-| `/e/demo-3`, `/demo-4` | Times across daylight-saving changes                               |
+| `/e/demo-3`, `/e/demo-4` | Times across daylight-saving changes                            |
 | `/e/demo-tiny-supper` | 2 seats: a third Going guest is told it is full                     |
 
 ## Also try

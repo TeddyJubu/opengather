@@ -118,7 +118,10 @@ export function EventForm({
 
   const set = <K extends keyof EventInput>(k: K, value: EventInput[K]) => {
     dirty.current = true;
-    setF((v) => ({ ...v, [k]: value, ...(k.startsWith('start') && k !== 'startChoice' ? { startChoice: '' } : {}) }));
+    // A choice between two occurrences belongs to one wall time in one zone; changing either asks again.
+    const resetStart = k === 'startDate' || k === 'startTime' || k === 'timeZone' || k === 'tbd';
+    const resetEnd = k === 'endDate' || k === 'endTime' || k === 'timeZone' || k === 'tbd';
+    setF((v) => ({ ...v, [k]: value, ...(resetStart && { startChoice: '' }), ...(resetEnd && { endChoice: '' }) }));
   };
 
   async function save(confirmed: boolean, quiet = false) {
@@ -170,8 +173,9 @@ export function EventForm({
     if (mode !== 'edit' || !isDraft || !dirty.current) return;
     const t = setTimeout(() => void save(false, true), 1500);
     return () => clearTimeout(t);
+    // pending: edits made while a save was in flight are still dirty when it settles, so they get their own save.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- save reads the latest state when the timer fires.
-  }, [f]);
+  }, [f, pending]);
 
   function submit(e: FormEvent) {
     e.preventDefault();

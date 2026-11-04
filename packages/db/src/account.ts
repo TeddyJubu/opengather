@@ -84,18 +84,22 @@ export async function insertOrFindQueuedExport(
   userId: string,
   at: Date,
 ): Promise<{ id: string; created: true } | { id: string; created: false; queuedAt: Date }> {
-  const [made] = await tx
-    .insert(exportJobs)
-    .values({ userId, createdAt: at })
-    .onConflictDoNothing()
-    .returning({ id: exportJobs.id });
-  if (made) return { id: made.id, created: true };
-  const [open] = await tx
-    .select({ id: exportJobs.id, createdAt: exportJobs.createdAt })
-    .from(exportJobs)
-    .where(and(eq(exportJobs.userId, userId), eq(exportJobs.state, 'queued')))
-    .limit(1);
-  return { id: open!.id, created: false, queuedAt: open!.createdAt };
+  // The conflicting row can finish between the insert and the read; the next insert then succeeds.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const [made] = await tx
+      .insert(exportJobs)
+      .values({ userId, createdAt: at })
+      .onConflictDoNothing()
+      .returning({ id: exportJobs.id });
+    if (made) return { id: made.id, created: true };
+    const [open] = await tx
+      .select({ id: exportJobs.id, createdAt: exportJobs.createdAt })
+      .from(exportJobs)
+      .where(and(eq(exportJobs.userId, userId), eq(exportJobs.state, 'queued')))
+      .limit(1);
+    if (open) return { id: open.id, created: false, queuedAt: open.createdAt };
+  }
+  throw new Error('Could not open or find a queued export');
 }
 
 export async function latestExport(db: Q, userId: string): Promise<ExportRow | null> {
@@ -130,11 +134,6 @@ export async function markExportExpired(db: Q, id: string): Promise<void> {
     .where(and(eq(exportJobs.id, id), eq(exportJobs.state, 'ready')));
 }
 
-export async function listExportIds(db: Q, userId: string): Promise<string[]> {
-  const rows = await db.select({ id: exportJobs.id }).from(exportJobs).where(eq(exportJobs.userId, userId));
-  return rows.map((r) => r.id);
-}
-
 // ---- Deletion (AUTH-008). ----
 
 export async function findUser(db: Q, userId: string) {
@@ -157,19 +156,32 @@ export async function listSeatedParticipations(tx: Tx, userId: string) {
 
 /** Opens the deletion request and ends every session of the person, in the caller's transaction. */
 export async function openDeletion(tx: Tx, userId: string, at: Date): Promise<string> {
-  const [made] = await tx
-    .insert(accountDeletions)
-    .values({ userId, requestedAt: at })
-    .onConflictDoNothing()
-    .returning({ id: accountDeletions.id });
   await tx.delete(authSessions).where(eq(authSessions.userId, userId));
-  if (made) return made.id;
-  const [open] = await tx
-    .select({ id: accountDeletions.id })
-    .from(accountDeletions)
-    .where(and(eq(accountDeletions.userId, userId), eq(accountDeletions.state, 'processing')))
-    .limit(1);
-  return open!.id;
+  // As for exports: an open request can complete between the insert and the read.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const [made] = await tx
+      .insert(accountDeletions)
+      .values({ userId, requestedAt: at })
+      .onConflictDoNothing()
+      .returning({ id: accountDeletions.id });
+    if (made) return made.id;
+    const [open] = await tx
+      .select({ id: accountDeletions.id })
+      .from(accountDeletions)
+      .where(and(eq(accountDeletions.userId, userId), eq(accountDeletions.state, 'processing')))
+      .limit(1);
+    if (open) return open.id;
+  }
+  throw new Error('Could not open or find a deletion request');
+}
+
+/**
+ * Locks the identity row: shared by every writer that gives this person a seat, exclusive for their deletion. It is
+ * the first lock in both, so a deletion waits for an answer in flight and a later answer finds the identity gone.
+ */
+export async function lockIdentity(tx: Tx, userId: string, mode: 'share' | 'update'): Promise<boolean> {
+  const [row] = await tx.select({ id: authUsers.id }).from(authUsers).where(eq(authUsers.id, userId)).for(mode);
+  return !!row;
 }
 
 export async function findDeletion(db: Q, id: string): Promise<DeletionRow | null> {
@@ -189,11 +201,6 @@ export async function lockFileRows(tx: Tx, userId: string): Promise<{ media: str
     .for('update');
   const exports = await tx.select({ id: exportJobs.id }).from(exportJobs).where(eq(exportJobs.userId, userId)).for('update');
   return { media: media.map((r) => r.id), exports: exports.map((r) => r.id) };
-}
-
-export async function listMediaIds(db: Q, userId: string): Promise<string[]> {
-  const rows = await db.select({ id: mediaAssets.id }).from(mediaAssets).where(eq(mediaAssets.ownerUserId, userId));
-  return rows.map((r) => r.id);
 }
 
 /** Deletes the identity (every owned row cascades) and closes the ledger entry, together. */

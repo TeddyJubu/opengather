@@ -118,7 +118,17 @@ test('an export is prepared by the worker and downloads for its owner only', asy
   // Anyone else, signed in or not, gets a 404 for the same id.
   const stranger = await browser.newContext();
   try {
-    expect((await stranger.request.get(new URL(href, page.url()).toString())).status()).toBe(404);
+    const url = new URL(href, page.url()).toString();
+    expect((await stranger.request.get(url)).status()).toBe(404);
+    // Another account, on another network so this network's resend delay does not apply.
+    const otherContext = await otherDevice(browser);
+    try {
+      const other = await otherContext.newPage();
+      await signIn(other, email('export-other'));
+      expect((await other.request.get(url)).status()).toBe(404);
+    } finally {
+      await otherContext.close();
+    }
   } finally {
     await stranger.close();
   }

@@ -264,3 +264,47 @@ describe('export retry after the worker gave up (P1-T03 review)', () => {
     expect((await jobs()).n).toBe(before + 1);
   });
 });
+
+describe('PR #6 review fixes (AUTH-008)', () => {
+  it('two runs of one export job leave the served file in place', async () => {
+    const me = await account();
+    const { id } = await requestExport(rt.deps, me.actor);
+    // Force the race: both runs write the file before either marks it ready.
+    const storage = rt.deps.storage;
+    const put = storage.put.bind(storage);
+    let written = 0;
+    let release!: () => void;
+    const both = new Promise<void>((r) => (release = r));
+    storage.put = async (key, bytes) => {
+      await put(key, bytes);
+      if (++written === 2) release();
+      await both;
+    };
+    try {
+      const runs = await Promise.all([processExport(rt.deps, WORKER, id), processExport(rt.deps, WORKER, id)]);
+      expect(runs.sort()).toEqual(['ready', 'skipped']);
+    } finally {
+      storage.put = put;
+    }
+    expect(await readExport(rt.deps, me.actor, id)).not.toBeNull();
+  });
+
+  it('an answer racing the deletion never leaves a seat counted for a deleted person', async () => {
+    const people = await Promise.all([0, 1, 2, 3, 4].map(() => account()));
+    const event = await seedEvent(rt, { capacity: 10, invite: people.map((p) => p.email) });
+    for (const p of people) await requestDeletion(rt.deps, p.actor, p.email);
+    await Promise.all(
+      people.map(async (p) => {
+        const { id } = (await one(sql`select id from account_deletions where user_id = ${userId(p.actor)}`)) as { id: string };
+        await Promise.all([
+          // Either order is fine: the answer lands first and is returned, or it finds the identity gone.
+          respondToInvitation(rt.deps, p.actor, event.slug, 'going').catch((e) => expect(e).toBeInstanceOf(ForbiddenError)),
+          processDeletion(rt.deps, WORKER, id),
+        ]);
+      }),
+    );
+    expect(await one(sql`select confirmed_seats from event_capacity where event_id = ${event.id}`)).toEqual({
+      confirmed_seats: 0,
+    });
+  });
+});

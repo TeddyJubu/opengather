@@ -43,8 +43,8 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 
 ## Next action
 
-1. Push branch `claude/p1-t03-60dfbb` (commits `30b8a09` P1-T03 and the hosting commits; not pushed yet, owner approval needed for publication) and open a pull request; get hosted CI green, then set P1-T03 `done`. P1-T03's fresh-context review passed (findings in `tasks/backlog.json`).
-2. Hosting MVP (ADR-031) is implemented and tested but its tasks are `in_progress`: run `pnpm verify:task -- P1-T04` (and P1-T06, P1-T10) and add any missing per-contract tests the contracts in `tasks/test-contracts.json` name, then finish the rest of each task (P1-T08: EVT-014 archive/delete; P1-T10: nothing beyond verification). Respect order: P1-T05 (cover, themes, owner design review) sits between P1-T04 and P1-T06.
+1. Branch `claude/p1-t03-60dfbb` is pushed as PR TeddyJubu/opengather#6 (P1-T03 and the hosting commits, plus the fixes for the PR's automated review). Get hosted CI green, then set P1-T03 `done`. P1-T03's fresh-context review passed (findings in `tasks/backlog.json`).
+2. Hosting MVP (ADR-031) is implemented and tested but its tasks are `in_progress`: run `pnpm verify:task -- P1-T04` (and P1-T06, P1-T10) and add any missing per-contract tests the contracts in `tasks/test-contracts.json` name, then finish the rest of each task (P1-T08: EVT-014 archive/delete, then `pnpm verify:task -- P1-T08`; P1-T10: nothing beyond verification). Respect order: P1-T05 (cover, themes, owner design review) sits between P1-T04 and P1-T06.
 3. P1-T05 owns bounded investigation 5 (CC-001): capture phone-size screenshots of the real invitation/editor/RSVP flow and get the owner's review before the theme set grows past the first theme. Record it as `{"kind": "owner_review", "owner_review": "investigation-5", ...}` evidence; `verify:task -- P1-T05` fails until it exists.
 
 ## Proposed follow-ups (not yet tasks)

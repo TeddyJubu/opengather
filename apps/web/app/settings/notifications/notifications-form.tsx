@@ -16,7 +16,8 @@ const CHANNELS = [
   { key: 'email', label: 'Email' },
   { key: 'push', label: 'Push' },
 ] as const;
-const UNREACHABLE = 'We could not reach the server, so nothing was changed. Check your connection and try again.';
+const UNREACHABLE =
+  'We could not confirm with the server whether this worked. Check your connection, then reload the page to see the current state before trying again.';
 const OFFLINE = 'You appear to be offline, so nothing was changed. Try again once you are back online.';
 const DENIED = 'Your session has ended, so nothing was changed. Sign in again.';
 

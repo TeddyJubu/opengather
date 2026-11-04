@@ -96,7 +96,8 @@ describe('drafts and validation (EVT-001..003)', () => {
     const stranger = await account();
     expect(await loadInvitation(rt.deps, stranger, slug)).toMatchObject({ state: 'denied', reason: 'not_invited' });
     await expect(loadHostEvent(rt.deps, stranger, slug)).rejects.toBeInstanceOf(ForbiddenError);
-    await expect(respondToInvitation(rt.deps, stranger, slug, 'going')).resolves.toEqual({ status: 'closed' });
+    // Not even "closed": an answer to a draft looks like an answer to an unknown link (ADR-031).
+    await expect(respondToInvitation(rt.deps, stranger, slug, 'going')).rejects.toBeInstanceOf(ForbiddenError);
     expect(
       await one(sql`select count(*)::int as n from invitations i join events e on e.id = i.event_id where e.slug = ${slug}`),
     ).toEqual({ n: 0 });
@@ -324,5 +325,37 @@ describe('removing guests and canceling (EVT-013)', () => {
       n: 0,
     });
     expect(await deliverAll(slug, 'canceled')).toEqual(['sent']);
+  });
+});
+
+describe('PR #6 review fixes', () => {
+  it('a canceled invite-only event tells only its invitees that it is closed', async () => {
+    const host = await account();
+    const slug = await published(host, { visibility: 'invite_only' });
+    const invited = uniqueEmail('invited');
+    await sendInvitations(rt.deps, host, slug, [invited]);
+    const guestActor = await guest(slug, invited);
+    const stranger = await account();
+    expect(await cancelEvent(rt.deps, host, slug)).toEqual({ status: 'canceled' });
+    expect(await respondToInvitation(rt.deps, guestActor, slug, 'going')).toEqual({ status: 'closed' });
+    await expect(respondToInvitation(rt.deps, stranger, slug, 'going')).rejects.toBeInstanceOf(ForbiddenError);
+  });
+
+  it('an event in a repeated hour reopens with its choice and saves again', async () => {
+    const host = await account();
+    // 7 November 2027, 01:30 happens twice in New York.
+    const r = await createEvent(
+      rt.deps,
+      host,
+      input({ timeZone: 'America/New_York', startDate: '2027-11-07', startTime: '01:30', startChoice: 'later' }),
+    );
+    if (r.status !== 'saved') throw new Error(`create failed: ${JSON.stringify(r)}`);
+    const before = await loadHostEvent(rt.deps, host, r.slug);
+    expect(before.input.startChoice).toBe('later');
+    const saved = await updateEvent(rt.deps, host, r.slug, { ...before.input, title: 'Renamed' }, before.event.version, false);
+    expect(saved).toMatchObject({ status: 'saved' });
+    const after = await loadHostEvent(rt.deps, host, r.slug);
+    expect(after.event.startsAt).toEqual(before.event.startsAt);
+    expect(after.event.startsAt!.toISOString()).toBe('2027-11-07T06:30:00.000Z');
   });
 });

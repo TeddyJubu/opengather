@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { Button } from '@/ui/primitives';
 import { DENIED, OFFLINE, UNREACHABLE, unreachable, type Message } from '../../settings/form-messages';
 import {
@@ -29,6 +29,8 @@ const failure = (status: string) =>
       : 'Something went wrong, so nothing was changed. Try again.';
 
 /** INV-002: copy, or the device's own share sheet where the browser has one. Neither sends anything by itself. */
+const noSubscribe = () => () => {};
+
 export function ShareLink({ url }: { url: string }) {
   const [message, setMessage] = useState<Message>(null);
   async function copy() {
@@ -39,6 +41,12 @@ export function ShareLink({ url }: { url: string }) {
       setMessage({ tone: 'error', text: 'Your browser did not allow copying. Select the link above and copy it yourself.' });
     }
   }
+  // false on the server and during hydration, the real answer after it: no mismatch between the two renders.
+  const canShare = useSyncExternalStore(
+    noSubscribe,
+    () => 'share' in navigator,
+    () => false,
+  );
   async function share() {
     try {
       await navigator.share({ url });
@@ -60,7 +68,7 @@ export function ShareLink({ url }: { url: string }) {
       />
       <div className="flex flex-wrap gap-2">
         <Button onClick={copy}>Copy link</Button>
-        {typeof navigator !== 'undefined' && 'share' in navigator && (
+        {canShare && (
           <Button variant="secondary" onClick={share}>
             Share…
           </Button>

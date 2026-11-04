@@ -110,7 +110,8 @@ export default async function InvitationPage({ params }: { params: Promise<{ slu
     <>
       {view.isHost && (
         <p className="mb-4 rounded-md border border-border bg-surface p-4">
-          You are the host. This is what guests see. <Link href={`/host/${slug}`}>Manage the event</Link>
+          You are the host. Guests see this page too, but the exact place only once their place is confirmed.{' '}
+          <Link href={`/host/${slug}`}>Manage the event</Link>
         </p>
       )}
       <EventCard event={view.event} venue={view.venue} label={view.isHost ? 'Your event' : 'You’re invited'} />
