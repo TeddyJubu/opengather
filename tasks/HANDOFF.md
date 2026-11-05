@@ -11,11 +11,22 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 | P0-T03 (FND-008..010) | done. Hosted CI on pull request 2 passed at `01de150` ([run 41324881321](https://github.com/TeddyJubu/opengather/actions/runs/41324881321)). |
 | P1-T01 (AUTH-001..003) | done. Pull request 4 merged to `main` at `dbeef1f` (2026-11-02). Hosted CI passed on the final PR head `5b69866` ([run 41407215496](https://github.com/TeddyJubu/opengather/actions/runs/41407215496)) and on `main` after the merge ([run 41426655787](https://github.com/TeddyJubu/opengather/actions/runs/41426655787)). Better Auth email codes, event-scoped guest sessions, account claim, minimal invitation core (ADR-027). |
 | P1-T02 (AUTH-004..006) | done. Pull request 5 merged to `main` at `47a27d6` (2026-11-03). Hosted CI passed on the final PR head `2dc4771` ([run 41546067371](https://github.com/TeddyJubu/opengather/actions/runs/41546067371)) and on `main` after the merge ([run 41643584484](https://github.com/TeddyJubu/opengather/actions/runs/41643584484)). Sessions (sign out one or everywhere, one-day guest lifetime), profile with a worker-sanitised avatar, notification preferences and per-event mute (ADR-028, ADR-029). |
-| P1-T03 (AUTH-007..010) | in_review. Committed locally as `30b8a09` (not pushed). `verify:task -- P1-T03` exit 0. Blocks, private export and deletion, invitation recovery, display preferences; migration 0004 (ADR-030). Fresh-context review passed; needs a pull request and hosted CI before `done`. |
-| P1-T04, P1-T06, P1-T08, P1-T10 (hosting MVP, ADR-031) | in_progress. Drafts, publish, visibility, optimistic edits, share links, email invitations, guest list, removal, cancel; migration 0005. 13 integration, 2 e2e, 4 axe and 6 unit tests pass; fresh review findings fixed. `verify:task` not run for these tasks. |
+| P1-T03 (AUTH-007..010) | done. Pull request 6 merged to `main` at `ffbdfc4` (2026-11-04). Hosted CI passed on the final PR head `fc5b1d1` ([run 41788504822](https://github.com/TeddyJubu/opengather/actions/runs/41788504822)) and on `main` after the merge ([run 41791754662](https://github.com/TeddyJubu/opengather/actions/runs/41791754662)). Blocks, private export and deletion, invitation recovery, display preferences; migration 0004 (ADR-030). `verify:task -- P1-T03` exit 0 on the merged tree. |
+| P1-T04 (EVT-001..003) | in_review. `verify:task -- P1-T04` exit 0 (21 unit, 16 integration, 3 e2e, 4 axe). The tests and the repeated-hour fix are in pull request TeddyJubu/opengather#7; `done` once its hosted CI passes. |
+| P1-T06, P1-T08, P1-T10 (rest of the hosting MVP, ADR-031) | in_progress. Merged to `main` with PR 6. `verify:task -- P1-T06` exit 1: EVT-007 lacks retry-safe creation and event mode, EVT-009 lacks a change-notification preview; EVT-008 covered. P1-T08 lacks EVT-014 archive/delete and full EVT-015 states; P1-T10 lacks mapped unit/authorization coverage for INV-001 and any test that clicks Copy/Share for INV-002 (INV-003 is mapped). Each also waits on its planned dependency (P1-T05, P1-T07, P1-T09). |
 | P0-GATE | done. Every ROADMAP P0 gate item has evidence (`tasks/backlog.json` P0-GATE `gate_items`). Investigations 1, 3 and 4 closed (ADR-025, ADR-024, ADR-023); investigation 5 moved to P1-T05 by owner decision (DECISIONS.md CC-001). Fresh review fixes R1, R2, R4..R7 landed with tests. |
 
-## Last verification (actually run, P1-T03, working tree on top of `fa1b3ab`)
+## Last verification (actually run, P1-T03 after the PR 6 merge)
+
+| Command | Exit | Artifact |
+|---|---|---|
+| `pnpm verify:task -- P1-T03` on merge commit `ffbdfc4` | 0 (42 unit, 13 integration, 5 e2e, 8 axe, 0 skipped, no waivers) | artifacts/verify/P1-T03.json, artifacts/p1-t03/verify-merged.log |
+| Hosted CI, PR 6 head `fc5b1d1` | 0 | [run 41788504822](https://github.com/TeddyJubu/opengather/actions/runs/41788504822) |
+| Hosted CI, `main` at `ffbdfc4` | 0 | [run 41791754662](https://github.com/TeddyJubu/opengather/actions/runs/41791754662) |
+| Hosted CI, PR 6 at `0927c77` | 1 (one axe test's locator also matched Next's route announcer; test fixed in `fc5b1d1`) | [run 41786677519](https://github.com/TeddyJubu/opengather/actions/runs/41786677519) |
+| `pnpm quality:check` locally after the review fixes (runs 5 and 6) | 1 (e2e timeouts with host load average about 30; unit and integration passed; recorded in tasks/backlog.json) | artifacts/hosting/quality-check-5.log, -6.log |
+
+## Earlier verification (P1-T03, working tree on top of `fa1b3ab`)
 
 | Command | Exit | Artifact |
 |---|---|---|
@@ -43,8 +54,8 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 
 ## Next action
 
-1. Branch `claude/p1-t03-60dfbb` is pushed as PR TeddyJubu/opengather#6 (P1-T03 and the hosting commits, plus the fixes for the PR's automated review). Get hosted CI green, then set P1-T03 `done`. P1-T03's fresh-context review passed (findings in `tasks/backlog.json`).
-2. Hosting MVP (ADR-031) is implemented and tested but its tasks are `in_progress`: run `pnpm verify:task -- P1-T04` (and P1-T06, P1-T10) and add any missing per-contract tests the contracts in `tasks/test-contracts.json` name, then finish the rest of each task (P1-T08: EVT-014 archive/delete, then `pnpm verify:task -- P1-T08`; P1-T10: nothing beyond verification). Respect order: P1-T05 (cover, themes, owner design review) sits between P1-T04 and P1-T06.
+1. When hosted CI on PR TeddyJubu/opengather#7 is green: merge it, then record the CI runs as evidence and set P1-T04 and EVT-001..003 `done` (as for PR 6).
+2. Next by order is P1-T05 (cover, themes, physical/online location, owner design review), which also unblocks P1-T06. Then close P1-T06's gaps: an idempotency key on event creation, and a change-notification preview once NTF-* exists.
 3. P1-T05 owns bounded investigation 5 (CC-001): capture phone-size screenshots of the real invitation/editor/RSVP flow and get the owner's review before the theme set grows past the first theme. Record it as `{"kind": "owner_review", "owner_review": "investigation-5", ...}` evidence; `verify:task -- P1-T05` fails until it exists.
 
 ## Proposed follow-ups (not yet tasks)

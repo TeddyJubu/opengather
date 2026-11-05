@@ -93,7 +93,7 @@ FND-006. Written 2026-10-31, before any of the workflows below exist, so their s
 
 **Verification:** SEC-01, SEC-02, SEC-03
 
-**Status:** planned. No event data exists yet.
+**Status:** in progress (EVT-004 and EVT-008 not yet accepted). The hosting MVP (ADR-031) stores the coarse public area on the event and the exact address or meeting link in a separate `event_venues` row, read only for the host and for a guest whose place is confirmed; anyone without a confirmed place gets the event without it (the server never loads it for them) (`tests/hosting.int.test.ts`, `e2e/hosting.e2e.ts`). Disclosure settings, online meeting credentials, calendars, share previews and exports remain planned.
 
 ## 4. Contact imports
 
@@ -169,7 +169,7 @@ FND-006. Written 2026-10-31, before any of the workflows below exist, so their s
 
 **Verification:** SEC-01, SEC-03, SEC-05
 
-**Status:** planned. No messaging exists yet.
+**Status:** in progress. AUTH-007 (P1-T03, ADR-030): blocks are stored per address with one symmetric `mayContact` check; the event-email worker calls it when each send executes (ADR-031), so a blocked address stops receiving host invitation and cancellation emails, queued ones included (`tests/account-data.int.test.ts`, `tests/hosting.int.test.ts`). Event descriptions render as React elements with an http(s)-only link allowlist and no HTML (`apps/web/src/ui/rich-text.unit.test.ts`). Comments, announcements, direct messages, message requests, burst limits and link previews remain planned (MSG-*, SOC-*).
 
 ## 7. Money
 

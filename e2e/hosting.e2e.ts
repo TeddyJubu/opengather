@@ -80,6 +80,8 @@ test('a host creates, publishes and invites; guests answer; the host removes one
 
   await page.getByRole('button', { name: 'Publish' }).click();
   await expect(page.getByRole('heading', { name: 'Share' })).toBeVisible();
+  // EVT-008: nothing was chosen, so it is unlisted, and the host is told what that means.
+  await expect(page.getByText('Anyone with the link can see it and respond. Anyone you forward it to can too.')).toBeVisible();
   const link = await page.getByLabel('Event link').inputValue();
   expect(link).toMatch(new RegExp(`/e/${slug}$`));
 
@@ -89,6 +91,8 @@ test('a host creates, publishes and invites; guests answer; the host removes one
   await page.getByRole('button', { name: 'Preview invitations' }).click();
   await expect(page.getByRole('list', { name: 'Will be invited' })).toHaveText(invited);
   await expect(page.getByText('Not email addresses, skipped:')).toBeVisible();
+  // The exact email is shown before anything is sent.
+  await expect(page.getByRole('figure', { name: 'The email they get' })).toContainText('Rooftop iftar');
   await page.getByRole('button', { name: 'Send 1 invitation' }).click();
   await expect(page.getByRole('status').filter({ hasText: '1 invitation is on the way' })).toBeVisible();
   expect(await invitationEmailTo(invited)).toContain(`/e/${slug}`);
@@ -162,4 +166,25 @@ test('an invite-only event shows nothing to an uninvited visitor, and a stale ed
   await expect(other.getByRole('status').filter({ hasText: 'Someone saved this event after you opened it' })).toBeVisible();
   await page.goto(`/host/${slug}`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Board games night');
+});
+
+test('a repeated wall time asks which one is meant, and the event saves again after reopening (AT-EVT-003)', async ({ page }) => {
+  await signInAt(page, '/host/new', email('host-dst'));
+  await page.getByLabel('Title').fill('Clocks go back');
+  // 7 November 2027, 01:30 happens twice in New York.
+  await page.getByLabel('Time zone').selectOption('America/New_York');
+  await page.getByLabel('Start date').fill('2027-11-07');
+  await page.getByLabel('Start time').fill('01:30');
+  await page.getByRole('button', { name: 'Create draft' }).click();
+  const which = page.getByRole('group', { name: 'Which start time do you mean?' });
+  await expect(which).toBeVisible();
+  await which.getByRole('radio', { name: /^The second one/ }).check();
+  await page.getByRole('button', { name: 'Create draft' }).click();
+  await expect(page).toHaveURL(/\/host\/[\w-]{12}$/);
+
+  // Reopened, the stored instant brings its choice back, so an unrelated edit saves.
+  await page.getByRole('link', { name: 'Edit details' }).click();
+  await page.getByLabel('Title').fill('Clocks go back, again');
+  await expect(page.getByRole('status').filter({ hasText: /Draft saved/ })).toBeVisible();
+  await expect(page.getByText('There is a problem')).toHaveCount(0);
 });

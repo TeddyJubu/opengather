@@ -35,6 +35,13 @@ for (const viewport of [
       await page.getByRole('button', { name: 'Create draft' }).click();
       await expect(page.getByText('There is a problem')).toBeVisible();
       await noViolations(page, 'form errors');
+      // AT-EVT-003: the question for a wall time that happens twice.
+      await page.getByLabel('Time zone').selectOption('America/New_York');
+      await page.getByLabel('Start date').fill('2027-11-07');
+      await page.getByLabel('Start time').fill('01:30');
+      await page.getByRole('button', { name: 'Create draft' }).click();
+      await expect(page.getByRole('group', { name: 'Which start time do you mean?' })).toBeVisible();
+      await noViolations(page, 'ambiguous time');
 
       await page.getByLabel('Title').fill('Accessible supper with a long title that wraps across lines');
       await page.getByLabel('Description').fill('Bring a dish.\n- One\n- Two https://example.org');

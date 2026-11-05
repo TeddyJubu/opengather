@@ -1074,7 +1074,7 @@
       "feature_id": "EVT-001",
       "task_id": "P1-T04",
       "phase": "P1",
-      "status": "planned",
+      "status": "passed",
       "acceptance": "A verified host can create an event, autosave a draft, leave, and reopen it without publishing or notifying anyone.",
       "required_layers": [
         "unit",
@@ -1083,16 +1083,49 @@
         "e2e",
         "visual_accessibility"
       ],
-      "implemented_test_paths": [],
-      "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "implemented_test_paths": [
+        "e2e/hosting.a11y.ts",
+        "e2e/hosting.e2e.ts",
+        "packages/domain/src/hosting.unit.test.ts",
+        "tests/hosting.int.test.ts"
+      ],
+      "execution_evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T08:30:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "summary": "AT-EVT-001 tests passed via verify:task P1-T04 (unit 21, integration 16, e2e 3, a11y 4; 0 skipped, no waivers).",
+          "artifact_path": "artifacts/verify/P1-T04.json; artifacts/hosting/verify-P1-T04.log",
+          "command": "pnpm verify:task -- P1-T04",
+          "exit_code": 0,
+          "commit": "Working tree on top of 5d158de (main ffbdfc4 plus the P1-T03 tracker commit); committed together with this evidence."
+        }
+      ],
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "packages/domain/src/hosting.unit.test.ts"
+        ],
+        "integration": [
+          "tests/hosting.int.test.ts"
+        ],
+        "authorization": [
+          "tests/hosting.int.test.ts"
+        ],
+        "e2e": [
+          "e2e/hosting.e2e.ts"
+        ],
+        "visual_accessibility": [
+          "e2e/hosting.a11y.ts"
+        ]
+      }
     },
     {
       "id": "AT-EVT-002",
       "feature_id": "EVT-002",
       "task_id": "P1-T04",
       "phase": "P1",
-      "status": "planned",
+      "status": "passed",
       "acceptance": "Support a 120-character title and a sanitized rich description with links and simple lists; script markup never executes.",
       "required_layers": [
         "unit",
@@ -1101,16 +1134,51 @@
         "e2e",
         "visual_accessibility"
       ],
-      "implemented_test_paths": [],
-      "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "implemented_test_paths": [
+        "apps/web/src/ui/rich-text.unit.test.ts",
+        "e2e/hosting.a11y.ts",
+        "e2e/hosting.e2e.ts",
+        "packages/domain/src/hosting.unit.test.ts",
+        "tests/hosting.int.test.ts"
+      ],
+      "execution_evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T08:30:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "summary": "AT-EVT-002 tests passed via verify:task P1-T04 (unit 21, integration 16, e2e 3, a11y 4; 0 skipped, no waivers).",
+          "artifact_path": "artifacts/verify/P1-T04.json; artifacts/hosting/verify-P1-T04.log",
+          "command": "pnpm verify:task -- P1-T04",
+          "exit_code": 0,
+          "commit": "Working tree on top of 5d158de (main ffbdfc4 plus the P1-T03 tracker commit); committed together with this evidence."
+        }
+      ],
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "packages/domain/src/hosting.unit.test.ts",
+          "apps/web/src/ui/rich-text.unit.test.ts"
+        ],
+        "integration": [
+          "tests/hosting.int.test.ts"
+        ],
+        "authorization": [
+          "tests/hosting.int.test.ts"
+        ],
+        "e2e": [
+          "e2e/hosting.e2e.ts"
+        ],
+        "visual_accessibility": [
+          "e2e/hosting.a11y.ts"
+        ]
+      }
     },
     {
       "id": "AT-EVT-003",
       "feature_id": "EVT-003",
       "task_id": "P1-T04",
       "phase": "P1",
-      "status": "planned",
+      "status": "passed",
       "acceptance": "Support start, optional end, IANA time zone, and date/time TBD; invalid or ambiguous local times require explicit resolution.",
       "required_layers": [
         "unit",
@@ -1119,9 +1187,44 @@
         "e2e",
         "visual_accessibility"
       ],
-      "implemented_test_paths": [],
-      "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "implemented_test_paths": [
+        "e2e/hosting.a11y.ts",
+        "e2e/hosting.e2e.ts",
+        "packages/domain/src/hosting.unit.test.ts",
+        "packages/domain/src/zoned.unit.test.ts",
+        "tests/hosting.int.test.ts"
+      ],
+      "execution_evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T08:30:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "summary": "AT-EVT-003 tests passed via verify:task P1-T04 (unit 21, integration 16, e2e 3, a11y 4; 0 skipped, no waivers).",
+          "artifact_path": "artifacts/verify/P1-T04.json; artifacts/hosting/verify-P1-T04.log",
+          "command": "pnpm verify:task -- P1-T04",
+          "exit_code": 0,
+          "commit": "Working tree on top of 5d158de (main ffbdfc4 plus the P1-T03 tracker commit); committed together with this evidence."
+        }
+      ],
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "packages/domain/src/zoned.unit.test.ts",
+          "packages/domain/src/hosting.unit.test.ts"
+        ],
+        "integration": [
+          "tests/hosting.int.test.ts"
+        ],
+        "authorization": [
+          "tests/hosting.int.test.ts"
+        ],
+        "e2e": [
+          "e2e/hosting.e2e.ts"
+        ],
+        "visual_accessibility": [
+          "e2e/hosting.a11y.ts"
+        ]
+      }
     },
     {
       "id": "AT-EVT-004",
@@ -1209,9 +1312,31 @@
         "e2e",
         "visual_accessibility"
       ],
-      "implemented_test_paths": [],
+      "implemented_test_paths": [
+        "e2e/hosting.a11y.ts",
+        "e2e/hosting.e2e.ts",
+        "packages/domain/src/hosting.unit.test.ts",
+        "tests/hosting.int.test.ts"
+      ],
       "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "packages/domain/src/hosting.unit.test.ts"
+        ],
+        "integration": [
+          "tests/hosting.int.test.ts"
+        ],
+        "authorization": [
+          "tests/hosting.int.test.ts"
+        ],
+        "e2e": [
+          "e2e/hosting.e2e.ts"
+        ],
+        "visual_accessibility": [
+          "e2e/hosting.a11y.ts"
+        ]
+      }
     },
     {
       "id": "AT-EVT-009",
@@ -1407,9 +1532,31 @@
         "e2e",
         "visual_accessibility"
       ],
-      "implemented_test_paths": [],
+      "implemented_test_paths": [
+        "e2e/hosting.a11y.ts",
+        "e2e/hosting.e2e.ts",
+        "packages/domain/src/hosting.unit.test.ts",
+        "tests/hosting.int.test.ts"
+      ],
       "execution_evidence": [],
-      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test."
+      "instruction": "Create concrete executable cases covering success, denied access and relevant failure paths. Record actual test paths; this contract is not an executed test.",
+      "layer_coverage": {
+        "unit": [
+          "packages/domain/src/hosting.unit.test.ts"
+        ],
+        "integration": [
+          "tests/hosting.int.test.ts"
+        ],
+        "authorization": [
+          "tests/hosting.int.test.ts"
+        ],
+        "e2e": [
+          "e2e/hosting.e2e.ts"
+        ],
+        "visual_accessibility": [
+          "e2e/hosting.a11y.ts"
+        ]
+      }
     },
     {
       "id": "AT-INV-004",

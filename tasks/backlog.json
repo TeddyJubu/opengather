@@ -1425,7 +1425,7 @@
       "phase": "P1",
       "kind": "implementation",
       "title": "Block and unblock / Data export and deletion / Account recovery / Accessibility and display settings",
-      "status": "in_review",
+      "status": "done",
       "feature_ids": [
         "AUTH-007",
         "AUTH-008",
@@ -1499,6 +1499,56 @@
           "command": "pnpm quality:check",
           "exit_code": 0,
           "commit": "Working tree on top of fa1b3ab (uncommitted P1-T03 changes)."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 30 from other applications",
+          "summary": "verify:task P1-T03 passed on the merged tree after the PR 6 review fixes: AT-AUTH-007..010 passed (42 unit, 13 integration, 5 e2e, 8 axe; 0 skipped, no waivers).",
+          "artifact_path": "artifacts/verify/P1-T03.json; artifacts/p1-t03/verify-merged.log",
+          "command": "pnpm verify:task -- P1-T03",
+          "exit_code": 0,
+          "commit": "ffbdfc4 (merge of PR 6; tree identical to fc5b1d1)"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "Hosted pull-request run succeeded at 6bc9c51, the first PR 6 head (P1-T03, hosting MVP, first review fixes). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41783857478",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41783857478",
+          "exit_code": 0,
+          "commit": "6bc9c51"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "Hosted pull-request run failed at 0927c77 (fixes for the 22 cubic review findings): 232 unit, 193 integration and 53 e2e passed; 1 of 36 axe runs failed on a strict-mode locator in e2e/auth.a11y.ts (getByRole('alert') also matched Next's empty route announcer). The test now filters by the refusal text (fc5b1d1); no application change.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41786677519",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41786677519",
+          "exit_code": 1,
+          "commit": "0927c77"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "Hosted pull-request run succeeded at fc5b1d1, the final PR 6 head. Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41788504822",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41788504822",
+          "exit_code": 0,
+          "commit": "fc5b1d1"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 6)",
+          "summary": "Hosted push run on main succeeded at merge commit ffbdfc4 (PR 6 merged 2026-11-04T07:21:53Z). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41791754662",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41791754662",
+          "exit_code": 0,
+          "commit": "ffbdfc4"
         }
       ],
       "blockers": [],
@@ -1524,6 +1574,11 @@
             "severity": "low",
             "finding": "Fresh review: a deletion that exhausts its retries stays processing with no signal.",
             "resolution": "Accepted for P1: recorded in ADR-030 known limits; operator surfacing arrives with OPS-* monitoring."
+          },
+          {
+            "severity": "moderate",
+            "finding": "PR 6 bot review (cubic, 22 inline findings across P1-T03 and the hosting MVP). P1-T03 share: deletion marked completed before its post-commit file cleanup (orphans on crash); an RSVP in flight could keep a seat for a deleted identity (capacity overstated); a losing export run deleted the served file; a queued export or deletion finishing between insert and read failed the request; the deletion page promised a time; the recovery denial told guests to sign in again; display settings editable while saving; unreachable-server messages claimed nothing changed; the export e2e never tried a second signed-in account.",
+            "resolution": "All fixed in 0927c77: identity row locked first by deletion (FOR UPDATE) and RSVP (FOR SHARE); files removed inside the deletion transaction; a losing export run keeps a ready file; insert-or-find retries; copy corrected; fieldsets disabled while saving; e2e signs in a second account. Export and deletion races have integration tests that fail with the fix reverted."
           }
         ]
       }
@@ -1533,7 +1588,7 @@
       "phase": "P1",
       "kind": "implementation",
       "title": "Create and save draft / Title and description / Date and time",
-      "status": "in_progress",
+      "status": "in_review",
       "feature_ids": [
         "EVT-001",
         "EVT-002",
@@ -1610,11 +1665,71 @@
           "exit_code": 1,
           "artifact_path": "artifacts/hosting/quality-check-5.log; artifacts/hosting/quality-check-6.log",
           "summary": "Both runs failed in e2e only; 232 unit and 193 integration passed in both. Run 5: 2 of 53 e2e failed (hosting main flow hit the 30 s test timeout at 31.8 s; the new export test signed a second account in on the same network and met the per-network code delay, fixed by using another network). Run 6, with the host at load average about 30: 6 of 53 failed, 4 of them in areas this change does not touch (design, settings, auth), all timing; the hosting main flow again hit the 30 s timeout (39.7 s against about 12 s normally) and is now marked slow. Focused reruns: hosting and account-data e2e 7 of 7, hosting e2e repeated 6 times on 4 workers 12 of 12. Not yet a passing full local run; hosted CI decides."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "Hosted pull-request run succeeded at 6bc9c51, the first PR 6 head (P1-T03, hosting MVP, first review fixes). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41783857478",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41783857478",
+          "exit_code": 0,
+          "commit": "6bc9c51"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "Hosted pull-request run failed at 0927c77 (fixes for the 22 cubic review findings): 232 unit, 193 integration and 53 e2e passed; 1 of 36 axe runs failed on a strict-mode locator in e2e/auth.a11y.ts (getByRole('alert') also matched Next's empty route announcer). The test now filters by the refusal text (fc5b1d1); no application change. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41786677519",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41786677519",
+          "exit_code": 1,
+          "commit": "0927c77"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "Hosted pull-request run succeeded at fc5b1d1, the final PR 6 head. Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41788504822",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41788504822",
+          "exit_code": 0,
+          "commit": "fc5b1d1"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 6)",
+          "summary": "Hosted push run on main succeeded at merge commit ffbdfc4 (PR 6 merged 2026-11-04T07:21:53Z). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41791754662",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41791754662",
+          "exit_code": 0,
+          "commit": "ffbdfc4"
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T08:30:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "summary": "verify:task P1-T04 passed: AT-EVT-001..003 (21 unit, 16 integration, 3 e2e, 4 axe; 0 skipped, no waivers). The new browser coverage of a repeated wall time found a real defect: the event form crashed into the error boundary whenever it asked which occurrence was meant (Intl.DateTimeFormat throws when timeStyle is combined with timeZoneName). Fixed with hour/minute fields, which also label the choices with their offsets.",
+          "artifact_path": "artifacts/verify/P1-T04.json; artifacts/hosting/verify-P1-T04.log",
+          "command": "pnpm verify:task -- P1-T04",
+          "exit_code": 0,
+          "commit": "Working tree on top of 5d158de (main ffbdfc4 plus the P1-T03 tracker commit); committed together with this evidence."
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T08:55:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 8",
+          "summary": "quality:check passed at d6968e1: format, spec, lint, typecheck, 247 unit, 194 integration, build, 54 e2e, 36 axe; production audit clean (2 known development-only advisories).",
+          "artifact_path": "artifacts/hosting/quality-check-7.log",
+          "command": "pnpm quality:check",
+          "exit_code": 0,
+          "commit": "d6968e1"
         }
       ],
       "blockers": [],
       "review": {
-        "status": "in_progress",
+        "status": "passed",
         "findings": [
           {
             "severity": "moderate",
@@ -1630,6 +1745,11 @@
             "severity": "low",
             "finding": "Dashboard Maybe counts included removed guests.",
             "resolution": "Count excludes moderation = removed."
+          },
+          {
+            "severity": "important",
+            "finding": "verify:task coverage work (2026-11-04): submitting a repeated wall time from the event form crashed the page (Intl throws on timeStyle with timeZoneName); only the domain path had been tested.",
+            "resolution": "Fixed in apps/web/app/host/event-form.tsx; e2e/hosting.e2e.ts and e2e/hosting.a11y.ts now cover the question in the browser (they fail without the fix)."
           }
         ]
       }
@@ -1780,6 +1900,56 @@
           "exit_code": 1,
           "artifact_path": "artifacts/hosting/quality-check-5.log; artifacts/hosting/quality-check-6.log",
           "summary": "Both runs failed in e2e only; 232 unit and 193 integration passed in both. Run 5: 2 of 53 e2e failed (hosting main flow hit the 30 s test timeout at 31.8 s; the new export test signed a second account in on the same network and met the per-network code delay, fixed by using another network). Run 6, with the host at load average about 30: 6 of 53 failed, 4 of them in areas this change does not touch (design, settings, auth), all timing; the hosting main flow again hit the 30 s timeout (39.7 s against about 12 s normally) and is now marked slow. Focused reruns: hosting and account-data e2e 7 of 7, hosting e2e repeated 6 times on 4 workers 12 of 12. Not yet a passing full local run; hosted CI decides."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "Hosted pull-request run succeeded at 6bc9c51, the first PR 6 head (P1-T03, hosting MVP, first review fixes). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41783857478",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41783857478",
+          "exit_code": 0,
+          "commit": "6bc9c51"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "Hosted pull-request run failed at 0927c77 (fixes for the 22 cubic review findings): 232 unit, 193 integration and 53 e2e passed; 1 of 36 axe runs failed on a strict-mode locator in e2e/auth.a11y.ts (getByRole('alert') also matched Next's empty route announcer). The test now filters by the refusal text (fc5b1d1); no application change. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41786677519",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41786677519",
+          "exit_code": 1,
+          "commit": "0927c77"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "Hosted pull-request run succeeded at fc5b1d1, the final PR 6 head. Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41788504822",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41788504822",
+          "exit_code": 0,
+          "commit": "fc5b1d1"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 6)",
+          "summary": "Hosted push run on main succeeded at merge commit ffbdfc4 (PR 6 merged 2026-11-04T07:21:53Z). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41791754662",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41791754662",
+          "exit_code": 0,
+          "commit": "ffbdfc4"
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T08:30:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "summary": "verify:task P1-T06 failed as expected: AT-EVT-007 and AT-EVT-009 have no mapped tests because parts of their criteria are not built. EVT-007: retrying event creation can create a duplicate draft (no idempotency key) and there is no event mode (in person / online, P1-T05). EVT-009: optimistic versions and the confirmation before moving an answered event exist, but no change notification is sent or previewed (NTF-*). AT-EVT-008 is mapped to real tests (unlisted default, venue hidden, link warning asserted in e2e) but cannot pass on its own while the task fails.",
+          "artifact_path": "artifacts/hosting/verify-P1-T06.log",
+          "command": "pnpm verify:task -- P1-T06",
+          "exit_code": 1,
+          "commit": "Working tree on top of 5d158de (main ffbdfc4 plus the P1-T03 tracker commit); committed together with this evidence."
         }
       ],
       "blockers": [],
@@ -1946,6 +2116,46 @@
           "exit_code": 1,
           "artifact_path": "artifacts/hosting/quality-check-5.log; artifacts/hosting/quality-check-6.log",
           "summary": "Both runs failed in e2e only; 232 unit and 193 integration passed in both. Run 5: 2 of 53 e2e failed (hosting main flow hit the 30 s test timeout at 31.8 s; the new export test signed a second account in on the same network and met the per-network code delay, fixed by using another network). Run 6, with the host at load average about 30: 6 of 53 failed, 4 of them in areas this change does not touch (design, settings, auth), all timing; the hosting main flow again hit the 30 s timeout (39.7 s against about 12 s normally) and is now marked slow. Focused reruns: hosting and account-data e2e 7 of 7, hosting e2e repeated 6 times on 4 workers 12 of 12. Not yet a passing full local run; hosted CI decides."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "Hosted pull-request run succeeded at 6bc9c51, the first PR 6 head (P1-T03, hosting MVP, first review fixes). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41783857478",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41783857478",
+          "exit_code": 0,
+          "commit": "6bc9c51"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "Hosted pull-request run failed at 0927c77 (fixes for the 22 cubic review findings): 232 unit, 193 integration and 53 e2e passed; 1 of 36 axe runs failed on a strict-mode locator in e2e/auth.a11y.ts (getByRole('alert') also matched Next's empty route announcer). The test now filters by the refusal text (fc5b1d1); no application change. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41786677519",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41786677519",
+          "exit_code": 1,
+          "commit": "0927c77"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "Hosted pull-request run succeeded at fc5b1d1, the final PR 6 head. Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41788504822",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41788504822",
+          "exit_code": 0,
+          "commit": "fc5b1d1"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 6)",
+          "summary": "Hosted push run on main succeeded at merge commit ffbdfc4 (PR 6 merged 2026-11-04T07:21:53Z). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41791754662",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41791754662",
+          "exit_code": 0,
+          "commit": "ffbdfc4"
         }
       ],
       "blockers": [],
@@ -2100,6 +2310,46 @@
           "exit_code": 1,
           "artifact_path": "artifacts/hosting/quality-check-5.log; artifacts/hosting/quality-check-6.log",
           "summary": "Both runs failed in e2e only; 232 unit and 193 integration passed in both. Run 5: 2 of 53 e2e failed (hosting main flow hit the 30 s test timeout at 31.8 s; the new export test signed a second account in on the same network and met the per-network code delay, fixed by using another network). Run 6, with the host at load average about 30: 6 of 53 failed, 4 of them in areas this change does not touch (design, settings, auth), all timing; the hosting main flow again hit the 30 s timeout (39.7 s against about 12 s normally) and is now marked slow. Focused reruns: hosting and account-data e2e 7 of 7, hosting e2e repeated 6 times on 4 workers 12 of 12. Not yet a passing full local run; hosted CI decides."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "Hosted pull-request run succeeded at 6bc9c51, the first PR 6 head (P1-T03, hosting MVP, first review fixes). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41783857478",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41783857478",
+          "exit_code": 0,
+          "commit": "6bc9c51"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "Hosted pull-request run failed at 0927c77 (fixes for the 22 cubic review findings): 232 unit, 193 integration and 53 e2e passed; 1 of 36 axe runs failed on a strict-mode locator in e2e/auth.a11y.ts (getByRole('alert') also matched Next's empty route announcer). The test now filters by the refusal text (fc5b1d1); no application change. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41786677519",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41786677519",
+          "exit_code": 1,
+          "commit": "0927c77"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "Hosted pull-request run succeeded at fc5b1d1, the final PR 6 head. Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41788504822",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41788504822",
+          "exit_code": 0,
+          "commit": "fc5b1d1"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 6)",
+          "summary": "Hosted push run on main succeeded at merge commit ffbdfc4 (PR 6 merged 2026-11-04T07:21:53Z). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41791754662",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41791754662",
+          "exit_code": 0,
+          "commit": "ffbdfc4"
         }
       ],
       "blockers": [],

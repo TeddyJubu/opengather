@@ -458,8 +458,29 @@
       "phase": "P1",
       "title": "Block and unblock",
       "acceptance": "Blocking prevents new direct contact, invitations, and discoverability between the pair; existing payment obligations remain accessible through scoped receipts.",
-      "status": "planned",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 30 from other applications",
+          "summary": "AUTH-007 contract tests (AT-AUTH-007) passed via verify:task P1-T03 (0 skipped, no waivers).",
+          "artifact_path": "artifacts/verify/P1-T03.json; artifacts/p1-t03/verify-merged.log",
+          "command": "pnpm verify:task -- P1-T03",
+          "exit_code": 0,
+          "commit": "ffbdfc4 (merge of PR 6; tree identical to fc5b1d1)"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "AUTH-007 tests passed in hosted CI (full pnpm quality:check) on pull request 6 at fc5b1d1; also green on main at merge commit ffbdfc4 (run 41791754662).",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41788504822",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41788504822",
+          "exit_code": 0,
+          "commit": "fc5b1d1"
+        }
+      ]
     },
     {
       "id": "AUTH-008",
@@ -467,8 +488,29 @@
       "phase": "P1",
       "title": "Data export and deletion",
       "acceptance": "A user can request a private export and deletion; ownership transfer and retained financial records are explained before final confirmation.",
-      "status": "planned",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 30 from other applications",
+          "summary": "AUTH-008 contract tests (AT-AUTH-008) passed via verify:task P1-T03 (0 skipped, no waivers).",
+          "artifact_path": "artifacts/verify/P1-T03.json; artifacts/p1-t03/verify-merged.log",
+          "command": "pnpm verify:task -- P1-T03",
+          "exit_code": 0,
+          "commit": "ffbdfc4 (merge of PR 6; tree identical to fc5b1d1)"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "AUTH-008 tests passed in hosted CI (full pnpm quality:check) on pull request 6 at fc5b1d1; also green on main at merge commit ffbdfc4 (run 41791754662).",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41788504822",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41788504822",
+          "exit_code": 0,
+          "commit": "fc5b1d1"
+        }
+      ]
     },
     {
       "id": "AUTH-009",
@@ -476,8 +518,29 @@
       "phase": "P1",
       "title": "Account recovery",
       "acceptance": "A lost guest-management link can be replaced only after the contact address is verified again; account changes never trust a forwarded invite alone.",
-      "status": "planned",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 30 from other applications",
+          "summary": "AUTH-009 contract tests (AT-AUTH-009) passed via verify:task P1-T03 (0 skipped, no waivers).",
+          "artifact_path": "artifacts/verify/P1-T03.json; artifacts/p1-t03/verify-merged.log",
+          "command": "pnpm verify:task -- P1-T03",
+          "exit_code": 0,
+          "commit": "ffbdfc4 (merge of PR 6; tree identical to fc5b1d1)"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "AUTH-009 tests passed in hosted CI (full pnpm quality:check) on pull request 6 at fc5b1d1; also green on main at merge commit ffbdfc4 (run 41791754662).",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41788504822",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41788504822",
+          "exit_code": 0,
+          "commit": "fc5b1d1"
+        }
+      ]
     },
     {
       "id": "AUTH-010",
@@ -485,8 +548,29 @@
       "phase": "P1",
       "title": "Accessibility and display settings",
       "acceptance": "Reduce Motion follows the operating system by default and can be overridden; light/dark preference and readable contrast persist across sessions.",
-      "status": "planned",
-      "evidence": []
+      "status": "done",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 30 from other applications",
+          "summary": "AUTH-010 contract tests (AT-AUTH-010) passed via verify:task P1-T03 (0 skipped, no waivers).",
+          "artifact_path": "artifacts/verify/P1-T03.json; artifacts/p1-t03/verify-merged.log",
+          "command": "pnpm verify:task -- P1-T03",
+          "exit_code": 0,
+          "commit": "ffbdfc4 (merge of PR 6; tree identical to fc5b1d1)"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-04T07:40:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
+          "summary": "AUTH-010 tests passed in hosted CI (full pnpm quality:check) on pull request 6 at fc5b1d1; also green on main at merge commit ffbdfc4 (run 41791754662).",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41788504822",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41788504822",
+          "exit_code": 0,
+          "commit": "fc5b1d1"
+        }
+      ]
     },
     {
       "id": "EVT-001",
@@ -494,8 +578,19 @@
       "phase": "P1",
       "title": "Create and save draft",
       "acceptance": "A verified host can create an event, autosave a draft, leave, and reopen it without publishing or notifying anyone.",
-      "status": "planned",
-      "evidence": []
+      "status": "in_review",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T08:30:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "summary": "EVT-001 contract tests (AT-EVT-001) passed via verify:task P1-T04 (0 skipped, no waivers); hosted CI on a pull request still needed before done.",
+          "artifact_path": "artifacts/verify/P1-T04.json; artifacts/hosting/verify-P1-T04.log",
+          "command": "pnpm verify:task -- P1-T04",
+          "exit_code": 0,
+          "commit": "Working tree on top of 5d158de (main ffbdfc4 plus the P1-T03 tracker commit); committed together with this evidence."
+        }
+      ]
     },
     {
       "id": "EVT-002",
@@ -503,8 +598,19 @@
       "phase": "P1",
       "title": "Title and description",
       "acceptance": "Support a 120-character title and a sanitized rich description with links and simple lists; script markup never executes.",
-      "status": "planned",
-      "evidence": []
+      "status": "in_review",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T08:30:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "summary": "EVT-002 contract tests (AT-EVT-002) passed via verify:task P1-T04 (0 skipped, no waivers); hosted CI on a pull request still needed before done.",
+          "artifact_path": "artifacts/verify/P1-T04.json; artifacts/hosting/verify-P1-T04.log",
+          "command": "pnpm verify:task -- P1-T04",
+          "exit_code": 0,
+          "commit": "Working tree on top of 5d158de (main ffbdfc4 plus the P1-T03 tracker commit); committed together with this evidence."
+        }
+      ]
     },
     {
       "id": "EVT-003",
@@ -512,8 +618,19 @@
       "phase": "P1",
       "title": "Date and time",
       "acceptance": "Support start, optional end, IANA time zone, and date/time TBD; invalid or ambiguous local times require explicit resolution.",
-      "status": "planned",
-      "evidence": []
+      "status": "in_review",
+      "evidence": [
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-04T08:30:00Z",
+          "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "summary": "EVT-003 contract tests (AT-EVT-003) passed via verify:task P1-T04 (0 skipped, no waivers); hosted CI on a pull request still needed before done.",
+          "artifact_path": "artifacts/verify/P1-T04.json; artifacts/hosting/verify-P1-T04.log",
+          "command": "pnpm verify:task -- P1-T04",
+          "exit_code": 0,
+          "commit": "Working tree on top of 5d158de (main ffbdfc4 plus the P1-T03 tracker commit); committed together with this evidence."
+        }
+      ]
     },
     {
       "id": "EVT-004",
