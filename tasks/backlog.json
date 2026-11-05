@@ -1588,7 +1588,7 @@
       "phase": "P1",
       "kind": "implementation",
       "title": "Create and save draft / Title and description / Date and time",
-      "status": "in_review",
+      "status": "done",
       "feature_ids": [
         "EVT-001",
         "EVT-002",
@@ -1659,6 +1659,7 @@
         },
         {
           "kind": "command",
+          "recorded_at": "2026-11-04T06:35:16Z",
           "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 30 from other applications",
           "commit": "6bc9c51 plus working-tree fixes for the 22 automated review findings on PR TeddyJubu/opengather#6",
           "command": "pnpm quality:check",
@@ -1725,6 +1726,46 @@
           "command": "pnpm quality:check",
           "exit_code": 0,
           "commit": "d6968e1"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-05T15:51:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 7",
+          "summary": "Hosted pull-request run at 54aee71, the first PR 7 head, was cancelled when 1ae0793 was pushed (review fix to HANDOFF.md); it did not finish and proves nothing.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41816972437",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41816972437",
+          "exit_code": 1,
+          "commit": "54aee71"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-05T15:51:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 7",
+          "summary": "Hosted pull-request run succeeded at 1ae0793, the final PR 7 head (P1-T04 tests, repeated-hour crash fix, tracker). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41817303622",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41817303622",
+          "exit_code": 0,
+          "commit": "1ae0793"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-05T15:51:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 7)",
+          "summary": "Hosted push run on main succeeded at merge commit 1da45e3 (PR 7 merged; tree identical to 1ae0793). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/42057590418",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 42057590418",
+          "exit_code": 0,
+          "commit": "1da45e3"
+        },
+        {
+          "kind": "command",
+          "recorded_at": "2026-11-05T15:52:58Z",
+          "environment": "macOS Darwin 27.3 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium",
+          "summary": "verify:task P1-T04 passed on the merged tree after PR 7: AT-EVT-001..003 passed (21 unit, 16 integration, 3 e2e, 4 axe; 0 skipped, no waivers). Log: artifacts/hosting/verify-P1-T04-merged.log.",
+          "artifact_path": "artifacts/verify/P1-T04.json",
+          "command": "pnpm verify:task -- P1-T04",
+          "exit_code": 0,
+          "commit": "1da45e3 (merge of PR 7; tree identical to 1ae0793)"
         }
       ],
       "blockers": [],

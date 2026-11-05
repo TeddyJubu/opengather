@@ -578,7 +578,7 @@
       "phase": "P1",
       "title": "Create and save draft",
       "acceptance": "A verified host can create an event, autosave a draft, leave, and reopen it without publishing or notifying anyone.",
-      "status": "in_review",
+      "status": "done",
       "evidence": [
         {
           "kind": "command",
@@ -589,6 +589,26 @@
           "command": "pnpm verify:task -- P1-T04",
           "exit_code": 0,
           "commit": "Working tree on top of 5d158de (main ffbdfc4 plus the P1-T03 tracker commit); committed together with this evidence."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-05T15:51:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 7",
+          "summary": "Hosted pull-request run succeeded at 1ae0793, the final PR 7 head (P1-T04 tests, repeated-hour crash fix, tracker). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41817303622",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41817303622",
+          "exit_code": 0,
+          "commit": "1ae0793"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-05T15:51:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 7)",
+          "summary": "Hosted push run on main succeeded at merge commit 1da45e3 (PR 7 merged; tree identical to 1ae0793). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/42057590418",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 42057590418",
+          "exit_code": 0,
+          "commit": "1da45e3"
         }
       ]
     },
@@ -598,7 +618,7 @@
       "phase": "P1",
       "title": "Title and description",
       "acceptance": "Support a 120-character title and a sanitized rich description with links and simple lists; script markup never executes.",
-      "status": "in_review",
+      "status": "done",
       "evidence": [
         {
           "kind": "command",
@@ -609,6 +629,26 @@
           "command": "pnpm verify:task -- P1-T04",
           "exit_code": 0,
           "commit": "Working tree on top of 5d158de (main ffbdfc4 plus the P1-T03 tracker commit); committed together with this evidence."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-05T15:51:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 7",
+          "summary": "Hosted pull-request run succeeded at 1ae0793, the final PR 7 head (P1-T04 tests, repeated-hour crash fix, tracker). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41817303622",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41817303622",
+          "exit_code": 0,
+          "commit": "1ae0793"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-05T15:51:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 7)",
+          "summary": "Hosted push run on main succeeded at merge commit 1da45e3 (PR 7 merged; tree identical to 1ae0793). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/42057590418",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 42057590418",
+          "exit_code": 0,
+          "commit": "1da45e3"
         }
       ]
     },
@@ -618,7 +658,7 @@
       "phase": "P1",
       "title": "Date and time",
       "acceptance": "Support start, optional end, IANA time zone, and date/time TBD; invalid or ambiguous local times require explicit resolution.",
-      "status": "in_review",
+      "status": "done",
       "evidence": [
         {
           "kind": "command",
@@ -629,6 +669,26 @@
           "command": "pnpm verify:task -- P1-T04",
           "exit_code": 0,
           "commit": "Working tree on top of 5d158de (main ffbdfc4 plus the P1-T03 tracker commit); committed together with this evidence."
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-05T15:51:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 7",
+          "summary": "Hosted pull-request run succeeded at 1ae0793, the final PR 7 head (P1-T04 tests, repeated-hour crash fix, tracker). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41817303622",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41817303622",
+          "exit_code": 0,
+          "commit": "1ae0793"
+        },
+        {
+          "kind": "ci_run",
+          "recorded_at": "2026-11-05T15:51:00Z",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 7)",
+          "summary": "Hosted push run on main succeeded at merge commit 1da45e3 (PR 7 merged; tree identical to 1ae0793). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed.",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/42057590418",
+          "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 42057590418",
+          "exit_code": 0,
+          "commit": "1da45e3"
         }
       ]
     },

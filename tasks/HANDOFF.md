@@ -1,6 +1,6 @@
 # Next implementation session
 
-## Current reality (2026-11-04)
+## Current reality (2026-11-05)
 
 Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.github/workflows/ci.yml`) runs `pnpm quality:check` on pushes and pull requests, plus an OSV-Scanner dependency review on pull requests (ADR-020). A clean checkout runs with `pnpm install && pnpm dev` (PostgreSQL + Mailpit in Docker, migrations, web at http://127.0.0.1:3210, worker).
 
@@ -12,11 +12,20 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 | P1-T01 (AUTH-001..003) | done. Pull request 4 merged to `main` at `dbeef1f` (2026-11-02). Hosted CI passed on the final PR head `5b69866` ([run 41407215496](https://github.com/TeddyJubu/opengather/actions/runs/41407215496)) and on `main` after the merge ([run 41426655787](https://github.com/TeddyJubu/opengather/actions/runs/41426655787)). Better Auth email codes, event-scoped guest sessions, account claim, minimal invitation core (ADR-027). |
 | P1-T02 (AUTH-004..006) | done. Pull request 5 merged to `main` at `47a27d6` (2026-11-03). Hosted CI passed on the final PR head `2dc4771` ([run 41546067371](https://github.com/TeddyJubu/opengather/actions/runs/41546067371)) and on `main` after the merge ([run 41643584484](https://github.com/TeddyJubu/opengather/actions/runs/41643584484)). Sessions (sign out one or everywhere, one-day guest lifetime), profile with a worker-sanitised avatar, notification preferences and per-event mute (ADR-028, ADR-029). |
 | P1-T03 (AUTH-007..010) | done. Pull request 6 merged to `main` at `ffbdfc4` (2026-11-04). Hosted CI passed on the final PR head `fc5b1d1` ([run 41788504822](https://github.com/TeddyJubu/opengather/actions/runs/41788504822)) and on `main` after the merge ([run 41791754662](https://github.com/TeddyJubu/opengather/actions/runs/41791754662)). Blocks, private export and deletion, invitation recovery, display preferences; migration 0004 (ADR-030). `verify:task -- P1-T03` exit 0 on the merged tree. |
-| P1-T04 (EVT-001..003) | in_review. `verify:task -- P1-T04` exit 0 (21 unit, 16 integration, 3 e2e, 4 axe). The tests and the repeated-hour fix are in pull request TeddyJubu/opengather#7; `done` once its hosted CI passes. |
+| P1-T04 (EVT-001..003) | done. Pull request 7 merged to `main` at `1da45e3` (2026-11-05). Hosted CI passed on the final PR head `1ae0793` ([run 41817303622](https://github.com/TeddyJubu/opengather/actions/runs/41817303622)) and on `main` after the merge ([run 42057590418](https://github.com/TeddyJubu/opengather/actions/runs/42057590418)). `verify:task -- P1-T04` exit 0 on the merged tree (21 unit, 16 integration, 3 e2e, 4 axe). Autosaving drafts, safe rich description, 120-character titles, IANA-zone times with skipped/repeated hours (ADR-031). |
 | P1-T06, P1-T08, P1-T10 (rest of the hosting MVP, ADR-031) | in_progress. Merged to `main` with PR 6. `verify:task -- P1-T06` exit 1: EVT-007 lacks retry-safe creation and event mode, EVT-009 lacks a change-notification preview; EVT-008 covered. P1-T08 lacks EVT-014 archive/delete and full EVT-015 states; P1-T10 lacks mapped unit/authorization coverage for INV-001 and any test that clicks Copy/Share for INV-002 (INV-003 is mapped). Each also waits on its planned dependency (P1-T05, P1-T07, P1-T09). |
 | P0-GATE | done. Every ROADMAP P0 gate item has evidence (`tasks/backlog.json` P0-GATE `gate_items`). Investigations 1, 3 and 4 closed (ADR-025, ADR-024, ADR-023); investigation 5 moved to P1-T05 by owner decision (DECISIONS.md CC-001). Fresh review fixes R1, R2, R4..R7 landed with tests. |
 
-## Last verification (actually run, P1-T03 after the PR 6 merge)
+## Last verification (actually run, P1-T04 / PR 7)
+
+| Command | Exit | Artifact |
+|---|---|---|
+| Hosted CI, PR 7 head `1ae0793` | 0 | [run 41817303622](https://github.com/TeddyJubu/opengather/actions/runs/41817303622) |
+| Hosted CI, `main` at `1da45e3` (merge of PR 7) | 0 | [run 42057590418](https://github.com/TeddyJubu/opengather/actions/runs/42057590418) |
+| Hosted CI, PR 7 at `54aee71` | cancelled (superseded by `1ae0793`) | [run 41816972437](https://github.com/TeddyJubu/opengather/actions/runs/41816972437) |
+| `pnpm verify:task -- P1-T04` on merge commit `1da45e3` | 0 (21 unit, 16 integration, 3 e2e, 4 axe, 0 skipped, no waivers) | artifacts/verify/P1-T04.json, artifacts/hosting/verify-P1-T04-merged.log |
+
+## Earlier verification (P1-T03 after the PR 6 merge)
 
 | Command | Exit | Artifact |
 |---|---|---|
@@ -54,9 +63,8 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 
 ## Next action
 
-1. When hosted CI on PR TeddyJubu/opengather#7 is green: merge it, then record the CI runs as evidence and set P1-T04 and EVT-001..003 `done` (as for PR 6).
-2. Next by order is P1-T05 (cover, themes, physical/online location, owner design review), which also unblocks P1-T06. Then close P1-T06's gaps: an idempotency key on event creation, and a change-notification preview once NTF-* exists.
-3. P1-T05 owns bounded investigation 5 (CC-001): capture phone-size screenshots of the real invitation/editor/RSVP flow and get the owner's review before the theme set grows past the first theme. Record it as `{"kind": "owner_review", "owner_review": "investigation-5", ...}` evidence; `verify:task -- P1-T05` fails until it exists.
+1. Next by order is P1-T05 (cover, themes, physical/online location, owner design review), which also unblocks P1-T06. Then close P1-T06's gaps: an idempotency key on event creation, and a change-notification preview once NTF-* exists.
+2. P1-T05 owns bounded investigation 5 (CC-001): capture phone-size screenshots of the real invitation/editor/RSVP flow and get the owner's review before the theme set grows past the first theme. Record it as `{"kind": "owner_review", "owner_review": "investigation-5", ...}` evidence; `verify:task -- P1-T05` fails until it exists.
 
 ## Proposed follow-ups (not yet tasks)
 
