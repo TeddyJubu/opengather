@@ -1,7 +1,7 @@
 // AT-FND-001 / AT-FND-003: real PostgreSQL, real pg-boss, real SMTP into Mailpit. No mocked infrastructure on success paths.
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { createDb } from '@opengather/db';
-import { createRuntime, createSmtpEmail, loadConfig, type Runtime } from '@opengather/adapters';
+import { createDb } from '@cool-events/db';
+import { createRuntime, createSmtpEmail, loadConfig, type Runtime } from '@cool-events/adapters';
 import {
   ANONYMOUS,
   ForbiddenError,
@@ -13,12 +13,12 @@ import {
   recordWorkerHeartbeat,
   requestDiagnosticEmail,
   type SystemDeps,
-} from '@opengather/domain';
-import { registerJobs } from '@opengather/worker/jobs';
+} from '@cool-events/domain';
+import { registerJobs } from '@cool-events/worker/jobs';
 import { SMTP_URL, TEST_DATABASE_URL } from './env.ts';
 import { waitForMessage } from './mailpit.ts';
 
-const env = { OPENGATHER_MODE: 'test', DATABASE_URL: TEST_DATABASE_URL, SMTP_URL };
+const env = { COOL_EVENTS_MODE: 'test', DATABASE_URL: TEST_DATABASE_URL, SMTP_URL };
 const at = (iso: string) => () => new Date(iso);
 
 let web: Runtime;
@@ -60,10 +60,10 @@ describe('diagnostic email (web enqueues, worker delivers through SMTP)', () => 
   it('delivers a queued job to the local mail capture with a stable Message-ID', async () => {
     const { jobId } = await requestDiagnosticEmail(web.deps, ANONYMOUS);
 
-    const message = await waitForMessage(`diagnostic-${jobId}@opengather.invalid`);
+    const message = await waitForMessage(`diagnostic-${jobId}@cool-events.invalid`);
 
-    expect(message.Subject).toBe('OpenGather diagnostic email');
-    expect(message.To.map((t) => t.Address)).toEqual(['diagnostics@opengather.localhost']);
+    expect(message.Subject).toBe('Cool Events diagnostic email');
+    expect(message.To.map((t) => t.Address)).toEqual(['diagnostics@cool-events.localhost']);
   });
 });
 
@@ -94,7 +94,7 @@ describe('denied access in production mode', () => {
 
 describe('failure paths report state instead of crashing', () => {
   it('reports email capture down when SMTP refuses connections', async () => {
-    const deps = { ...web.deps, email: createSmtpEmail('smtp://127.0.0.1:1', 'test@opengather.localhost', false) };
+    const deps = { ...web.deps, email: createSmtpEmail('smtp://127.0.0.1:1', 'test@cool-events.localhost', false) };
     const status = await getSystemStatus(deps, ANONYMOUS);
     expect(status).toMatchObject({ database: 'ok', email: 'down' });
   });

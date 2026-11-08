@@ -1,4 +1,4 @@
-import type { Job, JobResult, Runtime } from '@opengather/adapters';
+import type { Job, JobResult, Runtime } from '@cool-events/adapters';
 import {
   ACCOUNT_DELETE_JOB,
   AVATAR_JOB,
@@ -14,7 +14,7 @@ import {
   processDeletion,
   processExport,
   type EventEmailKind,
-} from '@opengather/domain';
+} from '@cool-events/domain';
 
 // pg-boss's default worker takes one job per 2 s poll, so a person's sign-in code waited behind every code asked for
 // just before it (20 sign-ins: about 40 s). Fetch in batches and keep fetching while batches come back full; settle

@@ -33,7 +33,7 @@ test('status page shows every service running and a diagnostic email reaches the
   await expect(result).toBeVisible();
   const jobId = (await result.locator('code').textContent())!.trim();
 
-  const message = await waitForMessage(`diagnostic-${jobId}@opengather.invalid`);
-  expect(message.Subject).toBe('OpenGather diagnostic email');
+  const message = await waitForMessage(`diagnostic-${jobId}@cool-events.invalid`);
+  expect(message.Subject).toBe('Cool Events diagnostic email');
   await page.screenshot({ path: 'artifacts/screenshots/system-status-queued-mobile.png', fullPage: true });
 });

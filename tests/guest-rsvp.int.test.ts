@@ -1,8 +1,8 @@
 // AT-AUTH-002 integration: a recipient verifies their email and RSVPs with no password and no app. Intent,
 // moderation and seat allocation stay separate dimensions, and seats are allocated transactionally.
 import { afterAll, describe, expect, it } from 'vitest';
-import { insertEvent, revokeInvitation, sql } from '@opengather/db';
-import { ForbiddenError, loadInvitation, respondToInvitation, sessionActor, type Actor } from '@opengather/domain';
+import { insertEvent, revokeInvitation, sql } from '@cool-events/db';
+import { ForbiddenError, loadInvitation, respondToInvitation, sessionActor, type Actor } from '@cool-events/domain';
 import { client, seedEvent, testRuntime, uniqueEmail, uniqueSlug } from './auth-client.ts';
 
 const rt = testRuntime();

@@ -6,7 +6,7 @@ import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware, getIP, isAPIError } from 'better-auth/api';
 import { emailOTP } from 'better-auth/plugins/email-otp';
-import { normalizeEmail, schema, type Db } from '@opengather/db';
+import { normalizeEmail, schema, type Db } from '@cool-events/db';
 import {
   PRODUCT_NAME,
   claimAccount,
@@ -15,7 +15,7 @@ import {
   resolveSession,
   signInCodeWait,
   type SystemDeps,
-} from '@opengather/domain';
+} from '@cool-events/domain';
 import type { Config } from './config.ts';
 
 const SEND = '/email-otp/send-verification-otp';

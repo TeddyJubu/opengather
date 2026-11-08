@@ -15,7 +15,7 @@ import {
   type InviteResult,
   type PublishResult,
   type SaveResult,
-} from '@opengather/domain';
+} from '@cool-events/domain';
 import { currentActor } from './auth';
 import { runtime } from './runtime';
 

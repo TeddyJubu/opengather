@@ -34,7 +34,7 @@ import {
   finishDeletion,
   openDeletion,
   upsertDisplayPreferences,
-} from '@opengather/db';
+} from '@cool-events/db';
 import type { Actor } from './actor.ts';
 import { EVENT_EMAIL_JOB } from './hosting.ts';
 import { authorize, ForbiddenError, requireAccount } from './policy.ts';
@@ -156,7 +156,7 @@ export async function exportDocument(deps: SystemDeps, userId: string) {
     listOwnedEvents(deps.db, userId),
   ]);
   return {
-    format: 'opengather-export/1',
+    format: 'cool-events-export/1',
     generatedAt: deps.now().toISOString(),
     account: { email: user.email, kind: user.kind, createdAt: user.createdAt.toISOString() },
     profile: profile && {

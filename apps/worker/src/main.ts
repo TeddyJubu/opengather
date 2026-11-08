@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { createRuntime, loadConfig, workerId } from '@opengather/adapters';
-import { WORKER, recordWorkerHeartbeat } from '@opengather/domain';
+import { createRuntime, loadConfig, workerId } from '@cool-events/adapters';
+import { WORKER, recordWorkerHeartbeat } from '@cool-events/domain';
 import { registerJobs } from './jobs.ts';
 
 const HEARTBEAT_MS = 10_000;

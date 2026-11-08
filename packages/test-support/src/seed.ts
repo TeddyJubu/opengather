@@ -85,7 +85,7 @@ export const seed: { readonly users: readonly SeedUser[]; readonly events: reado
     {
       id: USER.lea,
       displayName: 'Léa Dubois',
-      email: 'lea@opengather.test',
+      email: 'lea@cool-events.test',
       phone: null,
       locale: 'fr-FR',
       timeZone: 'Europe/Paris',

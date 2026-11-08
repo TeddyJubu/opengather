@@ -8,8 +8,8 @@ export const PRODUCTION_PORT = 3212;
 // integration test (tests/auth-code.int.test.ts). The resend delay is shortened so a browser test can ask the same
 // address for a second code; the 60 s default is covered there too.
 const env = {
-  OPENGATHER_MODE: 'test',
-  OPENGATHER_ALLOW_TEST_MODE_IN_PRODUCTION_BUILD: '1',
+  COOL_EVENTS_MODE: 'test',
+  COOL_EVENTS_ALLOW_TEST_MODE_IN_PRODUCTION_BUILD: '1',
   DATABASE_URL: E2E_DATABASE_URL,
   SMTP_URL,
   PUBLIC_URL: `http://127.0.0.1:${PORT}`,
@@ -20,11 +20,11 @@ const env = {
 };
 // A second server in real production mode proves diagnostics are denied over HTTP.
 const production = {
-  OPENGATHER_MODE: 'production',
+  COOL_EVENTS_MODE: 'production',
   DATABASE_URL: E2E_DATABASE_URL,
   SMTP_URL,
-  MAIL_FROM: 'OpenGather <no-reply@opengather.localhost>',
-  MAIL_DIAGNOSTIC_TO: 'diagnostics@opengather.localhost',
+  MAIL_FROM: 'Cool Events <no-reply@cool-events.localhost>',
+  MAIL_DIAGNOSTIC_TO: 'diagnostics@cool-events.localhost',
   PUBLIC_URL: `http://127.0.0.1:${PRODUCTION_PORT}`,
   // A throwaway value for this local test server only; production deployments supply their own secret.
   AUTH_SECRET: 'e2e-production-mode-secret-not-a-real-credential',
@@ -46,17 +46,17 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `pnpm db:migrate && pnpm --filter @opengather/web exec next start -H 127.0.0.1 -p ${PORT}`,
+      command: `pnpm db:migrate && pnpm --filter @cool-events/web exec next start -H 127.0.0.1 -p ${PORT}`,
       url: `http://127.0.0.1:${PORT}/api/v1/health`,
       env,
       timeout: 120_000,
     },
     {
-      command: `pnpm --filter @opengather/web exec next start -H 127.0.0.1 -p ${PRODUCTION_PORT}`,
+      command: `pnpm --filter @cool-events/web exec next start -H 127.0.0.1 -p ${PRODUCTION_PORT}`,
       url: `http://127.0.0.1:${PRODUCTION_PORT}/api/v1/health`,
       env: production,
       timeout: 120_000,
     },
-    { command: 'pnpm --filter @opengather/worker start', env, wait: { stdout: /\[worker\] ready/ }, timeout: 120_000 },
+    { command: 'pnpm --filter @cool-events/worker start', env, wait: { stdout: /\[worker\] ready/ }, timeout: 120_000 },
   ],
 });

@@ -1,7 +1,7 @@
 // AT-AUTH-006 integration and authorization: category/channel preferences and per-event mutes on real PostgreSQL, the
 // send-time decision the worker makes, and transactional receipts that no preference or mute can stop.
 import { afterAll, describe, expect, it } from 'vitest';
-import { revokeInvitation, sql } from '@opengather/db';
+import { revokeInvitation, sql } from '@cool-events/db';
 import {
   ForbiddenError,
   WORKER,
@@ -12,7 +12,7 @@ import {
   muteEvent,
   saveNotificationPreferences,
   type Preferences,
-} from '@opengather/domain';
+} from '@cool-events/domain';
 import { client, seedEvent, testRuntime, uniqueEmail, userId } from './auth-client.ts';
 
 const rt = testRuntime();

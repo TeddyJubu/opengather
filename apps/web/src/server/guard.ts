@@ -1,5 +1,5 @@
 import 'server-only';
-import { ForbiddenError } from '@opengather/domain';
+import { ForbiddenError } from '@cool-events/domain';
 
 export type Failure = { status: 'denied' | 'error' };
 

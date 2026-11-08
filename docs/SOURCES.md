@@ -35,18 +35,18 @@ This was README-level research, not a source-code/security audit or a comparativ
 
 ## Representative Partiful feature verification
 
-The previous conversational inventory is the starting brief. This package does not claim to have re-audited 291 help articles, tested every screen, or verified every regional experiment. The coverage matrix describes intended OpenGather scope.
+The previous conversational inventory is the starting brief. This package does not claim to have re-audited 291 help articles, tested every screen, or verified every regional experiment. The coverage matrix describes intended Cool Events scope.
 
 | ID | Official source | Evidence scope |
 |---|---|---|
 | S18 | [Partiful Communities](https://help.partiful.com/en-us/articles/17678095-what-are-partiful-communities) | Full official article retrieved. Confirms persistent groups with posts, announcements, rooms, media, events, members and admin moderation; web and app access. |
 | S19 | [Event settings](https://help.partiful.com/en-us/articles/15525301-what-features-are-available-to-change-in-my-event-settings) | Official search excerpt used for representative settings; not a complete interactive screen audit. |
 | S20 | [Group Reminder](https://help.partiful.com/en-us/articles/15774034-what-is-group-reminder) | Official indexed help result confirms a separate lightweight-plan concept; rollout may vary. |
-| S21 | [Crush](https://help.partiful.com/en-us/articles/15525480-how-does-crush-work) | Official indexed help result supports including mutual-interest functionality as an optional reference feature. OpenGather's safeguards are independent decisions. |
+| S21 | [Crush](https://help.partiful.com/en-us/articles/15525480-how-does-crush-work) | Official indexed help result supports including mutual-interest functionality as an optional reference feature. Cool Events's safeguards are independent decisions. |
 | S22 | [Approval and waitlists](https://help.partiful.com/en-us/articles/15525360-how-can-i-use-guest-approval-and-waitlist-at-the-same-time) | Official indexed help result supports treating approval and capacity as interacting concerns. |
-| S23 | [Waitlist ordering](https://help.partiful.com/en-us/articles/15525364-how-does-the-waitlist-move-my-guests-off-of-the-list) | Official indexed help result describes first-RSVP ordering; OpenGather intentionally specifies eligibility-based FIFO. |
+| S23 | [Waitlist ordering](https://help.partiful.com/en-us/articles/15525364-how-does-the-waitlist-move-my-guests-off-of-the-list) | Official indexed help result describes first-RSVP ordering; Cool Events intentionally specifies eligibility-based FIFO. |
 | S24 | [Partiful Plus](https://help.partiful.com/en-us/articles/17273780-what-is-partiful-plus) | Official indexed help result confirms premium/preview concepts. No commercial quota or subscription price is hard-coded into this specification. |
-| S25 | [Ticketed guest approval](https://help.partiful.com/en-us/articles/17234427-how-do-i-set-up-guest-approval-for-a-ticketed-event) | Official indexed help result supports including the combined workflow; OpenGather chooses approve-then-pay as its default. |
+| S25 | [Ticketed guest approval](https://help.partiful.com/en-us/articles/17234427-how-do-i-set-up-guest-approval-for-a-ticketed-event) | Official indexed help result supports including the combined workflow; Cool Events chooses approve-then-pay as its default. |
 
 ## Research usage rules for implementation
 

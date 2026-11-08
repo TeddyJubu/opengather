@@ -1,4 +1,4 @@
-import { recreateDatabase } from '@opengather/db/migrate';
+import { recreateDatabase } from '@cool-events/db/migrate';
 import { TEST_DATABASE_URL } from './env.ts';
 
 // A fresh database each run proves the committed migrations apply to an empty PostgreSQL.

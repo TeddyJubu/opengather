@@ -1,4 +1,4 @@
-# OpenGather: start here
+# Cool Events: start here
 
 This package specifies a full open-source alternative to the social event product category represented by Partiful. It is designed for implementation with Claude Code across many bounded sessions.
 

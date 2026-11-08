@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
 import sharp from 'sharp';
 import { afterAll, describe, expect, it } from 'vitest';
-import { sql } from '@opengather/db';
+import { sql } from '@cool-events/db';
 import {
   AVATAR_LIMITS,
   ForbiddenError,
@@ -19,10 +19,10 @@ import {
   saveProfile,
   uploadAvatar,
   type Actor,
-} from '@opengather/domain';
+} from '@cool-events/domain';
 import { client, refusedBy, seedEvent, testRuntime, uniqueEmail, userId } from './auth-client.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'opengather-avatar-test-'));
+const root = mkdtempSync(join(tmpdir(), 'cool-events-avatar-test-'));
 const rt = testRuntime({ STORAGE_ROOT: root });
 const c = client(rt);
 afterAll(async () => {

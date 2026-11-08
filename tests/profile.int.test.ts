@@ -1,8 +1,8 @@
 // AT-AUTH-005 integration and authorization: profile editing on real PostgreSQL, validation that keeps the stored
 // profile, account-only access, and contact details that never reach the view other people get.
 import { afterAll, describe, expect, it } from 'vitest';
-import { sql } from '@opengather/db';
-import { ForbiddenError, loadProfile, saveProfile, type Actor, type ProfileForm } from '@opengather/domain';
+import { sql } from '@cool-events/db';
+import { ForbiddenError, loadProfile, saveProfile, type Actor, type ProfileForm } from '@cool-events/domain';
 import { client, refusedBy, seedEvent, testRuntime, uniqueEmail } from './auth-client.ts';
 
 const rt = testRuntime();

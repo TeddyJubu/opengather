@@ -29,7 +29,7 @@ import {
   updateEventFields,
   type EventFields,
   type EventRow,
-} from '@opengather/db';
+} from '@cool-events/db';
 import { mayContact } from './account.ts';
 import type { Actor } from './actor.ts';
 import { PRODUCT_NAME } from './brand.ts';
@@ -473,13 +473,13 @@ export async function deliverEventEmail(
           to: inv.recipientEmail,
           subject: host ? `${host} invited you: ${event.title}` : `You’re invited: ${event.title}`,
           text: `${host ? `${host} invited you` : 'You’re invited'} to ${event.title}.\n\nWhen: ${when(event)}\n\nSee the invitation and respond:\n${link}\n\nYou will confirm this email address with a one-time code. No password or app needed.\n\nSent with ${PRODUCT_NAME}.\n`,
-          messageId: `<invitation-${inv.id}-${stamp}@opengather.invalid>`,
+          messageId: `<invitation-${inv.id}-${stamp}@cool-events.invalid>`,
         }
       : {
           to: inv.recipientEmail,
           subject: `Canceled: ${event.title}`,
           text: `${host ?? 'The host'} canceled ${event.title} (${when(event)}).\n\nYou do not need to do anything.\n\nSent with ${PRODUCT_NAME}.\n`,
-          messageId: `<canceled-${inv.id}-${event.canceledAt?.getTime() ?? stamp}@opengather.invalid>`,
+          messageId: `<canceled-${inv.id}-${event.canceledAt?.getTime() ?? stamp}@cool-events.invalid>`,
         },
   );
   if (kind === 'invitation') await markInvitationEmailed(deps.db, inv.id, deps.now());

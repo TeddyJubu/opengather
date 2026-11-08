@@ -38,7 +38,7 @@ to its host only.
 ## Seeded data (`pnpm demo:seed`)
 
 Invite-only events from before hosting existed, with no host, invited to `nusrat@example.com`, `rafiq@example.org`,
-`maya@example.com` and `lea@opengather.test`:
+`maya@example.com` and `lea@cool-events.test`:
 
 | URL                   | What it shows                                                       |
 | --------------------- | ------------------------------------------------------------------- |

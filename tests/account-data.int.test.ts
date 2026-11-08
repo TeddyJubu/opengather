@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { afterAll, describe, expect, it } from 'vitest';
-import { sql } from '@opengather/db';
+import { sql } from '@cool-events/db';
 import {
   DEFAULT_DISPLAY,
   EXPORT_TTL_MS,
@@ -32,10 +32,10 @@ import {
   uploadAvatar,
   type Actor,
   type Display,
-} from '@opengather/domain';
+} from '@cool-events/domain';
 import { client, seedEvent, testRuntime, uniqueEmail, userId } from './auth-client.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'opengather-account-data-test-'));
+const root = mkdtempSync(join(tmpdir(), 'cool-events-account-data-test-'));
 const rt = testRuntime({ STORAGE_ROOT: root });
 const c = client(rt);
 afterAll(async () => {
@@ -133,7 +133,7 @@ describe('private export (AUTH-008)', () => {
     expect(await exportStatus(rt.deps, me.actor)).toMatchObject({ state: 'ready', id });
 
     const doc = JSON.parse(new TextDecoder().decode((await readExport(rt.deps, me.actor, id))!));
-    expect(doc).toMatchObject({ format: 'opengather-export/1', account: { email: me.email }, blocks: [{ email: blocked }] });
+    expect(doc).toMatchObject({ format: 'cool-events-export/1', account: { email: me.email }, blocks: [{ email: blocked }] });
     expect(JSON.stringify(doc)).not.toContain(blocker.email);
     expect(JSON.stringify(doc)).not.toContain(userId(me.actor));
 

@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
-  transpilePackages: ['@opengather/domain', '@opengather/adapters', '@opengather/db'],
+  transpilePackages: ['@cool-events/domain', '@cool-events/adapters', '@cool-events/db'],
   serverExternalPackages: ['pg', 'pg-boss', 'nodemailer', 'sharp'],
   poweredByHeader: false,
   // Baseline headers on every response (P0-GATE review R7). Script and style sources need per-request nonces for Next's

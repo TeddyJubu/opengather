@@ -1,6 +1,6 @@
 import { hostname } from 'node:os';
 import { PgBoss, fromDrizzle, type SendOptions } from 'pg-boss';
-import { createDb, sql, type Tx } from '@opengather/db';
+import { createDb, sql, type Tx } from '@cool-events/db';
 import {
   ACCOUNT_DELETE_JOB,
   AVATAR_JOB,
@@ -9,7 +9,7 @@ import {
   EXPORT_JOB,
   SIGN_IN_CODE_JOB,
   type SystemDeps,
-} from '@opengather/domain';
+} from '@cool-events/domain';
 import { createAuth, type Auth } from './auth.ts';
 import type { Config } from './config.ts';
 import { createFileStorage, createSharpImages } from './media.ts';

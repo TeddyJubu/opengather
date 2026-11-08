@@ -1,4 +1,4 @@
-import { deleteOtherUserSessions, deleteSession, deleteUserSession, listUserSessions } from '@opengather/db';
+import { deleteOtherUserSessions, deleteSession, deleteUserSession, listUserSessions } from '@cool-events/db';
 import { ANONYMOUS, sessionActor, type Actor } from './actor.ts';
 import { requireAccount } from './policy.ts';
 import type { SystemDeps } from './system.ts';

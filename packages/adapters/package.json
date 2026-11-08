@@ -1,5 +1,5 @@
 {
-  "name": "@opengather/adapters",
+  "name": "@cool-events/adapters",
   "private": true,
   "type": "module",
   "exports": {
@@ -9,8 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@opengather/db": "workspace:*",
-    "@opengather/domain": "workspace:*",
+    "@cool-events/db": "workspace:*",
+    "@cool-events/domain": "workspace:*",
     "better-auth": "1.7.13",
     "nodemailer": "10.2.1",
     "pg-boss": "12.38.0",

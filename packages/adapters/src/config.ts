@@ -2,19 +2,19 @@ import { isIP } from 'node:net';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import { z } from 'zod';
-import { resolveMode } from '@opengather/db';
-import { DEFAULT_AUTH_LIMITS, PRODUCT_NAME, type AuthLimits, type DeploymentMode } from '@opengather/domain';
+import { resolveMode } from '@cool-events/db';
+import { DEFAULT_AUTH_LIMITS, PRODUCT_NAME, type AuthLimits, type DeploymentMode } from '@cool-events/domain';
 
 // Loopback defaults matching infra/compose.yaml, so a clean checkout runs without a .env file.
 const LOCAL = {
-  DATABASE_URL: 'postgres://opengather:opengather@127.0.0.1:55432/opengather',
+  DATABASE_URL: 'postgres://cool_events:cool_events@127.0.0.1:55432/cool_events',
   SMTP_URL: 'smtp://127.0.0.1:51025',
-  MAIL_FROM: `${PRODUCT_NAME} <no-reply@opengather.localhost>`,
-  MAIL_DIAGNOSTIC_TO: 'diagnostics@opengather.localhost',
+  MAIL_FROM: `${PRODUCT_NAME} <no-reply@cool-events.localhost>`,
+  MAIL_DIAGNOSTIC_TO: 'diagnostics@cool-events.localhost',
   MAIL_CAPTURE_UI_URL: 'http://127.0.0.1:58025',
   PUBLIC_URL: 'http://127.0.0.1:3210',
   // Local modes only: production refuses to start without its own AUTH_SECRET.
-  AUTH_SECRET: 'opengather-local-development-secret-do-not-use-in-production',
+  AUTH_SECRET: 'cool-events-local-development-secret-do-not-use-in-production',
 };
 
 const LIMIT_ENV: Record<keyof AuthLimits, string> = {
@@ -81,7 +81,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
         .refine((list) => list.every(isProxyEntry), 'each entry must be an IP address or CIDR range'),
       // Absolute, because the web and worker run from different directories and must find the same files.
       // ponytail: local modes default to a temp directory; production must name durable storage.
-      STORAGE_ROOT: (local ? z.string().min(1).default(join(tmpdir(), 'opengather-media')) : z.string().min(1)).refine(
+      STORAGE_ROOT: (local ? z.string().min(1).default(join(tmpdir(), 'cool-events-media')) : z.string().min(1)).refine(
         isAbsolute,
         'must be an absolute path',
       ),

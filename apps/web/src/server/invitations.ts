@@ -8,7 +8,7 @@ import {
   rsvpLabel,
   type Intent,
   type EventPreview,
-} from '@opengather/domain';
+} from '@cool-events/domain';
 import { currentActor } from './auth';
 import { runtime } from './runtime';
 

@@ -17,7 +17,7 @@ test('system status returns a real 404 in production', async ({ page, request })
 
 test('home page hides the diagnostics link in production', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'OpenGather' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Cool Events' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'System status' })).toHaveCount(0);
 });
 

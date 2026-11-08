@@ -2,9 +2,9 @@
 // brute-forced and wrong-purpose codes are refused without account enumeration. Real Better Auth, PostgreSQL, pg-boss,
 // the real worker handler and Mailpit. No mocks.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { sql } from '@opengather/db';
-import { SIGN_IN_CODE_JOB, WORKER, deliverSignInCode } from '@opengather/domain';
-import { registerJobs, registerSignInCodeJob } from '@opengather/worker/jobs';
+import { sql } from '@cool-events/db';
+import { SIGN_IN_CODE_JOB, WORKER, deliverSignInCode } from '@cool-events/domain';
+import { registerJobs, registerSignInCodeJob } from '@cool-events/worker/jobs';
 import { client, SESSION_COOKIE, testRuntime, uniqueEmail } from './auth-client.ts';
 import { codeIn, messagesTo, waitForMessageTo } from './mailpit.ts';
 

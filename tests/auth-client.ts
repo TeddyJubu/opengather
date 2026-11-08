@@ -1,9 +1,9 @@
 // Integration-test client for the real auth stack: real Better Auth, real PostgreSQL, real HTTP Requests through
 // auth.handler. Codes are read with the same server-side call the delivery worker uses (getVerificationOTP).
 import { randomInt } from 'node:crypto';
-import { authHttp, createRuntime, loadConfig, type Runtime } from '@opengather/adapters';
-import { insertEvent, insertInvitation } from '@opengather/db';
-import { resolveSession, type Actor } from '@opengather/domain';
+import { authHttp, createRuntime, loadConfig, type Runtime } from '@cool-events/adapters';
+import { insertEvent, insertInvitation } from '@cool-events/db';
+import { resolveSession, type Actor } from '@cool-events/domain';
 import { TEST_DATABASE_URL } from './env.ts';
 
 const BASE_URL = 'http://127.0.0.1:3210';
@@ -12,7 +12,7 @@ export const SESSION_COOKIE = 'better-auth.session_token';
 export function testRuntime(env: Record<string, string> = {}): Runtime {
   // A high network budget so suites sharing one fake address do not trip it; the limiter has its own test.
   return createRuntime(
-    loadConfig({ OPENGATHER_MODE: 'test', DATABASE_URL: TEST_DATABASE_URL, AUTH_REQUESTS_PER_IP_PER_MINUTE: '1000', ...env }),
+    loadConfig({ COOL_EVENTS_MODE: 'test', DATABASE_URL: TEST_DATABASE_URL, AUTH_REQUESTS_PER_IP_PER_MINUTE: '1000', ...env }),
     'web',
   );
 }

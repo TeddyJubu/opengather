@@ -1,4 +1,4 @@
-import { findProfile, upsertProfile, type ProfileInput, type ProfileRow } from '@opengather/db';
+import { findProfile, upsertProfile, type ProfileInput, type ProfileRow } from '@cool-events/db';
 import type { Actor } from './actor.ts';
 import { avatarStatus } from './avatar.ts';
 import { requireAccount } from './policy.ts';

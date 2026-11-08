@@ -4,9 +4,9 @@ import { spawnSync } from 'node:child_process';
 import { createServer, type Server, type Socket } from 'node:net';
 import pg from 'pg';
 import { afterAll, describe, expect, it } from 'vitest';
-import { createDb, sql } from '@opengather/db';
-import { migrateDatabase } from '@opengather/db/migrate';
-import { checkHealth } from '@opengather/domain';
+import { createDb, sql } from '@cool-events/db';
+import { migrateDatabase } from '@cool-events/db/migrate';
+import { checkHealth } from '@cool-events/domain';
 import { TEST_DATABASE_URL } from './env.ts';
 
 const admin = new pg.Client({ connectionString: TEST_DATABASE_URL });
@@ -47,21 +47,21 @@ describe('database client resilience', () => {
 
 describe('migrator (R4)', () => {
   it('refuses to create a missing database unless asked', async () => {
-    const missing = TEST_DATABASE_URL.replace(/opengather_test$/, 'opengather_typo_test');
+    const missing = TEST_DATABASE_URL.replace(/cool_events_test$/, 'cool_events_typo_test');
     // Drizzle wraps the driver error; its cause is PostgreSQL's own refusal.
     await expect(migrateDatabase(missing)).rejects.toMatchObject({ cause: { message: expect.stringMatching(/does not exist/) } });
-    const { rowCount } = await admin.query('select 1 from pg_database where datname = $1', ['opengather_typo_test']);
+    const { rowCount } = await admin.query('select 1 from pg_database where datname = $1', ['cool_events_typo_test']);
     expect(rowCount).toBe(0);
   });
 
   // The CLI resolves the mode with loadConfig's rule (resolveMode), so it and the app never disagree about the environment.
   const cli = (name: string, env: Record<string, string>) => {
     const rest = { ...process.env };
-    delete rest.OPENGATHER_MODE; // vitest sets NODE_ENV=test; each case states its own environment
+    delete rest.COOL_EVENTS_MODE; // vitest sets NODE_ENV=test; each case states its own environment
     delete rest.NODE_ENV;
     return spawnSync(process.execPath, ['packages/db/src/migrate-cli.ts'], {
       encoding: 'utf8',
-      env: { ...rest, DATABASE_URL: TEST_DATABASE_URL.replace(/opengather_test$/, name), ...env },
+      env: { ...rest, DATABASE_URL: TEST_DATABASE_URL.replace(/cool_events_test$/, name), ...env },
     });
   };
   const exists = async (name: string) =>
@@ -70,23 +70,23 @@ describe('migrator (R4)', () => {
   it.each([
     ['NODE_ENV=production', { NODE_ENV: 'production' }, /does not exist/],
     [
-      'NODE_ENV=production with OPENGATHER_MODE=development',
-      { NODE_ENV: 'production', OPENGATHER_MODE: 'development' },
+      'NODE_ENV=production with COOL_EVENTS_MODE=development',
+      { NODE_ENV: 'production', COOL_EVENTS_MODE: 'development' },
       /not allowed/,
     ],
   ])('the CLI refuses to create a missing database under %s', async (_label, env, error) => {
-    await admin.query('drop database if exists opengather_cli_prod_test');
-    const r = cli('opengather_cli_prod_test', env);
+    await admin.query('drop database if exists cool_events_cli_prod_test');
+    const r = cli('cool_events_cli_prod_test', env);
     expect(r.status).not.toBe(0);
     expect(r.stderr).toMatch(error);
-    expect(await exists('opengather_cli_prod_test')).toBe(false);
+    expect(await exists('cool_events_cli_prod_test')).toBe(false);
   });
 
-  it('the CLI creates a missing database when OPENGATHER_MODE is unset and NODE_ENV=development', async () => {
-    await admin.query('drop database if exists opengather_cli_dev_test');
-    const r = cli('opengather_cli_dev_test', { NODE_ENV: 'development' });
+  it('the CLI creates a missing database when COOL_EVENTS_MODE is unset and NODE_ENV=development', async () => {
+    await admin.query('drop database if exists cool_events_cli_dev_test');
+    const r = cli('cool_events_cli_dev_test', { NODE_ENV: 'development' });
     expect(r.status, r.stderr).toBe(0);
-    expect(await exists('opengather_cli_dev_test')).toBe(true);
-    await admin.query('drop database opengather_cli_dev_test');
+    expect(await exists('cool_events_cli_dev_test')).toBe(true);
+    await admin.query('drop database cool_events_cli_dev_test');
   });
 });

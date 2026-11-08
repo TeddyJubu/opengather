@@ -1,7 +1,7 @@
 // AT-AUTH-004 integration and authorization: sign out of one or all sessions, enforced by the server on the next
 // request; the guest-session lifetime; no-store auth responses. Real Better Auth, real PostgreSQL, real HTTP Requests.
 import { afterAll, describe, expect, it } from 'vitest';
-import { sql } from '@opengather/db';
+import { sql } from '@cool-events/db';
 import {
   ForbiddenError,
   listSessions,
@@ -9,7 +9,7 @@ import {
   revokeOtherSessions,
   revokeSession,
   type Actor,
-} from '@opengather/domain';
+} from '@cool-events/domain';
 import { client, seedEvent, testRuntime, uniqueEmail } from './auth-client.ts';
 
 const rt = testRuntime();

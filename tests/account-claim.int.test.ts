@@ -1,8 +1,8 @@
 // AT-AUTH-003 integration and authorization: a verified guest creates an account and keeps the participation records
 // of that verified address, with no duplicate attendance and no record of any other person merged in.
 import { afterAll, describe, expect, it } from 'vitest';
-import { sql } from '@opengather/db';
-import { ForbiddenError, claimAccount, listMyInvitations, respondToInvitation, sessionActor } from '@opengather/domain';
+import { sql } from '@cool-events/db';
+import { ForbiddenError, claimAccount, listMyInvitations, respondToInvitation, sessionActor } from '@cool-events/domain';
 import { client, seedEvent, testRuntime, uniqueEmail } from './auth-client.ts';
 
 const rt = testRuntime();

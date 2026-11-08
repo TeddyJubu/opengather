@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { assertPrivateStorage, createFileStorage } from './media.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'opengather-storage-unit-'));
+const root = mkdtempSync(join(tmpdir(), 'cool-events-storage-unit-'));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 const storage = createFileStorage(root);
 const ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
@@ -52,7 +52,7 @@ describe('assertPrivateStorage', () => {
       expect(() => assertPrivateStorage(root, served), root).toThrow(/web-served/);
   });
   it('accepts a root outside them, including a sibling whose name only starts the same', () => {
-    for (const root of ['/var/lib/opengather/media', '/srv/app/public-media', '/srv/app/data'])
+    for (const root of ['/var/lib/cool-events/media', '/srv/app/public-media', '/srv/app/data'])
       expect(() => assertPrivateStorage(root, served), root).not.toThrow();
   });
 });

@@ -1,7 +1,7 @@
 // AT-EVT-001..003, AT-EVT-007, AT-INV-003 unit layer: the pure hosting rules (form validation, publish checks,
 // reopening an event for editing, and parsing invitation recipients).
 import { describe, expect, it } from 'vitest';
-import type { EventRow } from '@opengather/db';
+import type { EventRow } from '@cool-events/db';
 import { EVENT_LIMITS, eventToInput, parseRecipients, publishProblems, validateEvent, type EventInput } from './hosting.ts';
 
 const input = (over: Partial<EventInput> = {}): EventInput => ({

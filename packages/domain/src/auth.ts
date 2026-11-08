@@ -7,7 +7,7 @@ import {
   latestCodeRequest,
   lockCodeRequests,
   promoteToAccount,
-} from '@opengather/db';
+} from '@cool-events/db';
 import type { Actor } from './actor.ts';
 import { PRODUCT_NAME } from './brand.ts';
 import { authorize } from './policy.ts';
@@ -93,7 +93,7 @@ export async function deliverSignInCode(deps: SystemDeps, actor: Actor, requestI
     text:
       `Your sign-in code is ${code}\n\nIt expires in ${minutes} minutes and works once. ` +
       `If you did not ask for it, you can ignore this email; nobody can sign in without the code.\n`,
-    messageId: `<sign-in-code-${requestId}@opengather.invalid>`,
+    messageId: `<sign-in-code-${requestId}@cool-events.invalid>`,
   });
   return 'sent';
 }

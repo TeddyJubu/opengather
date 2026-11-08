@@ -1,5 +1,5 @@
 import 'server-only';
-import { readCappedBody, sameOrigin } from '@opengather/adapters';
+import { readCappedBody, sameOrigin } from '@cool-events/adapters';
 import {
   AVATAR_LIMITS,
   DISPLAY_OPTIONS,
@@ -38,7 +38,7 @@ import {
   type AvatarStatus,
   type SaveProfileResult,
   type UploadAvatarResult,
-} from '@opengather/domain';
+} from '@cool-events/domain';
 import { currentSession } from './auth';
 import { logFailure } from './guard';
 import { runtime } from './runtime';
@@ -117,7 +117,7 @@ export const exportDownloadResponse = async (id: string) =>
   ownerFile(
     await readExport(deps(), await actor(), id),
     'application/json; charset=utf-8',
-    'attachment; filename="opengather-export.json"',
+    'attachment; filename="cool-events-export.json"',
   );
 
 // ---- Avatar (AUTH-005). The upload is a route handler, so the 1 MB server-action body cap stays in place app-wide. ----

@@ -95,12 +95,12 @@ test('an export is prepared by the worker and downloads for its owner only', asy
   await shot(page, '09-data-ready');
   const href = (await link.getAttribute('href'))!;
   const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
-  expect(download.suggestedFilename()).toBe('opengather-export.json');
+  expect(download.suggestedFilename()).toBe('cool-events-export.json');
 
   const res = await page.request.get(href);
   expect(res.headers()['cache-control']).toContain('no-store');
   const doc = await res.json();
-  expect(doc).toMatchObject({ format: 'opengather-export/1', account: { email: me } });
+  expect(doc).toMatchObject({ format: 'cool-events-export/1', account: { email: me } });
 
   // Anyone else, signed in or not, gets a 404 for the same id.
   const stranger = await browser.newContext();

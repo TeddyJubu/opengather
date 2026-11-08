@@ -219,9 +219,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-10-31T21:51:13Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 1",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 1",
           "summary": "Quality check (full pnpm quality:check, including 6 e2e and 4 axe) and Dependency review (no new vulnerabilities, 2 unchanged from main) both succeeded on the pull request.",
-          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41245339700",
+          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41245339700",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41245339700",
           "exit_code": 0,
           "commit": "35109b4"
@@ -240,7 +240,7 @@
           "tests/ci-workflow.unit.test.ts"
         ]
       },
-      "resolved_blocker": "The hosted pull-request run needed a GitHub repository; private repository TeddyJubu/opengather was created and pull request 1 ran CI (run 41245339700)."
+      "resolved_blocker": "The hosted pull-request run needed a GitHub repository; private repository TeddyJubu/cool-events was created and pull request 1 ran CI (run 41245339700)."
     },
     {
       "id": "AT-FND-006",
@@ -328,7 +328,7 @@
       "task_id": "P0-T03",
       "phase": "P0",
       "status": "passed",
-      "acceptance": "Use the OpenGather working name only as a placeholder; record licenses for code, icons, fonts, demo media, and themes; never reuse Partiful branding or scraped user content.",
+      "acceptance": "Use the Cool Events working name only as a placeholder; record licenses for code, icons, fonts, demo media, and themes; never reuse Partiful branding or scraped user content.",
       "required_layers": [
         "unit",
         "integration",
@@ -352,9 +352,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-01T16:13:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 2",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 2",
           "summary": "FND-008 contract tests passed in hosted CI (full pnpm quality:check) on pull request 2 at 01de150.",
-          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41324881321",
+          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41324881321",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41324881321",
           "exit_code": 0,
           "commit": "01de150"
@@ -405,9 +405,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-01T16:13:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 2",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 2",
           "summary": "FND-009 contract tests passed in hosted CI (full pnpm quality:check) on pull request 2 at 01de150.",
-          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41324881321",
+          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41324881321",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41324881321",
           "exit_code": 0,
           "commit": "01de150"
@@ -460,9 +460,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-01T16:13:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 2",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 2",
           "summary": "FND-010 contract tests passed in hosted CI (full pnpm quality:check) on pull request 2 at 01de150.",
-          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41324881321",
+          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41324881321",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41324881321",
           "exit_code": 0,
           "commit": "01de150"
@@ -479,7 +479,7 @@
           "tests/seed-time.int.test.ts"
         ],
         "authorization": {
-          "waived": "Seed data and the manual clock have no runtime actor. The denied path is structural: tests/architecture.unit.test.ts proves lint rejects any shipped module (web, server layer, worker, domain, db, adapters) importing @opengather/test-support."
+          "waived": "Seed data and the manual clock have no runtime actor. The denied path is structural: tests/architecture.unit.test.ts proves lint rejects any shipped module (web, server layer, worker, domain, db, adapters) importing @cool-events/test-support."
         }
       }
     },
@@ -519,9 +519,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-02T17:30:10Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 4",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 4",
           "summary": "AUTH-001 contract tests passed in hosted CI (full pnpm quality:check) on pull request 4 at 5b69866; also green on main at merge commit dbeef1f (run 41426655787).",
-          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41407215496",
+          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41407215496",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41407215496",
           "exit_code": 0,
           "commit": "5b69866"
@@ -583,9 +583,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-02T17:30:10Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 4",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 4",
           "summary": "AUTH-002 contract tests passed in hosted CI (full pnpm quality:check) on pull request 4 at 5b69866; also green on main at merge commit dbeef1f (run 41426655787).",
-          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41407215496",
+          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41407215496",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41407215496",
           "exit_code": 0,
           "commit": "5b69866"
@@ -644,9 +644,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-02T17:30:10Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 4",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 4",
           "summary": "AUTH-003 contract tests passed in hosted CI (full pnpm quality:check) on pull request 4 at 5b69866; also green on main at merge commit dbeef1f (run 41426655787).",
-          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41407215496",
+          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41407215496",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41407215496",
           "exit_code": 0,
           "commit": "5b69866"
@@ -706,9 +706,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-03T13:27:42Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 5",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 5",
           "summary": "AUTH-004 contract tests passed in hosted CI (full pnpm quality:check) on pull request 5 at 2dc4771; also green on main at merge commit 47a27d6 (run 41643584484).",
-          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41546067371",
+          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41546067371",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41546067371",
           "exit_code": 0,
           "commit": "2dc4771"
@@ -772,9 +772,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-03T13:27:42Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 5",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 5",
           "summary": "AUTH-005 contract tests passed in hosted CI (full pnpm quality:check) on pull request 5 at 2dc4771; also green on main at merge commit 47a27d6 (run 41643584484).",
-          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41546067371",
+          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41546067371",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41546067371",
           "exit_code": 0,
           "commit": "2dc4771"
@@ -838,9 +838,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-03T13:27:42Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 5",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 5",
           "summary": "AUTH-006 contract tests passed in hosted CI (full pnpm quality:check) on pull request 5 at 2dc4771; also green on main at merge commit 47a27d6 (run 41643584484).",
-          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41546067371",
+          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41546067371",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41546067371",
           "exit_code": 0,
           "commit": "2dc4771"

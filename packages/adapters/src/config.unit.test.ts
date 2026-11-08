@@ -6,7 +6,7 @@ describe('loadConfig', () => {
   it('runs a clean checkout with loopback defaults and no credentials', () => {
     const c = loadConfig({ NODE_ENV: 'development' });
     expect(c.mode).toBe('development');
-    expect(c.databaseUrl).toBe('postgres://opengather:opengather@127.0.0.1:55432/opengather');
+    expect(c.databaseUrl).toBe('postgres://cool_events:cool_events@127.0.0.1:55432/cool_events');
     expect(c.smtpUrl).toBe('smtp://127.0.0.1:51025');
     expect(c.mailCaptureUiUrl).toBe('http://127.0.0.1:58025');
   });
@@ -22,30 +22,30 @@ describe('loadConfig', () => {
 
   it('requires explicit settings in production and never exposes the capture inbox', () => {
     const c = loadConfig({
-      OPENGATHER_MODE: 'production',
-      DATABASE_URL: 'postgres://app:secret@db:5432/opengather',
+      COOL_EVENTS_MODE: 'production',
+      DATABASE_URL: 'postgres://app:secret@db:5432/cool_events',
       SMTP_URL: 'smtps://mailer:secret@smtp.example.org:465',
       MAIL_FROM: 'Events <events@example.org>',
       MAIL_DIAGNOSTIC_TO: 'ops@example.org',
       MAIL_CAPTURE_UI_URL: 'http://127.0.0.1:58025',
       PUBLIC_URL: 'https://events.example.org',
       AUTH_SECRET: 'x'.repeat(32),
-      STORAGE_ROOT: '/var/lib/opengather/media',
+      STORAGE_ROOT: '/var/lib/cool-events/media',
     });
     expect(c.mode).toBe('production');
-    expect(c.storageRoot).toBe('/var/lib/opengather/media');
+    expect(c.storageRoot).toBe('/var/lib/cool-events/media');
     expect(c.mailCaptureUiUrl).toBeNull();
   });
 
   it('refuses production without its own auth secret and public origin, never falling back to the local secret', () => {
     const prod = {
-      OPENGATHER_MODE: 'production',
-      DATABASE_URL: 'postgres://app:secret@db:5432/opengather',
+      COOL_EVENTS_MODE: 'production',
+      DATABASE_URL: 'postgres://app:secret@db:5432/cool_events',
       SMTP_URL: 'smtps://mailer:secret@smtp.example.org:465',
       MAIL_FROM: 'Events <events@example.org>',
       MAIL_DIAGNOSTIC_TO: 'ops@example.org',
       PUBLIC_URL: 'https://events.example.org',
-      STORAGE_ROOT: '/var/lib/opengather/media',
+      STORAGE_ROOT: '/var/lib/cool-events/media',
     };
     expect(() => loadConfig(prod)).toThrow(/AUTH_SECRET/);
     expect(() => loadConfig({ ...prod, AUTH_SECRET: 'too-short' })).toThrow(/AUTH_SECRET/);
@@ -59,8 +59,8 @@ describe('loadConfig', () => {
 
   it('requires an absolute media directory in production; local modes default to an absolute temp path', () => {
     const prod = {
-      OPENGATHER_MODE: 'production',
-      DATABASE_URL: 'postgres://app:secret@db:5432/opengather',
+      COOL_EVENTS_MODE: 'production',
+      DATABASE_URL: 'postgres://app:secret@db:5432/cool_events',
       SMTP_URL: 'smtps://mailer:secret@smtp.example.org:465',
       MAIL_FROM: 'Events <events@example.org>',
       MAIL_DIAGNOSTIC_TO: 'ops@example.org',
@@ -72,7 +72,7 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...prod, STORAGE_ROOT: 'data/media' })).toThrow(/STORAGE_ROOT/);
     const local = loadConfig({ NODE_ENV: 'development' }).storageRoot;
     expect(isAbsolute(local)).toBe(true);
-    expect(local.endsWith('opengather-media')).toBe(true);
+    expect(local.endsWith('cool-events-media')).toBe(true);
   });
 
   it('trusts forwarded client addresses only from configured proxies', () => {
@@ -106,19 +106,23 @@ describe('loadConfig', () => {
   });
 
   it('refuses development or test mode inside a production Node build', () => {
-    expect(() => loadConfig({ NODE_ENV: 'production', OPENGATHER_MODE: 'development' })).toThrow(/not allowed/);
-    expect(() => loadConfig({ NODE_ENV: 'production', OPENGATHER_MODE: 'test' })).toThrow(/not allowed/);
+    expect(() => loadConfig({ NODE_ENV: 'production', COOL_EVENTS_MODE: 'development' })).toThrow(/not allowed/);
+    expect(() => loadConfig({ NODE_ENV: 'production', COOL_EVENTS_MODE: 'test' })).toThrow(/not allowed/);
     expect(
-      loadConfig({ NODE_ENV: 'production', OPENGATHER_MODE: 'test', OPENGATHER_ALLOW_TEST_MODE_IN_PRODUCTION_BUILD: '1' }).mode,
+      loadConfig({ NODE_ENV: 'production', COOL_EVENTS_MODE: 'test', COOL_EVENTS_ALLOW_TEST_MODE_IN_PRODUCTION_BUILD: '1' }).mode,
     ).toBe('test');
     expect(() =>
-      loadConfig({ NODE_ENV: 'production', OPENGATHER_MODE: 'development', OPENGATHER_ALLOW_TEST_MODE_IN_PRODUCTION_BUILD: '1' }),
+      loadConfig({
+        NODE_ENV: 'production',
+        COOL_EVENTS_MODE: 'development',
+        COOL_EVENTS_ALLOW_TEST_MODE_IN_PRODUCTION_BUILD: '1',
+      }),
     ).toThrow(/not allowed/);
   });
 
   it('rejects malformed values', () => {
     expect(() => loadConfig({ DATABASE_URL: 'mysql://x@y/z' })).toThrow();
     expect(() => loadConfig({ SMTP_URL: 'http://mail' })).toThrow();
-    expect(() => loadConfig({ OPENGATHER_MODE: 'staging' })).toThrow();
+    expect(() => loadConfig({ COOL_EVENTS_MODE: 'staging' })).toThrow();
   });
 });

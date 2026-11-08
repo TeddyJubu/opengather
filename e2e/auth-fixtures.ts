@@ -2,7 +2,7 @@
 // sign-in and axe steps the specs share.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
-import { createDb, insertEvent, insertInvitation } from '@opengather/db';
+import { createDb, insertEvent, insertInvitation } from '@cool-events/db';
 import { E2E_DATABASE_URL } from '../tests/env.ts';
 import { codeIn, messagesTo, poll, textOf } from '../tests/mailpit.ts';
 

@@ -1,5 +1,5 @@
 {
-  "name": "@opengather/worker",
+  "name": "@cool-events/worker",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,8 +8,8 @@
     "start": "node src/main.ts"
   },
   "dependencies": {
-    "@opengather/adapters": "workspace:*",
-    "@opengather/domain": "workspace:*"
+    "@cool-events/adapters": "workspace:*",
+    "@cool-events/domain": "workspace:*"
   },
   "exports": {
     "./jobs": "./src/jobs.ts"

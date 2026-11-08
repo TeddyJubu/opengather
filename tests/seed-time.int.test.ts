@@ -2,9 +2,9 @@
 // domain service across a time threshold without sleeping.
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createRuntime, loadConfig, type Runtime } from '@opengather/adapters';
-import { ANONYMOUS, WORKER, WORKER_STALE_AFTER_MS, getSystemStatus, recordWorkerHeartbeat } from '@opengather/domain';
-import { ManualClock, seed } from '@opengather/test-support';
+import { createRuntime, loadConfig, type Runtime } from '@cool-events/adapters';
+import { ANONYMOUS, WORKER, WORKER_STALE_AFTER_MS, getSystemStatus, recordWorkerHeartbeat } from '@cool-events/domain';
+import { ManualClock, seed } from '@cool-events/test-support';
 import { SMTP_URL, TEST_DATABASE_URL } from './env.ts';
 
 const client = new pg.Client(TEST_DATABASE_URL);
@@ -12,7 +12,7 @@ let rt: Runtime;
 
 beforeAll(async () => {
   await client.connect();
-  rt = createRuntime(loadConfig({ OPENGATHER_MODE: 'test', DATABASE_URL: TEST_DATABASE_URL, SMTP_URL }), 'web');
+  rt = createRuntime(loadConfig({ COOL_EVENTS_MODE: 'test', DATABASE_URL: TEST_DATABASE_URL, SMTP_URL }), 'web');
 });
 
 afterAll(async () => {

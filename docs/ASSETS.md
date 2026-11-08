@@ -1,10 +1,10 @@
 # Identity and asset license record
 
-Recorded 2026-11-01 for P0-T03 (FND-008). `tests/assets.unit.test.ts` fails if a font package or committed media file is missing here, if a code license file appears before the owner decides, if any `.ts`, `.tsx`, `.css`, `.mjs`, `.json` or `.md` file under `apps/` or `packages/` mentions Partiful, or if one of those files spells the product name "OpenGather" outside `packages/domain/src/brand.ts`. Only test files there (`*.unit.test.ts`, `*.int.test.ts`, `*.e2e.ts`, `*.a11y.ts`) may use the name, so a package README or `package.json` must not. Files outside `apps/` and `packages/` (repository docs, root tests and configuration) are not scanned. `e2e/assets.e2e.ts` proves pages load fonts from the app's own origin and nothing from a third party.
+Recorded 2026-11-01 for P0-T03 (FND-008). `tests/assets.unit.test.ts` fails if a font package or committed media file is missing here, if a code license file appears before the owner decides, if any `.ts`, `.tsx`, `.css`, `.mjs`, `.json` or `.md` file under `apps/` or `packages/` mentions Partiful, or if one of those files spells the product name "Cool Events" outside `packages/domain/src/brand.ts`. Only test files there (`*.unit.test.ts`, `*.int.test.ts`, `*.e2e.ts`, `*.a11y.ts`) may use the name, so a package README or `package.json` must not. Files outside `apps/` and `packages/` (repository docs, root tests and configuration) are not scanned. `e2e/assets.e2e.ts` proves pages load fonts from the app's own origin and nothing from a third party.
 
 ## Identity
 
-"OpenGather" is a **working name and a placeholder**, not a trademark claim. The name lives in one constant (`PRODUCT_NAME` in `packages/domain/src/brand.ts`); the footer of every page says it is a working name. Choosing the final name is an owner decision.
+"Cool Events" is a **working name and a placeholder**, not a trademark claim. The name lives in one constant (`PRODUCT_NAME` in `packages/domain/src/brand.ts`); the footer of every page says it is a working name. Choosing the final name is an owner decision.
 
 The visual identity is original: the palette and type choices come from `docs/DESIGN_SPEC.md` baseline tokens. No Partiful name, logo, artwork, layout copy, private API, or scraped guest data is used, and nothing claims affiliation with Partiful.
 

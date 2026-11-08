@@ -2,17 +2,17 @@
 
 ## Current reality (2026-11-05)
 
-Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.github/workflows/ci.yml`) runs `pnpm quality:check` on pushes and pull requests, plus an OSV-Scanner dependency review on pull requests (ADR-020). A clean checkout runs with `pnpm install && pnpm dev` (PostgreSQL + Mailpit in Docker, migrations, web at http://127.0.0.1:3210, worker).
+Private GitHub repository `TeddyJubu/cool-events`, default branch `main`. CI (`.github/workflows/ci.yml`) runs `pnpm quality:check` on pushes and pull requests, plus an OSV-Scanner dependency review on pull requests (ADR-020). A clean checkout runs with `pnpm install && pnpm dev` (PostgreSQL + Mailpit in Docker, migrations, web at http://127.0.0.1:3210, worker).
 
 | Task | Status |
 |---|---|
 | P0-T01 (FND-001..003) | done |
 | P0-T02 (FND-004..007) | done. FND-005 proved by hosted PR run 41245339700. |
-| P0-T03 (FND-008..010) | done. Hosted CI on pull request 2 passed at `01de150` ([run 41324881321](https://github.com/TeddyJubu/opengather/actions/runs/41324881321)). |
-| P1-T01 (AUTH-001..003) | done. Pull request 4 merged to `main` at `dbeef1f` (2026-11-02). Hosted CI passed on the final PR head `5b69866` ([run 41407215496](https://github.com/TeddyJubu/opengather/actions/runs/41407215496)) and on `main` after the merge ([run 41426655787](https://github.com/TeddyJubu/opengather/actions/runs/41426655787)). Better Auth email codes, event-scoped guest sessions, account claim, minimal invitation core (ADR-027). |
-| P1-T02 (AUTH-004..006) | done. Pull request 5 merged to `main` at `47a27d6` (2026-11-03). Hosted CI passed on the final PR head `2dc4771` ([run 41546067371](https://github.com/TeddyJubu/opengather/actions/runs/41546067371)) and on `main` after the merge ([run 41643584484](https://github.com/TeddyJubu/opengather/actions/runs/41643584484)). Sessions (sign out one or everywhere, one-day guest lifetime), profile with a worker-sanitised avatar, notification preferences and per-event mute (ADR-028, ADR-029). |
-| P1-T03 (AUTH-007..010) | done. Pull request 6 merged to `main` at `ffbdfc4` (2026-11-04). Hosted CI passed on the final PR head `fc5b1d1` ([run 41788504822](https://github.com/TeddyJubu/opengather/actions/runs/41788504822)) and on `main` after the merge ([run 41791754662](https://github.com/TeddyJubu/opengather/actions/runs/41791754662)). Blocks, private export and deletion, invitation recovery, display preferences; migration 0004 (ADR-030). `verify:task -- P1-T03` exit 0 on the merged tree. |
-| P1-T04 (EVT-001..003) | done. Pull request 7 merged to `main` at `1da45e3` (2026-11-05). Hosted CI passed on the final PR head `1ae0793` ([run 41817303622](https://github.com/TeddyJubu/opengather/actions/runs/41817303622)) and on `main` after the merge ([run 42057590418](https://github.com/TeddyJubu/opengather/actions/runs/42057590418)). `verify:task -- P1-T04` exit 0 on the merged tree (21 unit, 16 integration, 3 e2e, 4 axe). Autosaving drafts, safe rich description, 120-character titles, IANA-zone times with skipped/repeated hours (ADR-031). |
+| P0-T03 (FND-008..010) | done. Hosted CI on pull request 2 passed at `01de150` ([run 41324881321](https://github.com/TeddyJubu/cool-events/actions/runs/41324881321)). |
+| P1-T01 (AUTH-001..003) | done. Pull request 4 merged to `main` at `dbeef1f` (2026-11-02). Hosted CI passed on the final PR head `5b69866` ([run 41407215496](https://github.com/TeddyJubu/cool-events/actions/runs/41407215496)) and on `main` after the merge ([run 41426655787](https://github.com/TeddyJubu/cool-events/actions/runs/41426655787)). Better Auth email codes, event-scoped guest sessions, account claim, minimal invitation core (ADR-027). |
+| P1-T02 (AUTH-004..006) | done. Pull request 5 merged to `main` at `47a27d6` (2026-11-03). Hosted CI passed on the final PR head `2dc4771` ([run 41546067371](https://github.com/TeddyJubu/cool-events/actions/runs/41546067371)) and on `main` after the merge ([run 41643584484](https://github.com/TeddyJubu/cool-events/actions/runs/41643584484)). Sessions (sign out one or everywhere, one-day guest lifetime), profile with a worker-sanitised avatar, notification preferences and per-event mute (ADR-028, ADR-029). |
+| P1-T03 (AUTH-007..010) | done. Pull request 6 merged to `main` at `ffbdfc4` (2026-11-04). Hosted CI passed on the final PR head `fc5b1d1` ([run 41788504822](https://github.com/TeddyJubu/cool-events/actions/runs/41788504822)) and on `main` after the merge ([run 41791754662](https://github.com/TeddyJubu/cool-events/actions/runs/41791754662)). Blocks, private export and deletion, invitation recovery, display preferences; migration 0004 (ADR-030). `verify:task -- P1-T03` exit 0 on the merged tree. |
+| P1-T04 (EVT-001..003) | done. Pull request 7 merged to `main` at `1da45e3` (2026-11-05). Hosted CI passed on the final PR head `1ae0793` ([run 41817303622](https://github.com/TeddyJubu/cool-events/actions/runs/41817303622)) and on `main` after the merge ([run 42057590418](https://github.com/TeddyJubu/cool-events/actions/runs/42057590418)). `verify:task -- P1-T04` exit 0 on the merged tree (21 unit, 16 integration, 3 e2e, 4 axe). Autosaving drafts, safe rich description, 120-character titles, IANA-zone times with skipped/repeated hours (ADR-031). |
 | P1-T06, P1-T08, P1-T10 (rest of the hosting MVP, ADR-031) | in_progress. Merged to `main` with PR 6. `verify:task -- P1-T06` exit 1: EVT-007 lacks retry-safe creation and event mode, EVT-009 lacks a change-notification preview; EVT-008 covered. P1-T08 lacks EVT-014 archive/delete and full EVT-015 states; P1-T10 lacks mapped unit/authorization coverage for INV-001 and any test that clicks Copy/Share for INV-002 (INV-003 is mapped). Each also waits on its planned dependency (P1-T05, P1-T07, P1-T09). |
 | P0-GATE | done. Every ROADMAP P0 gate item has evidence (`tasks/backlog.json` P0-GATE `gate_items`). Investigations 1, 3 and 4 closed (ADR-025, ADR-024, ADR-023); investigation 5 moved to P1-T05 by owner decision (DECISIONS.md CC-001). Fresh review fixes R1, R2, R4..R7 landed with tests. |
 
@@ -20,9 +20,9 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 
 | Command | Exit | Artifact |
 |---|---|---|
-| Hosted CI, PR 7 head `1ae0793` | 0 | [run 41817303622](https://github.com/TeddyJubu/opengather/actions/runs/41817303622) |
-| Hosted CI, `main` at `1da45e3` (merge of PR 7) | 0 | [run 42057590418](https://github.com/TeddyJubu/opengather/actions/runs/42057590418) |
-| Hosted CI, PR 7 at `54aee71` | cancelled (superseded by `1ae0793`) | [run 41816972437](https://github.com/TeddyJubu/opengather/actions/runs/41816972437) |
+| Hosted CI, PR 7 head `1ae0793` | 0 | [run 41817303622](https://github.com/TeddyJubu/cool-events/actions/runs/41817303622) |
+| Hosted CI, `main` at `1da45e3` (merge of PR 7) | 0 | [run 42057590418](https://github.com/TeddyJubu/cool-events/actions/runs/42057590418) |
+| Hosted CI, PR 7 at `54aee71` | cancelled (superseded by `1ae0793`) | [run 41816972437](https://github.com/TeddyJubu/cool-events/actions/runs/41816972437) |
 | `pnpm verify:task -- P1-T04` on merge commit `1da45e3` | 0 (21 unit, 16 integration, 3 e2e, 4 axe, 0 skipped, no waivers) | artifacts/verify/P1-T04.json, artifacts/hosting/verify-P1-T04-merged.log |
 
 ## Earlier verification (P1-T03 after the PR 6 merge)
@@ -30,9 +30,9 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 | Command | Exit | Artifact |
 |---|---|---|
 | `pnpm verify:task -- P1-T03` on merge commit `ffbdfc4` | 0 (42 unit, 13 integration, 5 e2e, 8 axe, 0 skipped, no waivers) | artifacts/verify/P1-T03.json, artifacts/p1-t03/verify-merged.log |
-| Hosted CI, PR 6 head `fc5b1d1` | 0 | [run 41788504822](https://github.com/TeddyJubu/opengather/actions/runs/41788504822) |
-| Hosted CI, `main` at `ffbdfc4` | 0 | [run 41791754662](https://github.com/TeddyJubu/opengather/actions/runs/41791754662) |
-| Hosted CI, PR 6 at `0927c77` | 1 (one axe test's locator also matched Next's route announcer; test fixed in `fc5b1d1`) | [run 41786677519](https://github.com/TeddyJubu/opengather/actions/runs/41786677519) |
+| Hosted CI, PR 6 head `fc5b1d1` | 0 | [run 41788504822](https://github.com/TeddyJubu/cool-events/actions/runs/41788504822) |
+| Hosted CI, `main` at `ffbdfc4` | 0 | [run 41791754662](https://github.com/TeddyJubu/cool-events/actions/runs/41791754662) |
+| Hosted CI, PR 6 at `0927c77` | 1 (one axe test's locator also matched Next's route announcer; test fixed in `fc5b1d1`) | [run 41786677519](https://github.com/TeddyJubu/cool-events/actions/runs/41786677519) |
 | `pnpm quality:check` locally after the review fixes (runs 5 and 6) | 1 (e2e timeouts with host load average about 30; unit and integration passed; recorded in tasks/backlog.json) | artifacts/hosting/quality-check-5.log, -6.log |
 
 ## Earlier verification (P1-T03, working tree on top of `fa1b3ab`)
@@ -54,7 +54,7 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 | `pnpm verify:task -- P1-T02` run 1 | 1 (4 browser sign-in waits timed out at load 30-42; rerun unchanged at load 11 passed) | artifacts/p1-t02/verify-P1-T02.log |
 | `pnpm verify:task -- P1-T02` run 3 | 1 (ECONNRESET after an upload refused before its body was read; fixed with `Connection: close`) | artifacts/p1-t02/verify-final.log |
 | `pnpm quality:check` run 5 | 1 (the P1-T01 intermittent: delivery job `created`, `started_on` null, never fetched in 20 s; no pg-boss error logged) | artifacts/p1-t02/quality-final2.log |
-| Hosted CI on PR 5 at `b5424e1` ([run 41540889137](https://github.com/TeddyJubu/opengather/actions/runs/41540889137)) | 1 (2 sign-in mail waits: a FIFO backlog of delivery jobs behind a one-job-per-2 s worker; reproduced with `--no-cache` file order, fixed with burst fetching, see Known limits) | run log |
+| Hosted CI on PR 5 at `b5424e1` ([run 41540889137](https://github.com/TeddyJubu/cool-events/actions/runs/41540889137)) | 1 (2 sign-in mail waits: a FIFO backlog of delivery jobs behind a one-job-per-2 s worker; reproduced with `--no-cache` file order, fixed with burst fetching, see Known limits) | run log |
 | `pnpm verify:task -- P1-T02` run after the PR 5 fixes | 1 (a two-device test shared one network, so the 8 s resend delay ate its 30 s budget; the second device now uses its own network) | artifacts/p1-t02/verify-pr5-fix.log |
 | `pnpm verify:task -- P1-T02` final | 0 (47 unit, 52 integration, 9 e2e, 8 axe, 0 skipped, no waivers) | artifacts/verify/P1-T02.json, artifacts/p1-t02/verify-pr5-fix2.log |
 | `pnpm quality:check` final | 0 (222 unit, 165 integration, 46 e2e, 24 axe; prod audit clean) | artifacts/p1-t02/quality-pr5-fix2.log |
@@ -87,7 +87,7 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 - Production needs `AUTH_TRUSTED_PROXIES` when the reverse proxy appends `X-Forwarded-For`; otherwise every client shares one budget (docs/OPERATIONS.md).
 - `pnpm-workspace.yaml` overrides `better-auth>drizzle-kit` to `-` (a CLI-only optional peer). Re-check it on each better-auth upgrade.
 - Resolved in P1-T02 (ADR-029): the P1-T01 intermittent where `tests/auth-code.int.test.ts`'s first mail waits timed out with the job `created` and never fetched. Cause: a FIFO backlog. Integration files that sign many people in without a worker (now including the P1-T02 suites) leave delivery jobs queued; pg-boss's default worker takes one job per 2 s poll, so the test's job sat behind about 20 others (about 40 s). Reproduced deterministically by running `tests/avatar.int.test.ts` then `tests/auth-code.int.test.ts` with `--no-cache` (CI's size order), fixed by burst fetching with per-job settlement in `apps/worker/src/jobs.ts`, and pinned by two tests in `tests/auth-code.int.test.ts` (a 20-job burst drains in under 5 s; a failed job is retried alone). Two other hypotheses (pg-boss's NOTIFY backstop; cross-queue serialisation) were tested and ruled out first (`artifacts/p1-t02/experiment-cross-queue.txt`).
-- Anyone who ran this branch before migration 0001 was regenerated must reset the local `opengather_e2e` database (`recreateDatabase`); CI starts fresh.
+- Anyone who ran this branch before migration 0001 was regenerated must reset the local `cool_events_e2e` database (`recreateDatabase`); CI starts fresh.
 - The FND-003 lint boundary is pattern-based; dynamic `import()` built from a string is a code-review concern.
 - `/system`'s static loading shell ships in the 404 payload. The source is public and no status data leaks; the e2e test asserts that.
 - Layer waivers live in `tasks/test-contracts.json` (`layer_coverage`). Reviewers should challenge them. Current waivers: AT-FND-002 authorization, AT-FND-006 integration and authorization, AT-FND-007 unit and authorization.
