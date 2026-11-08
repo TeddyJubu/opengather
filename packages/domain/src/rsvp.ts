@@ -123,7 +123,7 @@ export async function loadInvitation(deps: SystemDeps, actor: Actor, slug: strin
   if (!isHost && p?.moderation === 'removed') return { state: 'denied', email: actor.email, reason: 'removed' };
   if (!isHost && (invitation?.revokedAt || (!open && !invitation)))
     return { state: 'denied', email: actor.email, reason: 'not_invited' };
-  const admitted = p?.intent === 'going' && p.allocation === 'confirmed' && ADMITTED.includes(p.moderation);
+  const admitted = rsvpLabel(p) === 'Confirmed';
   return {
     state: 'invited',
     email: actor.email,

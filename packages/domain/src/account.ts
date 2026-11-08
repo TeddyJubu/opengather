@@ -94,25 +94,22 @@ export const DISPLAY_OPTIONS = {
 } as const;
 export type Display = { [K in keyof typeof DISPLAY_OPTIONS]: (typeof DISPLAY_OPTIONS)[K][number] };
 export const DEFAULT_DISPLAY: Display = { theme: 'system', motion: 'system', contrast: 'system' };
+// Field by field, so nothing else on the row or the request rides along.
+const pickDisplay = (d: { theme: string; motion: string; contrast: string }) =>
+  ({ theme: d.theme, motion: d.motion, contrast: d.contrast }) as Display;
 
 /** Anyone without an account follows the operating system: nothing is stored for a guest or a visitor. */
 export async function displayFor(deps: SystemDeps, actor: Actor): Promise<Display> {
   if (actor.kind !== 'account') return DEFAULT_DISPLAY;
   const row = await findDisplayPreferences(deps.db, actor.userId);
-  return row ? ({ theme: row.theme, motion: row.motion, contrast: row.contrast } as Display) : DEFAULT_DISPLAY;
+  return row ? pickDisplay(row) : DEFAULT_DISPLAY;
 }
 
 export async function saveDisplay(deps: SystemDeps, actor: Actor, d: Display): Promise<Display> {
   const { userId } = requireAccount(actor, deps.mode);
   for (const k of Object.keys(DISPLAY_OPTIONS) as (keyof Display)[])
     if (!(DISPLAY_OPTIONS[k] as readonly string[]).includes(d[k])) throw new TypeError(`Unknown ${k} preference`);
-  const row = await upsertDisplayPreferences(
-    deps.db,
-    userId,
-    { theme: d.theme, motion: d.motion, contrast: d.contrast },
-    deps.now(),
-  );
-  return { theme: row.theme, motion: row.motion, contrast: row.contrast } as Display;
+  return pickDisplay(await upsertDisplayPreferences(deps.db, userId, pickDisplay(d), deps.now()));
 }
 
 // ---- Export (AUTH-008) ----
@@ -191,7 +188,7 @@ export async function exportDocument(deps: SystemDeps, userId: string) {
       timeZone: e.timeZone,
     })),
     blocks: blocks.map((b) => ({ email: b.email, createdAt: b.createdAt.toISOString() })),
-    display: display ? { theme: display.theme, motion: display.motion, contrast: display.contrast } : DEFAULT_DISPLAY,
+    display: display ? pickDisplay(display) : DEFAULT_DISPLAY,
     // Nothing exists yet; named so the format already has the place (PAY, TKT).
     payments: [],
   };

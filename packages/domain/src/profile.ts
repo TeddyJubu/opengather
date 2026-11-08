@@ -115,7 +115,6 @@ export function validateProfile(
     errors.socialLinks = 'The same link is listed twice.';
     invalidLinks = repeats.map((e) => e.i);
   }
-  const socialLinks = entries.map((e) => e.url);
 
   if (Object.keys(errors).length) return { ok: false, errors, invalidLinks };
   return {
@@ -126,7 +125,8 @@ export function validateProfile(
       birthdayMonth,
       birthdayDay,
       birthdayVisible: birthdayMonth !== null && f.birthdayVisible,
-      socialLinks: socialLinks as string[],
+      // Every entry is a valid URL here: a null one set an error above.
+      socialLinks: entries.map((e) => e.url!),
     },
   };
 }
