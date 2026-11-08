@@ -11,6 +11,12 @@ describe('loadConfig', () => {
     expect(c.mailCaptureUiUrl).toBe('http://127.0.0.1:58025');
   });
 
+  it('leaves the demo accounts off unless a 6-digit DEMO_SIGN_IN_CODE is set', () => {
+    expect(loadConfig({ NODE_ENV: 'development' }).demoSignInCode).toBeNull();
+    expect(loadConfig({ NODE_ENV: 'development', DEMO_SIGN_IN_CODE: '402817' }).demoSignInCode).toBe('402817');
+    expect(() => loadConfig({ NODE_ENV: 'development', DEMO_SIGN_IN_CODE: '1234' })).toThrow(/6 digits/);
+  });
+
   it('treats an unset mode under a production Node build as production', () => {
     expect(() => loadConfig({ NODE_ENV: 'production' })).toThrow(/DATABASE_URL/);
   });

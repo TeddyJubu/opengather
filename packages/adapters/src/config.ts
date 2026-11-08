@@ -44,6 +44,8 @@ export interface Config {
   trustedProxies: string[];
   /** Private media directory (absolute, outside the public web root), shared by the web and worker processes. */
   storageRoot: string;
+  /** A fixed sign-in code for the DEMO_ACCOUNTS addresses only, or null (the default) to treat them like anyone else. */
+  demoSignInCode: string | null;
 }
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
@@ -85,6 +87,12 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
         isAbsolute,
         'must be an absolute path',
       ),
+      // Owner opt-in, any mode. Six digits because that is what the sign-in form accepts; the usual attempt and resend
+      // budgets still apply to it. Leave unset to turn the demo accounts off.
+      DEMO_SIGN_IN_CODE: z
+        .string()
+        .regex(/^\d{6}$/, 'must be 6 digits')
+        .optional(),
     })
     .parse(env);
   const limit = z.coerce.number().int().positive();
@@ -103,6 +111,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     authLimits,
     trustedProxies: e.AUTH_TRUSTED_PROXIES,
     storageRoot: e.STORAGE_ROOT,
+    demoSignInCode: e.DEMO_SIGN_IN_CODE ?? null,
   };
 }
 

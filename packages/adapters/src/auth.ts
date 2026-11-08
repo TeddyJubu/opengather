@@ -8,6 +8,7 @@ import { APIError, createAuthMiddleware, getIP, isAPIError } from 'better-auth/a
 import { emailOTP } from 'better-auth/plugins/email-otp';
 import { normalizeEmail, schema, type Db } from '@cool-events/db';
 import {
+  DEMO_ACCOUNTS,
   PRODUCT_NAME,
   claimAccount,
   guestScopeFor,
@@ -23,6 +24,7 @@ const SEND = '/email-otp/send-verification-otp';
 // (update-user, change-email, delete-user, reset-password, check-verification-otp...) stays closed until listed here.
 const PUBLIC_PATHS = new Set(['/get-session', '/sign-out', '/sign-in/email-otp', SEND]);
 export const NO_INVITATION = 'NO_INVITATION';
+const DEMO_EMAILS = new Set<string>(DEMO_ACCOUNTS.map((a) => a.email));
 const tooSoon = (wait: number) =>
   new APIError(
     'TOO_MANY_REQUESTS',
@@ -79,6 +81,12 @@ function authOptions(config: Config, deps: SystemDeps, db: Db) {
         storeOTP: 'encrypted',
         // A resend repeats the live code instead of replacing it, so asking again cannot burn someone else's code.
         resendStrategy: 'reuse',
+        // The owner's demo accounts (DEMO_SIGN_IN_CODE): the same code every time, stored and checked like any other.
+        // Returning undefined keeps the library's random code for everyone else.
+        generateOTP: ({ email, type }) =>
+          config.demoSignInCode && type === 'sign-in' && DEMO_EMAILS.has(normalizeEmail(email))
+            ? config.demoSignInCode
+            : undefined,
         rateLimit: { window: 60, max: limits.requestsPerIpPerMinute },
         // Delivery runs from hooks.after through the outbox; here the plugin would swallow a failure as success.
         async sendVerificationOTP() {},

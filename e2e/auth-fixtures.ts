@@ -71,6 +71,9 @@ export const A11Y_VIEWPORTS = [
 
 /** Asserts axe finds no WCAG 2.2 AA violation on the page; `state` names the screen in the failure. */
 export async function noViolations(page: Page, state?: string) {
+  // A server action's refresh briefly swaps the streamed <title>; scan the settled page, not that gap. A page that never
+  // gets a title still fails here.
+  await expect(page).toHaveTitle(/\S/);
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
