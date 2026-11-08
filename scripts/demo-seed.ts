@@ -2,12 +2,12 @@
 // invitation, RSVP, settings, recovery and data screens locally. Idempotent. Codes arrive in Mailpit, never real mail.
 // ponytail: no host UI exists yet (EVT-*), so every seed user is invited to every event; P1-T04 replaces this with real
 // seed rows and hosts.
-import { createDb, findEventBySlug, insertEvent, insertInvitation } from '@opengather/db';
-import { seed } from '@opengather/test-support';
+import { createDb, findEventBySlug, insertEvent, insertInvitation } from '@cool-events/db';
+import { seed } from '@cool-events/test-support';
 
-const url = process.env.DATABASE_URL ?? 'postgres://opengather:opengather@127.0.0.1:55432/opengather';
+const url = process.env.DATABASE_URL ?? 'postgres://cool_events:cool_events@127.0.0.1:55432/cool_events';
 // Loopback alone is not enough: a self-hosted production database is often on 127.0.0.1 too.
-if (process.env.OPENGATHER_MODE === 'production' || process.env.NODE_ENV === 'production')
+if (process.env.COOL_EVENTS_MODE === 'production' || process.env.NODE_ENV === 'production')
   throw new Error('demo:seed never runs in production mode');
 if (!['127.0.0.1', 'localhost', '[::1]'].includes(new URL(url).hostname))
   throw new Error('demo:seed only runs against a local database');

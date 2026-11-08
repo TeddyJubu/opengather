@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import type { EmailPort } from '@opengather/domain';
+import type { EmailPort } from '@cool-events/domain';
 
 export function createSmtpEmail(smtpUrl: string, from: string, requireTLS: boolean): EmailPort {
   const u = new URL(smtpUrl);

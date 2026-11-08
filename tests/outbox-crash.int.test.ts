@@ -3,12 +3,12 @@
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createRuntime, loadConfig, type Runtime } from '@opengather/adapters';
-import { sql } from '@opengather/db';
+import { createRuntime, loadConfig, type Runtime } from '@cool-events/adapters';
+import { sql } from '@cool-events/db';
 import { QUEUE, QUEUE_OPTIONS, confirmOrder, createSpikeTables, placeOrder } from './fixtures/outbox/spike.ts';
 import { TEST_DATABASE_URL } from './env.ts';
 
-const env = { OPENGATHER_MODE: 'test', DATABASE_URL: TEST_DATABASE_URL };
+const env = { COOL_EVENTS_MODE: 'test', DATABASE_URL: TEST_DATABASE_URL };
 let rt: Runtime;
 
 const count = async (table: 'spike_orders' | 'spike_attempts' | 'spike_effects', orderId: string) => {

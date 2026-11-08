@@ -328,7 +328,7 @@
       "task_id": "P0-T03",
       "phase": "P0",
       "status": "passed",
-      "acceptance": "Use the OpenGather working name only as a placeholder; record licenses for code, icons, fonts, demo media, and themes; never reuse Partiful branding or scraped user content.",
+      "acceptance": "Use the Cool Events working name only as a placeholder; record licenses for code, icons, fonts, demo media, and themes; never reuse Partiful branding or scraped user content.",
       "required_layers": [
         "unit",
         "integration",
@@ -479,7 +479,7 @@
           "tests/seed-time.int.test.ts"
         ],
         "authorization": {
-          "waived": "Seed data and the manual clock have no runtime actor. The denied path is structural: tests/architecture.unit.test.ts proves lint rejects any shipped module (web, server layer, worker, domain, db, adapters) importing @opengather/test-support."
+          "waived": "Seed data and the manual clock have no runtime actor. The denied path is structural: tests/architecture.unit.test.ts proves lint rejects any shipped module (web, server layer, worker, domain, db, adapters) importing @cool-events/test-support."
         }
       }
     },

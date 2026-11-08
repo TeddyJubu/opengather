@@ -62,7 +62,7 @@ describe('original identity', () => {
   });
 
   it('spells the placeholder product name in exactly one module', () => {
-    const literal = sourceFiles.filter((p) => !TEST_FILE.test(p) && read(p).includes('OpenGather'));
+    const literal = sourceFiles.filter((p) => !TEST_FILE.test(p) && read(p).includes('Cool Events'));
     expect(literal).toEqual(['packages/domain/src/brand.ts']);
     expect(read('packages/domain/src/brand.ts')).toMatch(/working name/i);
   });

@@ -6,7 +6,7 @@
 // exists yet; the task that adds one must also add a domain-level guard that refuses these numbers outside production
 // (adapters cannot import this test-only package). FIXTURE_PHONE_NUMBERS below is the list to copy into that guard.
 
-export interface SeedUser {
+interface SeedUser {
   id: string;
   displayName: string;
   email: string;
@@ -16,7 +16,7 @@ export interface SeedUser {
   timeZone: string;
 }
 
-export interface SeedEvent {
+interface SeedEvent {
   id: string;
   hostId: string;
   title: string;
@@ -30,7 +30,7 @@ export interface SeedEvent {
   localEnd: string;
 }
 
-export interface PhoneFixture {
+interface PhoneFixture {
   input: string;
   /** Expected E.164 result, or null when a normaliser must reject the input. */
   e164: string | null;
@@ -85,7 +85,7 @@ export const seed: { readonly users: readonly SeedUser[]; readonly events: reado
     {
       id: USER.lea,
       displayName: 'Léa Dubois',
-      email: 'lea@opengather.test',
+      email: 'lea@cool-events.test',
       phone: null,
       locale: 'fr-FR',
       timeZone: 'Europe/Paris',

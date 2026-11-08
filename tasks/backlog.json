@@ -142,7 +142,7 @@
         "findings": [
           {
             "severity": "important",
-            "finding": "A production deploy copying .env.example (OPENGATHER_MODE=development) would expose diagnostics; an explicit mode overrode NODE_ENV=production.",
+            "finding": "A production deploy copying .env.example (COOL_EVENTS_MODE=development) would expose diagnostics; an explicit mode overrode NODE_ENV=production.",
             "resolution": "loadConfig refuses non-production modes under NODE_ENV=production (test mode only with an explicit e2e opt-out); .env.example is now a production template; unit tests added."
           },
           {
@@ -377,7 +377,7 @@
       "acceptance": [
         {
           "feature_id": "FND-008",
-          "criterion": "Use the OpenGather working name only as a placeholder; record licenses for code, icons, fonts, demo media, and themes; never reuse Partiful branding or scraped user content.",
+          "criterion": "Use the Cool Events working name only as a placeholder; record licenses for code, icons, fonts, demo media, and themes; never reuse Partiful branding or scraped user content.",
           "test_contract_id": "AT-FND-008"
         },
         {
@@ -751,7 +751,7 @@
           "kind": "command",
           "recorded_at": "2026-11-02T03:50:00Z",
           "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
-          "summary": "Migrate CLI negative control: with the HEAD migrate-cli (OPENGATHER_MODE only), the new CLI tests fail 2 of 6 (it created a missing database under NODE_ENV=production with OPENGATHER_MODE=development, and refused to create one under NODE_ENV=development). Restored; the stray database was dropped.",
+          "summary": "Migrate CLI negative control: with the HEAD migrate-cli (COOL_EVENTS_MODE only), the new CLI tests fail 2 of 6 (it created a missing database under NODE_ENV=production with COOL_EVENTS_MODE=development, and refused to create one under NODE_ENV=development). Restored; the stray database was dropped.",
           "artifact_path": "artifacts/p0-gate/migrate-cli-negative-control.log",
           "command": "pnpm exec vitest run tests/db-resilience.int.test.ts (HEAD migrate-cli.ts)",
           "exit_code": 1,
@@ -819,7 +819,7 @@
           },
           {
             "severity": "important",
-            "finding": "R2: an unset OPENGATHER_MODE with no NODE_ENV (a bare `node src/main.ts`) resolved to development: loopback fallbacks, no requireTLS, diagnostics authorised.",
+            "finding": "R2: an unset COOL_EVENTS_MODE with no NODE_ENV (a bare `node src/main.ts`) resolved to development: loopback fallbacks, no requireTLS, diagnostics authorised.",
             "resolution": "Unset mode is production unless NODE_ENV is development or test; the worker dev script sets NODE_ENV=development; ADR-017 amended; unit test added."
           },
           {
@@ -879,8 +879,8 @@
           },
           {
             "severity": "moderate",
-            "finding": "cubic 4436805272/4436805276: the migrate CLI resolved the mode from OPENGATHER_MODE alone, disagreeing with loadConfig and skipping the NODE_ENV=production guard.",
-            "resolution": "resolveMode moved to @opengather/db (the lowest shared package) and used by both loadConfig and the CLI; CLI tests for NODE_ENV=production (no create), production+development (refused) and development (create); negative control fails 2."
+            "finding": "cubic 4436805272/4436805276: the migrate CLI resolved the mode from COOL_EVENTS_MODE alone, disagreeing with loadConfig and skipping the NODE_ENV=production guard.",
+            "resolution": "resolveMode moved to @cool-events/db (the lowest shared package) and used by both loadConfig and the CLI; CLI tests for NODE_ENV=production (no create), production+development (refused) and development (create); negative control fails 2."
           },
           {
             "severity": "moderate",

@@ -1,20 +1,9 @@
 // AT-AUTH-001..003 visual accessibility: axe WCAG 2.2 AA on every auth and invitation state, including the account
 // claim and the not-invited refusal, light and dark, at a 375 px phone width and on desktop.
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
-import { codeFor, email, seedInvitation } from './auth-fixtures.ts';
+import { expect, test } from '@playwright/test';
+import { A11Y_VIEWPORTS, codeFor, email, noViolations, openInvitation, seedInvitation } from './auth-fixtures.ts';
 
-async function noViolations(page: Page, state: string) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(violations.map((v) => `${state} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
-}
-
-for (const viewport of [
-  { width: 375, height: 812 },
-  { width: 1440, height: 1000 },
-]) {
+for (const viewport of A11Y_VIEWPORTS) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`invitation, RSVP and account states pass axe (${colorScheme}, ${viewport.width} px)`, async ({ page }) => {
       await page.setViewportSize(viewport);
@@ -71,11 +60,7 @@ for (const viewport of [
       await page.emulateMedia({ colorScheme });
       const stranger = email('a11y-stranger');
       const slug = await seedInvitation({ title: 'Closed', invite: [email('invitee')] });
-      await page.goto(`/e/${slug}`);
-      await page.getByLabel('The email address this invitation was sent to').fill(stranger);
-      await page.getByRole('button', { name: 'Email me a code' }).click();
-      await page.getByLabel('6-digit code').fill(await codeFor(stranger));
-      await page.getByRole('button', { name: 'Confirm and open invitation' }).click();
+      await openInvitation(page, slug, stranger);
       // Filtered by text: Next's route announcer is also an (empty) alert once a client navigation has happened.
       await expect(page.getByRole('alert').filter({ hasText: 'We could not find an invitation for' })).toBeVisible();
       await noViolations(page, 'denied');

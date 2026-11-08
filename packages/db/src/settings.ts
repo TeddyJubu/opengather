@@ -1,8 +1,7 @@
 import { and, desc, eq, isNull, ne, sql } from 'drizzle-orm';
-import type { Db, Tx } from './client.ts';
+import type { Q } from './client.ts';
 import { authSessions, eventMutes, events, invitations, notificationPreferences, profiles } from './schema.ts';
 
-type Q = Db | Tx;
 export type ProfileRow = typeof profiles.$inferSelect;
 // The avatar is not profile input: only the avatar worker and "remove photo" set it, so a profile save never can.
 export type ProfileInput = Omit<ProfileRow, 'userId' | 'updatedAt' | 'avatarAssetId'>;

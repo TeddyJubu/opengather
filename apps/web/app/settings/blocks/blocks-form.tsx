@@ -1,9 +1,9 @@
 'use client';
 
 import { useId, useState, type FormEvent } from 'react';
+import { failure, OFFLINE, Status, unreachable, type Message } from '@/ui/form-status';
 import { Button, TextField } from '@/ui/primitives';
 import { blockAction, unblockAction } from '../actions';
-import { DENIED, OFFLINE, UNREACHABLE, unreachable, type Message } from '../form-messages';
 
 export function BlocksForm({ initial }: { initial: string[] }) {
   const id = useId();
@@ -30,10 +30,7 @@ export function BlocksForm({ initial }: { initial: string[] }) {
     setMessage(null);
     if (r.status === 'invalid') return setError('Enter a valid email address, like name@example.com.');
     if (r.status === 'self') return setError('That is your own address.');
-    setMessage({
-      tone: 'error',
-      text: r.status === 'denied' ? DENIED : r.status === 'error' ? 'Nothing was blocked. Try again.' : UNREACHABLE,
-    });
+    setMessage(failure(r.status, 'Nothing was blocked. Try again.'));
   }
 
   async function unblock(address: string) {
@@ -46,10 +43,7 @@ export function BlocksForm({ initial }: { initial: string[] }) {
       setList((l) => l.filter((x) => x !== address));
       return setMessage({ tone: 'ok', text: `${address} is no longer blocked.` });
     }
-    setMessage({
-      tone: 'error',
-      text: r.status === 'denied' ? DENIED : r.status === 'error' ? 'Nothing was changed. Try again.' : UNREACHABLE,
-    });
+    setMessage(failure(r.status, 'Nothing was changed. Try again.'));
   }
 
   return (
@@ -71,9 +65,7 @@ export function BlocksForm({ initial }: { initial: string[] }) {
           </Button>
         </div>
       </form>
-      <p role="status" className={`mt-2 min-h-6 ${message?.tone === 'error' ? 'font-semibold text-danger' : ''}`}>
-        {message?.text}
-      </p>
+      <Status message={message} className="mt-2" />
       <h2 className="mt-6 text-xl font-semibold">Blocked</h2>
       {list.length === 0 ? (
         <p className="mt-3">You have not blocked anyone.</p>

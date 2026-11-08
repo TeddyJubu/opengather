@@ -6,7 +6,7 @@ import {
   listNotificationPreferences,
   setEventMute,
   setNotificationPreferences,
-} from '@opengather/db';
+} from '@cool-events/db';
 import type { Actor } from './actor.ts';
 import { authorize, ForbiddenError, requireAccount } from './policy.ts';
 import type { SystemDeps } from './system.ts';

@@ -23,12 +23,14 @@
 | P1-T08 | EVT-013 (EVT-014, EVT-015 partial) | in_progress | Idempotent cancel that closes answers and emails Going/Maybe guests; draft delete; host dashboard. No archive/delete. |
 | P1-T10 | INV-001, INV-002, INV-003 | in_progress | Unguessable share links, copy and Web Share, previewed email invitations through the worker with send-time block checks. |
 
+- 2026-11-08: renamed OpenGather to Cool Events and simplified the codebase (branch `cool-events`); requirement statuses unchanged. See tasks/HANDOFF.md.
+
 ## What exists and runs
 
 - pnpm workspace: `apps/web` (Next.js 16), `apps/worker` (pg-boss on Node 26), `packages/{domain,db,adapters,test-support}`, and `infra/compose.yaml` (PostgreSQL 18.6 + Mailpit, digest-pinned, loopback only).
 - Design-system foundation (FND-009): Tailwind 4 semantic tokens in light and dark (contrast-tested), self-hosted OFL fonts (Inter, Fraunces), primitives in `apps/web/src/ui` (Button with Radix Slot, TextField, ErrorSummary, Skeleton, AppNav), and a responsive app shell with skip link. A development-only `/design` style guide shows them; production returns 404.
 - Identity and licenses (FND-008): `docs/ASSETS.md`; the working name lives only in `packages/domain/src/brand.ts`.
-- Fixtures (FND-010): `@opengather/test-support` with deterministic seed users and events (Asia/Dhaka, New York fall-back and spring-forward crossings, a repeated-hour start), Bangladesh phone fixtures, and `ManualClock`. Lint keeps it out of shipped code.
+- Fixtures (FND-010): `@cool-events/test-support` with deterministic seed users and events (Asia/Dhaka, New York fall-back and spring-forward crossings, a repeated-hour start), Bangladesh phone fixtures, and `ManualClock`. Lint keeps it out of shipped code.
 - First real slice: the worker heartbeat (written by the worker, read by the web through the same domain module); a development-only `/system` status page; and a diagnostic email that goes from web command to pg-boss job to worker to SMTP to Mailpit.
 - Verified technical decisions (P0-GATE): transactional enqueue through `Runtime.transaction` with worker-crash recovery (ADR-023), the Better Auth guest-scope mechanism as a tested spike (ADR-024), fork-vs-build (ADR-025), baseline security headers (ADR-026).
 - Authentication (P1-T01, ADR-027): email one-time codes on Better Auth 1.7.13, delivered through the outbox and worker. A guest verifies at an invitation link and gets a session scoped to that one event (the scope comes from a server-side invitation lookup); an explicit "create an account" sign-in promotes the same identity, so its RSVPs come along and nobody else's do. Screens: `/e/[slug]` (verify, then RSVP Going/Maybe/Can't go), `/sign-in`, `/account`. A minimal events/invitations/participations core (migration 0001) exists for this; there is no host UI yet.

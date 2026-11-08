@@ -2,8 +2,8 @@
 // session is scoped to one invited event, cannot reach account capabilities or another event, and GET never signs in.
 // Real Better Auth, real PostgreSQL, real HTTP through auth.handler.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { insertInvitation } from '@opengather/db';
-import { ForbiddenError, can, respondToInvitation, sessionActor } from '@opengather/domain';
+import { insertInvitation } from '@cool-events/db';
+import { ForbiddenError, can, respondToInvitation, sessionActor } from '@cool-events/domain';
 import { client, seedEvent, testRuntime, uniqueEmail } from './auth-client.ts';
 
 const rt = testRuntime();

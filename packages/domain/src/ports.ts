@@ -1,4 +1,4 @@
-import type { Tx } from '@opengather/db';
+import type { Tx } from '@cool-events/db';
 
 export interface EmailMessage {
   to: string;

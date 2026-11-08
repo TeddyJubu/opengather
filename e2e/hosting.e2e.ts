@@ -2,7 +2,7 @@
 // real worker: a host creates, autosaves, publishes, shares and invites; guests answer by link and by email; the exact
 // venue appears only after a confirmed place; the host removes a guest and cancels.
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { MAILPIT_URL } from '../tests/env.ts';
+import { poll, search, textOf } from '../tests/mailpit.ts';
 import { codeFor, email } from './auth-fixtures.ts';
 
 // Typing before React hydrates a server-rendered page is lost when hydration resets the controlled input, so these
@@ -27,17 +27,15 @@ async function guestPage(browser: Browser, link: string, address: string, label:
   return page;
 }
 
-async function invitationEmailTo(to: string): Promise<string> {
-  const deadline = Date.now() + 20_000;
-  while (Date.now() < deadline) {
-    const res = await fetch(`${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent(`to:"${to}" subject:"invited"`)}`);
-    const { messages } = (await res.json()) as { messages: { ID: string }[] };
-    if (messages.length)
-      return ((await (await fetch(`${MAILPIT_URL}/api/v1/message/${messages[0]!.ID}`)).json()) as { Text: string }).Text;
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  throw new Error(`No invitation email reached ${to}`);
-}
+const invitationEmailTo = (to: string) =>
+  poll(
+    async () => {
+      const [newest] = await search(`to:"${to}" subject:"invited"`);
+      return newest && textOf(newest.ID);
+    },
+    20_000,
+    `No invitation email reached ${to}`,
+  );
 
 test('a host creates, publishes and invites; guests answer; the host removes one and cancels', async ({ page, browser }) => {
   // Three browser contexts and a worker-sent email: about 12 s normally, past the default 30 s on a loaded host.

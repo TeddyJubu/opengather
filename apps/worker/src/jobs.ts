@@ -1,4 +1,4 @@
-import type { Job, JobResult, Runtime } from '@opengather/adapters';
+import type { Job, JobResult, Runtime } from '@cool-events/adapters';
 import {
   ACCOUNT_DELETE_JOB,
   AVATAR_JOB,
@@ -14,7 +14,7 @@ import {
   processDeletion,
   processExport,
   type EventEmailKind,
-} from '@opengather/domain';
+} from '@cool-events/domain';
 
 // pg-boss's default worker takes one job per 2 s poll, so a person's sign-in code waited behind every code asked for
 // just before it (20 sign-ins: about 40 s). Fetch in batches and keep fetching while batches come back full; settle
@@ -44,34 +44,23 @@ export async function registerJobs(rt: Runtime): Promise<void> {
     for (const job of jobs) await deliverDiagnosticEmail(rt.deps, WORKER, job.id);
   });
   await registerSignInCodeJob(rt);
-  await registerAvatarJob(rt);
-  await registerAccountDataJobs(rt);
-  await registerEventEmailJob(rt);
-}
-
-export async function registerEventEmailJob(rt: Runtime): Promise<void> {
-  await rt.boss.work<{ invitationId: string; kind: EventEmailKind }>(EVENT_EMAIL_JOB, BURST, (jobs) =>
-    settleEach(jobs, (job) => deliverEventEmail(rt.deps, WORKER, job.data.invitationId, job.data.kind)),
-  );
-}
-
-export async function registerSignInCodeJob(rt: Runtime): Promise<void> {
-  await rt.boss.work<{ requestId: string }>(SIGN_IN_CODE_JOB, BURST, (jobs) =>
-    settleEach(jobs, (job) => deliverSignInCode(rt.deps, WORKER, job.data.requestId)),
-  );
-}
-
-export async function registerAvatarJob(rt: Runtime): Promise<void> {
   await rt.boss.work<{ assetId: string }>(AVATAR_JOB, BURST, (jobs) =>
     settleEach(jobs, (job) => processAvatar(rt.deps, WORKER, job.data.assetId)),
   );
-}
-
-export async function registerAccountDataJobs(rt: Runtime): Promise<void> {
   await rt.boss.work<{ exportId: string }>(EXPORT_JOB, BURST, (jobs) =>
     settleEach(jobs, (job) => processExport(rt.deps, WORKER, job.data.exportId)),
   );
   await rt.boss.work<{ deletionId: string }>(ACCOUNT_DELETE_JOB, BURST, (jobs) =>
     settleEach(jobs, (job) => processDeletion(rt.deps, WORKER, job.data.deletionId)),
+  );
+  await rt.boss.work<{ invitationId: string; kind: EventEmailKind }>(EVENT_EMAIL_JOB, BURST, (jobs) =>
+    settleEach(jobs, (job) => deliverEventEmail(rt.deps, WORKER, job.data.invitationId, job.data.kind)),
+  );
+}
+
+/** Exported on its own so a test can pause sign-in code delivery (offWork) and resume it. */
+export async function registerSignInCodeJob(rt: Runtime): Promise<void> {
+  await rt.boss.work<{ requestId: string }>(SIGN_IN_CODE_JOB, BURST, (jobs) =>
+    settleEach(jobs, (job) => deliverSignInCode(rt.deps, WORKER, job.data.requestId)),
   );
 }

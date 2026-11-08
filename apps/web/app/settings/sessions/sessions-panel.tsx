@@ -1,12 +1,14 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
+import { Status, unreachable, type Message } from '@/ui/form-status';
 import { Button } from '@/ui/primitives';
 import { signOutHere } from '@/ui/sign-out';
+import { useBrowser } from '@/ui/use-browser';
 import { revokeOtherSessionsAction, revokeSessionAction } from '../actions';
 
-export interface SessionRow {
+interface SessionRow {
   id: string;
   device: string;
   createdAt: string;
@@ -21,12 +23,7 @@ const DENIED = 'Your own session has ended, so you cannot manage devices from he
 
 /** The server renders UTC (it does not know your zone); the browser then shows its own local time. */
 function When({ iso }: { iso: string }) {
-  // False while rendering on the server and hydrating, true afterwards: no mismatch, no effect.
-  const local = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
+  const local = useBrowser();
   const opts = { dateStyle: 'medium', timeStyle: 'short' } as const;
   const text = local
     ? new Intl.DateTimeFormat(undefined, opts).format(new Date(iso))
@@ -40,7 +37,7 @@ export function SessionsPanel({ sessions }: { sessions: SessionRow[] }) {
   const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set());
   const [pending, setPending] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+  const [message, setMessage] = useState<Message>(null);
   const [othersEnded, setOthersEnded] = useState(false);
   const rows = sessions.filter((r) => !removed.has(r.id) && (r.current || !othersEnded));
   const others = rows.filter((r) => !r.current);
@@ -50,7 +47,7 @@ export function SessionsPanel({ sessions }: { sessions: SessionRow[] }) {
     if (!navigator.onLine) return setMessage({ tone: 'error', text: OFFLINE });
     setPending(row.id);
     setMessage(null);
-    const r = await revokeSessionAction(row.id).catch(() => ({ status: 'unreachable' as const }));
+    const r = await revokeSessionAction(row.id).catch(unreachable);
     setPending(null);
     if (r.status === 'revoked' || r.status === 'not_found') {
       setRemoved((ids) => new Set([...ids, row.id]));
@@ -72,7 +69,7 @@ export function SessionsPanel({ sessions }: { sessions: SessionRow[] }) {
     if (!navigator.onLine) return setMessage({ tone: 'error', text: OFFLINE });
     setPending('all');
     setMessage(null);
-    const r = await revokeOtherSessionsAction().catch(() => ({ status: 'unreachable' as const }));
+    const r = await revokeOtherSessionsAction().catch(unreachable);
     if (r.status !== 'others_ended') {
       setPending(null);
       return setMessage({
@@ -119,9 +116,7 @@ export function SessionsPanel({ sessions }: { sessions: SessionRow[] }) {
       </ul>
       {others.length === 0 && <p className="mt-4">This is the only device signed in to your account.</p>}
 
-      <p role="status" className={`mt-4 min-h-6 ${message?.tone === 'error' ? 'font-semibold text-danger' : ''}`}>
-        {message?.text}
-      </p>
+      <Status message={message} className="mt-4" />
 
       <section className="mt-6" aria-labelledby="everywhere-heading">
         <h2 id="everywhere-heading" className="text-xl font-semibold">

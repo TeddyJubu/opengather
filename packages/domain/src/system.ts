@@ -1,4 +1,4 @@
-import { latestWorkerHeartbeat, ping, upsertWorkerHeartbeat, type Db } from '@opengather/db';
+import { latestWorkerHeartbeat, ping, upsertWorkerHeartbeat, type Db } from '@cool-events/db';
 import type { Actor } from './actor.ts';
 import { PRODUCT_NAME } from './brand.ts';
 import { authorize, type DeploymentMode } from './policy.ts';
@@ -80,6 +80,6 @@ export async function deliverDiagnosticEmail(deps: SystemDeps, actor: Actor, job
     to: deps.mail.diagnosticRecipient,
     subject: `${PRODUCT_NAME} diagnostic email`,
     text: `This message confirms the worker can reach the configured mail transport.\nJob: ${jobId}\n`,
-    messageId: `<diagnostic-${jobId}@opengather.invalid>`,
+    messageId: `<diagnostic-${jobId}@cool-events.invalid>`,
   });
 }

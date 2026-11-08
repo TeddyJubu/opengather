@@ -17,7 +17,7 @@ FND-006. Written 2026-10-31, before any of the workflows below exist, so their s
 | Surface | Exposure | Controls in place | Verified by |
 |---|---|---|---|
 | `GET /api/v1/health` | Public | Returns only `ok` or `degraded`, never cached (`no-store`) | `e2e/system.e2e.ts`, `e2e/production.e2e.ts` |
-| `/system` and the diagnostic-email action | Development and test only | Domain policy denies in production. A layout gate returns 404 before streaming. The recipient is fixed in config, never user input. A production build refuses development mode; it accepts test mode only with `OPENGATHER_ALLOW_TEST_MODE_IN_PRODUCTION_BUILD=1`, an escape hatch set only by the e2e suite. Operators must never set it (OPERATIONS documentation will repeat this). | `packages/domain/src/policy.unit.test.ts`, `tests/system.int.test.ts`, `e2e/production.e2e.ts` |
+| `/system` and the diagnostic-email action | Development and test only | Domain policy denies in production. A layout gate returns 404 before streaming. The recipient is fixed in config, never user input. A production build refuses development mode; it accepts test mode only with `COOL_EVENTS_ALLOW_TEST_MODE_IN_PRODUCTION_BUILD=1`, an escape hatch set only by the e2e suite. Operators must never set it (OPERATIONS documentation will repeat this). | `packages/domain/src/policy.unit.test.ts`, `tests/system.int.test.ts`, `e2e/production.e2e.ts` |
 | Worker heartbeat | Internal | Only the system worker actor may write it | `tests/system.int.test.ts` |
 
 ## 1. Guest links

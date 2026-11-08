@@ -16,6 +16,14 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 | P1-T06, P1-T08, P1-T10 (rest of the hosting MVP, ADR-031) | in_progress. Merged to `main` with PR 6. `verify:task -- P1-T06` exit 1: EVT-007 lacks retry-safe creation and event mode, EVT-009 lacks a change-notification preview; EVT-008 covered. P1-T08 lacks EVT-014 archive/delete and full EVT-015 states; P1-T10 lacks mapped unit/authorization coverage for INV-001 and any test that clicks Copy/Share for INV-002 (INV-003 is mapped). Each also waits on its planned dependency (P1-T05, P1-T07, P1-T09). |
 | P0-GATE | done. Every ROADMAP P0 gate item has evidence (`tasks/backlog.json` P0-GATE `gate_items`). Investigations 1, 3 and 4 closed (ADR-025, ADR-024, ADR-023); investigation 5 moved to P1-T05 by owner decision (DECISIONS.md CC-001). Fresh review fixes R1, R2, R4..R7 landed with tests. |
 
+## Rename and simplification (2026-11-08, branch `cool-events`, not yet merged)
+
+Owner request: rename the app to cool-events and simplify the codebase. No requirement status changed.
+
+- Rename: display name `Cool Events` (`PRODUCT_NAME`, still shown with the working-name notice), package scope `@cool-events/*`, compose project `cool-events` (volume `cool-events_pgdata`), Postgres user and database `cool_events`, env vars `COOL_EVENTS_MODE` and `COOL_EVENTS_ALLOW_TEST_MODE_IN_PRODUCTION_BUILD`, export format `cool-events-export/1`. GitHub links to `TeddyJubu/opengather` keep the real repository name. The old local `opengather` containers and `opengather_pgdata` volume were left untouched; `pnpm infra:up` creates fresh ones.
+- Simplification: net about -330 lines across domain, db/adapters/worker, web and tests/scripts. No schema, migration, test title or assertion change. New shared modules: `apps/web/src/server/guard.ts` (server-action guard, `unlessForbidden`), `apps/web/src/ui/form-status.tsx`, `apps/web/app/settings/sections.ts`; shared e2e helpers in `e2e/auth-fixtures.ts`, Mailpit polling in `tests/mailpit.ts`.
+- Verification (local, 2026-11-08): format, spec, lint, typecheck exit 0; 247 unit, 194 integration, 54 e2e, 36 a11y passed; `pnpm build` exit 0; `pnpm audit:deps` exit 0 (2 moderate dev-only advisories, below the high threshold; the lockfile changed only in workspace names). Hosted CI not run for this branch.
+
 ## Last verification (actually run, P1-T04 / PR 7)
 
 | Command | Exit | Artifact |
@@ -87,7 +95,7 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 - Production needs `AUTH_TRUSTED_PROXIES` when the reverse proxy appends `X-Forwarded-For`; otherwise every client shares one budget (docs/OPERATIONS.md).
 - `pnpm-workspace.yaml` overrides `better-auth>drizzle-kit` to `-` (a CLI-only optional peer). Re-check it on each better-auth upgrade.
 - Resolved in P1-T02 (ADR-029): the P1-T01 intermittent where `tests/auth-code.int.test.ts`'s first mail waits timed out with the job `created` and never fetched. Cause: a FIFO backlog. Integration files that sign many people in without a worker (now including the P1-T02 suites) leave delivery jobs queued; pg-boss's default worker takes one job per 2 s poll, so the test's job sat behind about 20 others (about 40 s). Reproduced deterministically by running `tests/avatar.int.test.ts` then `tests/auth-code.int.test.ts` with `--no-cache` (CI's size order), fixed by burst fetching with per-job settlement in `apps/worker/src/jobs.ts`, and pinned by two tests in `tests/auth-code.int.test.ts` (a 20-job burst drains in under 5 s; a failed job is retried alone). Two other hypotheses (pg-boss's NOTIFY backstop; cross-queue serialisation) were tested and ruled out first (`artifacts/p1-t02/experiment-cross-queue.txt`).
-- Anyone who ran this branch before migration 0001 was regenerated must reset the local `opengather_e2e` database (`recreateDatabase`); CI starts fresh.
+- Anyone who ran this branch before migration 0001 was regenerated must reset the local `cool_events_e2e` database (`recreateDatabase`); CI starts fresh.
 - The FND-003 lint boundary is pattern-based; dynamic `import()` built from a string is a code-review concern.
 - `/system`'s static loading shell ships in the 404 payload. The source is public and no status data leaks; the e2e test asserts that.
 - Layer waivers live in `tasks/test-contracts.json` (`layer_coverage`). Reviewers should challenge them. Current waivers: AT-FND-002 authorization, AT-FND-006 integration and authorization, AT-FND-007 unit and authorization.

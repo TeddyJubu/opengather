@@ -1,6 +1,6 @@
-# OpenGather: product requirements document
+# Cool Events: product requirements document
 
-**Working name:** OpenGather. This is not a cleared product name or an existing repository.
+**Working name:** Cool Events. This is not a cleared product name or an existing repository.
 
 **Owner:** Teddy. **Prepared:** 2026-10-31. **Specification version:** 1.0.
 

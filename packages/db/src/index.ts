@@ -1,6 +1,6 @@
 export { createDb, type Db, type Tx } from './client.ts';
 export { sql } from 'drizzle-orm';
-export { resolveMode, type Mode } from './mode.ts';
+export { resolveMode } from './mode.ts';
 export * from './repositories.ts';
 export * as schema from './schema.ts';
 export * from './invitations.ts';

@@ -8,11 +8,12 @@ import { requireHost } from './require-account';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Hosting', robots: { index: false } };
 
-const STATUS = { draft: 'Draft', published: 'Published', canceled: 'Canceled' } as Record<string, string>;
-const VISIBILITY = { unlisted: 'Anyone with the link', invite_only: 'Invited people only', public: 'Public' } as Record<
-  string,
-  string
->;
+const STATUS: Record<string, string> = { draft: 'Draft', published: 'Published', canceled: 'Canceled' };
+const VISIBILITY: Record<string, string> = {
+  unlisted: 'Anyone with the link',
+  invite_only: 'Invited people only',
+  public: 'Public',
+};
 
 export default async function HostPage() {
   await requireHost('/host');

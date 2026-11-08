@@ -1,7 +1,7 @@
 // AT-AUTH-006 integration and authorization: category/channel preferences and per-event mutes on real PostgreSQL, the
 // send-time decision the worker makes, and transactional receipts that no preference or mute can stop.
 import { afterAll, describe, expect, it } from 'vitest';
-import { revokeInvitation, sql } from '@opengather/db';
+import { revokeInvitation, sql } from '@cool-events/db';
 import {
   ForbiddenError,
   WORKER,
@@ -10,21 +10,17 @@ import {
   loadNotificationSettings,
   mayNotify,
   muteEvent,
-  resolveSession,
   saveNotificationPreferences,
-  type Actor,
   type Preferences,
-} from '@opengather/domain';
-import { client, seedEvent, testRuntime, uniqueEmail } from './auth-client.ts';
+} from '@cool-events/domain';
+import { client, seedEvent, testRuntime, uniqueEmail, userId } from './auth-client.ts';
 
 const rt = testRuntime();
 const c = client(rt);
 afterAll(() => rt.close());
 
-const actorFor = async (cookie: string) =>
-  (await resolveSession(rt.deps, await rt.auth.api.getSession({ headers: new Headers({ cookie }) }))).actor;
+const actorFor = async (cookie: string) => (await c.resolve(cookie)).actor;
 const account = async (email = uniqueEmail('notify')) => actorFor((await c.verify(email, { createAccount: true })).cookie!);
-const userId = (a: Actor) => (a.kind === 'account' || a.kind === 'guest' ? a.userId : '');
 const allOff = () => Object.fromEntries(Object.keys(defaultPreferences()).map((k) => [k, false])) as Preferences;
 
 describe('notification preferences', () => {

@@ -1,7 +1,7 @@
 // AT-EVT-001..003, AT-EVT-007..009, AT-EVT-013, AT-INV-001, AT-INV-003 integration on real PostgreSQL and Mailpit:
 // drafts, validation, publishing, visibility, optimistic edits, invitations and their emails, removal and cancellation.
 import { afterAll, describe, expect, it } from 'vitest';
-import { sql } from '@opengather/db';
+import { sql } from '@cool-events/db';
 import {
   ForbiddenError,
   WORKER,
@@ -23,7 +23,7 @@ import {
   updateEvent,
   type Actor,
   type EventInput,
-} from '@opengather/domain';
+} from '@cool-events/domain';
 import { client, testRuntime, uniqueEmail } from './auth-client.ts';
 import { waitForMessage } from './mailpit.ts';
 
@@ -230,7 +230,7 @@ describe('invitations by email (INV-003)', () => {
     const stamp = new Date(
       (await one(sql`select email_requested_at from invitations where id = ${id.id as string}`))!.email_requested_at as string,
     ).getTime();
-    const mail = await waitForMessage(`invitation-${id.id as string}-${stamp}@opengather.invalid`);
+    const mail = await waitForMessage(`invitation-${id.id as string}-${stamp}@cool-events.invalid`);
     expect(mail.Subject).toContain('Rooftop iftar');
 
     // The invited address can now open the invite-only event and answer it.

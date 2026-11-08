@@ -1,16 +1,15 @@
 // AT-AUTH-005 integration and authorization: profile editing on real PostgreSQL, validation that keeps the stored
 // profile, account-only access, and contact details that never reach the view other people get.
 import { afterAll, describe, expect, it } from 'vitest';
-import { sql } from '@opengather/db';
-import { ForbiddenError, loadProfile, resolveSession, saveProfile, type Actor, type ProfileForm } from '@opengather/domain';
-import { client, seedEvent, testRuntime, uniqueEmail } from './auth-client.ts';
+import { sql } from '@cool-events/db';
+import { ForbiddenError, loadProfile, saveProfile, type Actor, type ProfileForm } from '@cool-events/domain';
+import { client, refusedBy, seedEvent, testRuntime, uniqueEmail } from './auth-client.ts';
 
 const rt = testRuntime();
 const c = client(rt);
 afterAll(() => rt.close());
 
-const actorFor = async (cookie: string) =>
-  (await resolveSession(rt.deps, await rt.auth.api.getSession({ headers: new Headers({ cookie }) }))).actor;
+const actorFor = async (cookie: string) => (await c.resolve(cookie)).actor;
 const account = async (email = uniqueEmail('profile')) => actorFor((await c.verify(email, { createAccount: true })).cookie!);
 const form = (over: Partial<ProfileForm> = {}): ProfileForm => ({
   displayName: 'Tahmina Akter',
@@ -23,12 +22,6 @@ const form = (over: Partial<ProfileForm> = {}): ProfileForm => ({
 });
 // A marker in every private field (docs/PERMISSIONS.md privacy fixtures): it must never reach another person's view.
 const marker = (email: string) => email.replace('@', '+PRIVATE-MARKER@');
-/** The PostgreSQL constraint that refused a query (Drizzle wraps the driver error in `cause`). */
-const refusedBy = (query: Promise<unknown>) =>
-  query.then(
-    () => null,
-    (err: { cause?: { constraint?: string } }) => err.cause?.constraint ?? 'unknown',
-  );
 
 describe('profile editing', () => {
   it('starts empty, saves, and reads back exactly what was saved', async () => {

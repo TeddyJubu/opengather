@@ -1,7 +1,7 @@
 // Bounded P0 investigation 4: a business command and its job commit in one transaction, and a handler stays correct
 // when a worker dies mid-job. Shared by tests/outbox-crash.int.test.ts and the crash child it spawns.
-import { sql, type Db, type Tx } from '@opengather/db';
-import type { Runtime } from '@opengather/adapters';
+import { sql, type Db, type Tx } from '@cool-events/db';
+import type { Runtime } from '@cool-events/adapters';
 
 export const QUEUE = 'spike-outbox-confirmation';
 // Short expiry so a job held by a dead worker becomes retryable within the test; production queues tune this per job.

@@ -1,25 +1,22 @@
 // AT-AUTH-004 integration and authorization: sign out of one or all sessions, enforced by the server on the next
 // request; the guest-session lifetime; no-store auth responses. Real Better Auth, real PostgreSQL, real HTTP Requests.
 import { afterAll, describe, expect, it } from 'vitest';
-import { sql } from '@opengather/db';
+import { sql } from '@cool-events/db';
 import {
   ForbiddenError,
   listSessions,
   respondToInvitation,
-  resolveSession,
   revokeOtherSessions,
   revokeSession,
   type Actor,
-} from '@opengather/domain';
+} from '@cool-events/domain';
 import { client, seedEvent, testRuntime, uniqueEmail } from './auth-client.ts';
 
 const rt = testRuntime();
 const c = client(rt);
 afterAll(() => rt.close());
 
-/** What every server entry point does with a cookie: the library session, then our lifetime rule. */
-const resolve = async (cookie: string) =>
-  resolveSession(rt.deps, await rt.auth.api.getSession({ headers: new Headers({ cookie }) }));
+const { resolve } = c;
 const sessionRows = async (email: string) =>
   (await rt.deps.db.execute(sql`select s.id from auth_sessions s join auth_users u on u.id = s.user_id where u.email = ${email}`))
     .rows;
@@ -185,7 +182,7 @@ describe('guest session lifetime', () => {
       ).rows as [{ created_at: Date }];
       const check = async (offset: number) => {
         short.deps.now = () => new Date(new Date(createdAt).getTime() + offset * 1000);
-        return resolveSession(short.deps, await short.auth.api.getSession({ headers: new Headers({ cookie: cookie! }) }));
+        return sc.resolve(cookie!);
       };
       expect((await check(1800)).actor.kind).toBe('guest'); // activity half way through
       expect((await check(3599)).actor.kind).toBe('guest');
@@ -224,10 +221,11 @@ describe('guest session lifetime', () => {
   it('an account session is not cut short by the guest lifetime', async () => {
     const short = testRuntime({ AUTH_GUEST_SESSION_TTL_SECONDS: '60' });
     try {
-      const { cookie } = await client(short).verify(uniqueEmail('sessions-account-ttl'), { createAccount: true });
+      const sc = client(short);
+      const { cookie } = await sc.verify(uniqueEmail('sessions-account-ttl'), { createAccount: true });
       const now = short.deps.now;
       short.deps.now = () => new Date(now().getTime() + 3600 * 1000);
-      const r = await resolveSession(short.deps, await short.auth.api.getSession({ headers: new Headers({ cookie: cookie! }) }));
+      const r = await sc.resolve(cookie!);
       expect(r.actor.kind).toBe('account');
     } finally {
       await short.close();

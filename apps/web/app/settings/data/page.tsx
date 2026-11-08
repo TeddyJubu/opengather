@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { myExportStatus } from '@/server/settings';
-import { Denied, deniedOr } from '../denied';
+import { unlessForbidden } from '@/server/guard';
+import { Denied } from '../denied';
 import { ExportPanel } from './export-panel';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Your data', robots: { index: false } };
 
 export default async function DataPage() {
-  const status = await deniedOr(myExportStatus());
+  const status = await unlessForbidden(myExportStatus());
   if (!status) return <Denied />;
   return (
     <>

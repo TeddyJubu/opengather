@@ -1,4 +1,4 @@
-import { findProfile, upsertProfile, type ProfileInput, type ProfileRow } from '@opengather/db';
+import { findProfile, upsertProfile, type ProfileInput, type ProfileRow } from '@cool-events/db';
 import type { Actor } from './actor.ts';
 import { avatarStatus } from './avatar.ts';
 import { requireAccount } from './policy.ts';
@@ -115,7 +115,6 @@ export function validateProfile(
     errors.socialLinks = 'The same link is listed twice.';
     invalidLinks = repeats.map((e) => e.i);
   }
-  const socialLinks = entries.map((e) => e.url);
 
   if (Object.keys(errors).length) return { ok: false, errors, invalidLinks };
   return {
@@ -126,7 +125,8 @@ export function validateProfile(
       birthdayMonth,
       birthdayDay,
       birthdayVisible: birthdayMonth !== null && f.birthdayVisible,
-      socialLinks: socialLinks as string[],
+      // Every entry is a valid URL here: a null one set an error above.
+      socialLinks: entries.map((e) => e.url!),
     },
   };
 }

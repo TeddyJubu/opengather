@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
 import sharp from 'sharp';
 import { afterAll, describe, expect, it } from 'vitest';
-import { sql } from '@opengather/db';
+import { sql } from '@cool-events/db';
 import {
   AVATAR_LIMITS,
   ForbiddenError,
@@ -16,14 +16,13 @@ import {
   processAvatar,
   readAvatar,
   removeAvatar,
-  resolveSession,
   saveProfile,
   uploadAvatar,
   type Actor,
-} from '@opengather/domain';
-import { client, seedEvent, testRuntime, uniqueEmail } from './auth-client.ts';
+} from '@cool-events/domain';
+import { client, refusedBy, seedEvent, testRuntime, uniqueEmail, userId } from './auth-client.ts';
 
-const root = mkdtempSync(join(tmpdir(), 'opengather-avatar-test-'));
+const root = mkdtempSync(join(tmpdir(), 'cool-events-avatar-test-'));
 const rt = testRuntime({ STORAGE_ROOT: root });
 const c = client(rt);
 afterAll(async () => {
@@ -31,8 +30,7 @@ afterAll(async () => {
   rmSync(root, { recursive: true, force: true });
 });
 
-const actorFor = async (cookie: string) =>
-  (await resolveSession(rt.deps, await rt.auth.api.getSession({ headers: new Headers({ cookie }) }))).actor;
+const actorFor = async (cookie: string) => (await c.resolve(cookie)).actor;
 async function withProfile(email = uniqueEmail('avatar')): Promise<Actor> {
   const actor = await actorFor((await c.verify(email, { createAccount: true })).cookie!);
   await saveProfile(rt.deps, actor, {
@@ -45,7 +43,6 @@ async function withProfile(email = uniqueEmail('avatar')): Promise<Actor> {
   });
   return actor;
 }
-const userId = (a: Actor) => (a.kind === 'account' ? a.userId : '');
 const files = (id: string) => {
   try {
     return readdirSync(join(root, 'avatars', id)).sort();
@@ -55,12 +52,6 @@ const files = (id: string) => {
 };
 const assetCount = async (a: Actor) =>
   Number((await rt.deps.db.execute(sql`select count(*) as n from media_assets where owner_user_id = ${userId(a)}`)).rows[0]!.n);
-/** The PostgreSQL constraint that refused a query (Drizzle wraps the driver error in `cause`). */
-const refusedBy = (query: Promise<unknown>) =>
-  query.then(
-    () => null,
-    (err: { cause?: { constraint?: string } }) => err.cause?.constraint ?? 'unknown',
-  );
 
 // A camera-style JPEG: GPS coordinates, a device make and a private marker in its EXIF.
 const jpegWithGps = () =>

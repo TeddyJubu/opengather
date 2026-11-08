@@ -36,7 +36,7 @@ Each requirement is mandatory within its named phase unless its wording explicit
 
 ### FND-008 - Original identity and licensed assets
 
-**Acceptance:** Use the OpenGather working name only as a placeholder; record licenses for code, icons, fonts, demo media, and themes; never reuse Partiful branding or scraped user content.
+**Acceptance:** Use the Cool Events working name only as a placeholder; record licenses for code, icons, fonts, demo media, and themes; never reuse Partiful branding or scraped user content.
 
 ### FND-009 - Design system foundation
 

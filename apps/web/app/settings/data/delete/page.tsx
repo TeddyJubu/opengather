@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { myDeletionImpact } from '@/server/settings';
-import { Denied, deniedOr } from '../../denied';
+import { unlessForbidden } from '@/server/guard';
+import { Denied } from '../../denied';
 import { DeleteForm } from './delete-form';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Delete your account', robots: { index: false } };
 
 export default async function DeletePage() {
-  const impact = await deniedOr(myDeletionImpact());
+  const impact = await unlessForbidden(myDeletionImpact());
   if (!impact) return <Denied />;
   return (
     <>

@@ -1,18 +1,18 @@
 # Local development services only. Ports bind to loopback; nothing here is production-ready.
-name: opengather
+name: cool-events
 services:
   postgres:
     image: postgres:18.6-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5
     environment:
-      POSTGRES_USER: opengather
-      POSTGRES_PASSWORD: opengather
-      POSTGRES_DB: opengather
+      POSTGRES_USER: cool_events
+      POSTGRES_PASSWORD: cool_events
+      POSTGRES_DB: cool_events
     ports:
       - '127.0.0.1:55432:5432'
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U opengather -d opengather']
+      test: ['CMD-SHELL', 'pg_isready -U cool_events -d cool_events']
       interval: 2s
       timeout: 3s
       retries: 30

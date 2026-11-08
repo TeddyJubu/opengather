@@ -1,4 +1,4 @@
-# OpenGather implementation rules
+# Cool Events implementation rules
 
 Build the independent open-source social event platform specified in PRD.md.
 This package is an implementation specification, not an existing finished app.

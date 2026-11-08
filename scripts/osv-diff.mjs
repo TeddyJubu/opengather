@@ -9,50 +9,33 @@ import { basename, dirname, resolve } from 'node:path';
 
 const OSV_SCANNER = 'ghcr.io/google/osv-scanner:v2.7.0@sha256:4f3b7e2c64b9d38a5febc5a7e4a3dfef1d1362f726dea7a2ef4762b46469fcd0';
 
+// Exit 2 is a failed review. An uncaught throw would exit 1 and read as "vulnerabilities found".
+const fail = (message) => {
+  console.error(`Dependency review: ${message}`);
+  process.exit(2);
+};
+
 const [basePath, headPath] = process.argv.slice(2);
 if (!basePath || !headPath) {
   console.error('Usage: node scripts/osv-diff.mjs BASE_LOCKFILE HEAD_LOCKFILE');
   process.exit(2);
 }
-if (!existsSync(headPath)) {
-  console.error(`Dependency review: head lockfile not found: ${headPath}`);
-  process.exit(2);
-}
+if (!existsSync(headPath)) fail(`head lockfile not found: ${headPath}`);
 
 // Returns "package@version advisory" keys. The version is part of the key so that a second vulnerable copy of a package
 // already on the base is reported; a bump to another version that is still vulnerable is reported too.
 function scan(lockfile) {
   const file = resolve(lockfile);
-  const run = spawnSync(
-    'docker',
-    [
-      'run',
-      '--rm',
-      '--quiet',
-      '-v',
-      `${dirname(file)}:/src:ro`,
-      OSV_SCANNER,
-      'scan',
-      'source',
-      '--lockfile',
-      `/src/${basename(file)}`,
-      '--format',
-      'json',
-    ],
-    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
-  );
+  const docker = ['run', '--rm', '--quiet', '-v', `${dirname(file)}:/src:ro`, OSV_SCANNER];
+  const osv = ['scan', 'source', '--lockfile', `/src/${basename(file)}`, '--format', 'json'];
+  const run = spawnSync('docker', [...docker, ...osv], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   // Exit 0: no vulnerabilities; 1: vulnerabilities found. Anything else is a scanner failure.
-  if (run.status !== 0 && run.status !== 1) {
-    console.error(`Dependency review: OSV-Scanner failed on ${lockfile} (exit ${run.status})\n${run.stderr}`);
-    process.exit(2);
-  }
+  if (run.status !== 0 && run.status !== 1) fail(`OSV-Scanner failed on ${lockfile} (exit ${run.status})\n${run.stderr}`);
   let report;
   try {
     report = JSON.parse(run.stdout);
   } catch {
-    // An uncaught throw would exit 1 and read as "vulnerabilities found"; unreadable output is a scanner failure.
-    console.error(`Dependency review: OSV-Scanner output on ${lockfile} is not JSON\n${run.stdout.slice(0, 500)}\n${run.stderr}`);
-    process.exit(2);
+    fail(`OSV-Scanner output on ${lockfile} is not JSON\n${run.stdout.slice(0, 500)}\n${run.stderr}`);
   }
   const found = new Map();
   for (const { packages = [] } of report.results ?? [])

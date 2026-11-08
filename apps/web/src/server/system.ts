@@ -1,9 +1,9 @@
 import 'server-only';
-import { can, checkHealth, getSystemStatus, requestDiagnosticEmail } from '@opengather/domain';
+import { can, checkHealth, getSystemStatus, requestDiagnosticEmail } from '@cool-events/domain';
 import { currentActor } from './auth';
 import { runtime } from './runtime';
 
-export { ForbiddenError, WORKER_STALE_AFTER_MS, type ServiceState, type SystemStatus } from '@opengather/domain';
+export { ForbiddenError, WORKER_STALE_AFTER_MS, type ServiceState, type SystemStatus } from '@cool-events/domain';
 
 export const health = () => checkHealth(runtime().deps);
 export const loadSystemStatus = async () => getSystemStatus(runtime().deps, await currentActor());

@@ -29,7 +29,7 @@ import {
   updateEventFields,
   type EventFields,
   type EventRow,
-} from '@opengather/db';
+} from '@cool-events/db';
 import { mayContact } from './account.ts';
 import type { Actor } from './actor.ts';
 import { PRODUCT_NAME } from './brand.ts';
@@ -188,11 +188,10 @@ async function ownedEvent(deps: SystemDeps, actor: Actor, slug: string): Promise
   return event;
 }
 
-function lockOwned(tx: Parameters<typeof lockEvent>[0], actor: Actor, slug: string) {
-  return lockEvent(tx, slug).then((e) => {
-    if (!e || actor.kind !== 'account' || e.ownerId !== actor.userId) throw new ForbiddenError('event.manage');
-    return e;
-  });
+async function lockOwned(tx: Parameters<typeof lockEvent>[0], actor: Actor, slug: string) {
+  const e = await lockEvent(tx, slug);
+  if (!e || actor.kind !== 'account' || e.ownerId !== actor.userId) throw new ForbiddenError('event.manage');
+  return e;
 }
 
 export type SaveResult =
@@ -314,6 +313,7 @@ export async function cancelEvent(deps: SystemDeps, actor: Actor, slug: string):
 // ---- Guests (INV-001..003). ----
 
 const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
+const isEmail = (e: unknown): e is string => typeof e === 'string' && e.length <= 254 && EMAIL.test(e);
 export const MAX_INVITES_PER_REQUEST = 200;
 
 /** INV-003 preview: the addresses that will get an invitation, and the ones that will not, with why. Pure. */
@@ -325,7 +325,7 @@ export function parseRecipients(raw: string, alreadyInvited: ReadonlySet<string>
   for (const part of raw.split(/[\s,;]+/)) {
     const token = part.replace(/^<|>$/g, '');
     if (!token) continue;
-    if (!EMAIL.test(token) || token.length > 254) {
+    if (!isEmail(token)) {
       invalid.push(token);
       continue;
     }
@@ -403,8 +403,7 @@ export type InviteResult = { status: 'sent'; count: number } | { status: 'not_pu
 export async function sendInvitations(deps: SystemDeps, actor: Actor, slug: string, emails: string[]): Promise<InviteResult> {
   await ownedEvent(deps, actor, slug);
   const host = (actor as { email: string }).email;
-  const valid = (e: unknown): e is string => typeof e === 'string' && e.length <= 254 && EMAIL.test(e);
-  const list = [...new Set(emails.filter(valid).map(normalizeEmail))].filter((e) => e !== normalizeEmail(host));
+  const list = [...new Set(emails.filter(isEmail).map(normalizeEmail))].filter((e) => e !== normalizeEmail(host));
   if (list.length > MAX_INVITES_PER_REQUEST) return { status: 'too_many' };
   return deps.transaction(async (tx, enqueue) => {
     const event = await lockOwned(tx, actor, slug);
@@ -474,13 +473,13 @@ export async function deliverEventEmail(
           to: inv.recipientEmail,
           subject: host ? `${host} invited you: ${event.title}` : `You’re invited: ${event.title}`,
           text: `${host ? `${host} invited you` : 'You’re invited'} to ${event.title}.\n\nWhen: ${when(event)}\n\nSee the invitation and respond:\n${link}\n\nYou will confirm this email address with a one-time code. No password or app needed.\n\nSent with ${PRODUCT_NAME}.\n`,
-          messageId: `<invitation-${inv.id}-${stamp}@opengather.invalid>`,
+          messageId: `<invitation-${inv.id}-${stamp}@cool-events.invalid>`,
         }
       : {
           to: inv.recipientEmail,
           subject: `Canceled: ${event.title}`,
           text: `${host ?? 'The host'} canceled ${event.title} (${when(event)}).\n\nYou do not need to do anything.\n\nSent with ${PRODUCT_NAME}.\n`,
-          messageId: `<canceled-${inv.id}-${event.canceledAt?.getTime() ?? stamp}@opengather.invalid>`,
+          messageId: `<canceled-${inv.id}-${event.canceledAt?.getTime() ?? stamp}@cool-events.invalid>`,
         },
   );
   if (kind === 'invitation') await markInvitationEmailed(deps.db, inv.id, deps.now());

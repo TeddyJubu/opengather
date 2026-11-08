@@ -2,10 +2,10 @@
 // brute-forced and wrong-purpose codes are refused without account enumeration. Real Better Auth, PostgreSQL, pg-boss,
 // the real worker handler and Mailpit. No mocks.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { sql } from '@opengather/db';
-import { SIGN_IN_CODE_JOB, WORKER, deliverSignInCode } from '@opengather/domain';
-import { registerJobs, registerSignInCodeJob } from '@opengather/worker/jobs';
-import { client, testRuntime, uniqueEmail } from './auth-client.ts';
+import { sql } from '@cool-events/db';
+import { SIGN_IN_CODE_JOB, WORKER, deliverSignInCode } from '@cool-events/domain';
+import { registerJobs, registerSignInCodeJob } from '@cool-events/worker/jobs';
+import { client, SESSION_COOKIE, testRuntime, uniqueEmail } from './auth-client.ts';
 import { codeIn, messagesTo, waitForMessageTo } from './mailpit.ts';
 
 const rt = testRuntime();
@@ -61,7 +61,7 @@ describe('sign-in with an emailed code', () => {
     const otp = codeIn(msg.Text)!;
     const res = await c.signIn(email, otp, { createAccount: true });
     expect(res.status).toBe(200);
-    const cookie = res.headers.getSetCookie().find((h) => h.startsWith('better-auth.session_token='))!;
+    const cookie = res.headers.getSetCookie().find((h) => h.startsWith(`${SESSION_COOKIE}=`))!;
     expect(cookie).toMatch(/HttpOnly/i);
     expect(cookie).toMatch(/SameSite=Lax/i);
     expect((await c.session(c.cookieOf(res)!))?.session.scope).toBe('account');

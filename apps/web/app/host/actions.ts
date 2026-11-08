@@ -1,10 +1,10 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { guardFor, isString, type Failure } from '@/server/guard';
 import {
   cancel,
   editEvent,
-  ForbiddenError,
   invite,
   newEvent,
   previewInvites,
@@ -16,10 +16,7 @@ import {
   type SaveResult,
 } from '@/server/hosting';
 
-type Failure = { status: 'denied' | 'error' };
-
-// A server action is a public POST endpoint: its arguments are checked here, whatever the TypeScript types claim.
-const isString = (v: unknown): v is string => typeof v === 'string';
+const guarded = guardFor('host');
 const STRING_FIELDS = [
   'title',
   'description',
@@ -39,17 +36,6 @@ const isInput = (v: unknown): v is EventInput => {
   const f = v as Record<string, unknown> | null;
   return !!f && typeof f.tbd === 'boolean' && STRING_FIELDS.every((k) => isString(f[k]) && f[k].length <= 10_000);
 };
-
-async function guarded<T>(label: string, fn: () => Promise<T>): Promise<T | Failure> {
-  try {
-    return await fn();
-  } catch (err) {
-    if (err instanceof ForbiddenError) return { status: 'denied' };
-    // Only the error class and code: a driver error can quote private values in its message.
-    console.error(`[host] ${label} failed`, err instanceof Error ? err.name : 'unknown', (err as { code?: unknown }).code ?? '');
-    return { status: 'error' };
-  }
-}
 
 export type SaveState = SaveResult | Failure;
 

@@ -1,4 +1,4 @@
-# OpenGather (working name)
+# Cool Events (working name)
 
 Open-source, self-hostable invitations and RSVPs. Early development: the P0 foundation is in place. The product specification starts at [README_START_HERE.md](README_START_HERE.md).
 
@@ -23,9 +23,9 @@ pnpm dev
 | Web app | http://127.0.0.1:3210 |
 | System status (development only) | http://127.0.0.1:3210/system |
 | Captured email (Mailpit) | http://127.0.0.1:58025 |
-| PostgreSQL | `postgres://opengather:opengather@127.0.0.1:55432/opengather` |
+| PostgreSQL | `postgres://cool_events:cool_events@127.0.0.1:55432/cool_events` |
 
-All ports bind to loopback. Use `pnpm infra:down` to stop the containers; data persists in the `opengather_pgdata` volume.
+All ports bind to loopback. Use `pnpm infra:down` to stop the containers; data persists in the `cool-events_pgdata` volume.
 
 ## Commands
 
@@ -36,7 +36,7 @@ All ports bind to loopback. Use `pnpm infra:down` to stop the containers; data p
 | `pnpm lint` | ESLint, including the import-boundary rules |
 | `pnpm typecheck` | Strict TypeScript across every package |
 | `pnpm test:unit` | Pure logic, policy and repository-structure tests |
-| `pnpm test:integration` | Real PostgreSQL (fresh `opengather_test` database), pg-boss and Mailpit |
+| `pnpm test:integration` | Real PostgreSQL (fresh `cool_events_test` database), pg-boss and Mailpit |
 | `pnpm test:e2e` | Playwright against the production build plus a real worker. Run `pnpm build` first. |
 | `pnpm test:a11y` | axe WCAG 2.2 AA checks in light and dark. Run `pnpm build` first. |
 | `pnpm quality:check` | All of the above, plus the production dependency audit |

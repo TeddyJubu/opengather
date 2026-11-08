@@ -44,14 +44,14 @@ The SHAs returned by the API for the branch head matched the cloned HEAD in each
 
 ## Spot-check evidence (source excerpts summarized)
 
-- **Convite** `src/app/api/events/[slug]/route.ts`: GET strips only `editToken` and returns `rsvps` (with `email` and `phone`) and `hostEmail` to any caller. `src/app/api/events/[slug]/rsvp/route.ts`: POST writes `status` straight from the request body with no allow-list. That violates the OpenGather access and enforcement invariants outright.
+- **Convite** `src/app/api/events/[slug]/route.ts`: GET strips only `editToken` and returns `rsvps` (with `email` and `phone`) and `hostEmail` to any caller. `src/app/api/events/[slug]/rsvp/route.ts`: POST writes `status` straight from the request body with no allow-list. That violates the Cool Events access and enforcement invariants outright.
 - **Cactoide** `src/routes/event/[id]/+page.server.ts` (around lines 90-145): it reads the current RSVPs, checks `remainingSpots`, then calls `insert(rsvps)` as separate statements with no transaction. `src/lib/database/schema.ts`: `events.date`/`time` have no time zone, and there is a single `location` column. `src/hooks.server.ts`: the anonymous cookie is the only identity. The most recent merge is titled `feat/user-id-leak`, a fix for exposing this identifier.
-- **Hi.Events** `backend/app/DomainObjects/Status/*.php`: order, payment and refund states are modeled as separate dimensions, which is conceptually close to OpenGather's money invariants. Licence: `LICENCE` lines 1-16 (attribution term and ee carve-out). `backend/ee/LICENCE` says the `ee` features (reserved seating, box office, enterprise SSO) need a paid licence for real events and forbids bypassing the key checks.
+- **Hi.Events** `backend/app/DomainObjects/Status/*.php`: order, payment and refund states are modeled as separate dimensions, which is conceptually close to Cool Events' money invariants. Licence: `LICENCE` lines 1-16 (attribution term and ee carve-out). `backend/ee/LICENCE` says the `ee` features (reserved seating, box office, enterprise SSO) need a paid licence for real events and forbids bypassing the key checks.
 - **Gathio** `src/models/Event.ts`: `getApprovedAttendeeCount` counts `status === "attending"` attendees and, when approval is on, only `approved` ones, weighted by `number`. Intent and approval are partly separated, but everything lives in one Mongo document with no seat-allocation or payment dimension.
 
-## Fit against OpenGather invariants
+## Fit against Cool Events invariants
 
-| OpenGather need | Convite | Cactoide | Hi.Events | Gathio |
+| Cool Events need | Convite | Cactoide | Hi.Events | Gathio |
 |---|---|---|---|---|
 | Next.js + PostgreSQL + Drizzle + TS stack | Partial (Next 14, but Prisma + SQLite) | Partial (Drizzle + Postgres, but SvelteKit) | No (PHP/Laravel) | No (Express + MongoDB) |
 | Separate intent / approval / seats / payment / check-in | No | No | Payment, refund and check-in yes; social RSVP intent/approval no | Partial (intent + approval) |
@@ -62,7 +62,7 @@ The SHAs returned by the API for the branch head matched the cloned HEAD in each
 | IANA time zones, i18n | No | No | Yes (i18n) | Yes |
 | License compatible with AGPL-3.0-only | Ambiguous: "or later" notice without full text; compatible in principle | Yes (AGPL-3.0, version suffix not stated in the file; the full text is v3) | AGPL core carries a mandatory branding footer (conflicts with an original product identity); `ee/` is proprietary; CLA asymmetry | GPL-3.0 code can be combined into an AGPL-3.0 work (GPL/AGPL v3 section 13), but the result must be distributed under AGPL terms with GPL notices kept |
 | Maintenance / security posture | Single commit, abandoned | Low activity, 5 contributors, no security policy | Very active, has a security policy and dependabot, but 3 high advisories in 2026 | Active, no security policy |
-| Out-of-scope dependencies | none | none | `laravel/ai` (generative AI is out of scope for OpenGather) | SendGrid/Mailgun adapters (optional) |
+| Out-of-scope dependencies | none | none | `laravel/ai` (generative AI is out of scope for Cool Events) | SendGrid/Mailgun adapters (optional) |
 
 ## Recommendation
 
@@ -70,13 +70,13 @@ The SHAs returned by the API for the branch head matched the cloned HEAD in each
 
 1. **Convite**: a 2-commit, untested, SQLite prototype that leaks guest emails and phones through its public API. Nothing worth reusing.
 2. **Cactoide**: the closest stack (Drizzle + Postgres, AGPL), but it is SvelteKit, has no tests, uses anonymous-cookie identity, stores time zone-less dates and has a racy capacity check. A fork would mean rewriting the domain model, identity, access, and every invariant. Little effort is saved.
-3. **Hi.Events**: the most mature code (534 backend test files, active CI, security policy). It is a ticketing product in PHP/Laravel, though, with a different language and runtime from the target stack. Its AGPL Section 7(b) "Powered by Hi.Events" footer conflicts with OpenGather's original product identity unless a commercial licence is bought. Its `ee/` directories are proprietary and licence-key gated, which conflicts with "no paywalls on self-hosted features". It also has three high-severity advisories in 2026, including SQL injection and checkout manipulation. Study it, do not fork it.
+3. **Hi.Events**: the most mature code (534 backend test files, active CI, security policy). It is a ticketing product in PHP/Laravel, though, with a different language and runtime from the target stack. Its AGPL Section 7(b) "Powered by Hi.Events" footer conflicts with Cool Events' original product identity unless a commercial licence is bought. Its `ee/` directories are proprietary and licence-key gated, which conflicts with "no paywalls on self-hosted features". It also has three high-severity advisories in 2026, including SQL injection and checkout manipulation. Study it, do not fork it.
 4. **Gathio**: GPL-3.0, Express + MongoDB. Wrong data layer for transactional invariants. Its approval-gated location reveal and per-attendee removal credential are useful as design references only.
 
 **Reuse of specific components:** none recommended. Nothing inspected is a self-contained component that fits the target stack better than a mature library would (Better Auth, pg-boss, Drizzle, Stripe SDK, Temporal or date-fns-tz for time zones, an i18n library). Hi.Events and Gathio are worth reading as **non-copied design references**: Hi.Events for its order/payment/refund state split and check-in lists, Gathio for approval-gated location. Write any such idea up as an original spec, not as code.
 
 **Provenance and license cautions if anyone later wants to copy code:**
-- Do not copy from Hi.Events. The Section 7(b) attribution term would attach to OpenGather's UI and emails, the CLA is asymmetric, and `ee/` code is not open source.
+- Do not copy from Hi.Events. The Section 7(b) attribution term would attach to Cool Events' UI and emails, the CLA is asymmetric, and `ee/` code is not open source.
 - Gathio (GPL-3.0) and Cactoide (AGPL-3.0) code is license-compatible with an AGPL-3.0 project. It would still need file-level provenance (repo URL + SHA), the original copyright notices, and a NOTICE entry. Neither fits the target architecture well enough to make that worthwhile.
 - Convite's license file is a notice without the full AGPL text and says "or later". Treat it as AGPL-3.0-or-later. It is not worth reusing anyway.
 

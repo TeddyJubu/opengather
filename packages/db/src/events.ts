@@ -1,9 +1,7 @@
 import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
-import type { Db, Tx } from './client.ts';
+import type { Q, Tx } from './client.ts';
 import { normalizeEmail, type EventRow } from './invitations.ts';
 import { authUsers, eventCapacity, events, eventVenues, invitations, participations, profiles } from './schema.ts';
-
-type Q = Db | Tx;
 
 /** The host-editable fields (EVT-001..004, EVT-008). Status, owner and version change only through their commands. */
 export type EventFields = Pick<
@@ -242,19 +240,18 @@ export async function markRemoved(tx: Tx, participationId: string, at: Date): Pr
     .where(eq(participations.id, participationId));
 }
 
-/** A departing owner's events that still matter: drafts and published ones, locked for the deletion transaction. */
+/** An owner's events that still matter: drafts and published ones. */
+const liveOwnedBy = (ownerId: string) => and(eq(events.ownerId, ownerId), sql`${events.status} in ('draft', 'published')`);
+
+/** A departing owner's live events, locked for the deletion transaction. */
 export async function lockLiveOwnedEvents(tx: Tx, ownerId: string): Promise<EventRow[]> {
-  return tx
-    .select()
-    .from(events)
-    .where(and(eq(events.ownerId, ownerId), sql`${events.status} in ('draft', 'published')`))
-    .for('update');
+  return tx.select().from(events).where(liveOwnedBy(ownerId)).for('update');
 }
 
 export async function countLiveOwnedEvents(db: Q, ownerId: string): Promise<number> {
   const [row] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(events)
-    .where(and(eq(events.ownerId, ownerId), sql`${events.status} in ('draft', 'published')`));
+    .where(liveOwnedBy(ownerId));
   return row!.n;
 }

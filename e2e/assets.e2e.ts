@@ -29,5 +29,5 @@ for (const [path, server] of PAGES) {
 
 test('the product name is presented as a working name', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('contentinfo')).toContainText('OpenGather is a working name.');
+  await expect(page.getByRole('contentinfo')).toContainText('Cool Events is a working name.');
 });

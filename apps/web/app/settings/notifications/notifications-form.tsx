@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import type { Preferences } from '@/server/settings';
+import { failure, OFFLINE, Status, UNREACHABLE, unreachable, type Message } from '@/ui/form-status';
 import { Button } from '@/ui/primitives';
 import { savePreferencesAction, setMuteAction } from '../actions';
 
@@ -16,12 +17,6 @@ const CHANNELS = [
   { key: 'email', label: 'Email' },
   { key: 'push', label: 'Push' },
 ] as const;
-const UNREACHABLE =
-  'We could not confirm with the server whether this worked. Check your connection, then reload the page to see the current state before trying again.';
-const OFFLINE = 'You appear to be offline, so nothing was changed. Try again once you are back online.';
-const DENIED = 'Your session has ended, so nothing was changed. Sign in again.';
-
-type Message = { tone: 'ok' | 'error'; text: string } | null;
 
 export function NotificationsForm({
   initial,
@@ -43,17 +38,12 @@ export function NotificationsForm({
     if (!navigator.onLine) return setMessage({ tone: 'error', text: OFFLINE });
     setPending('prefs');
     setMessage(null);
-    const r = await savePreferencesAction(prefs).catch(() => ({ status: 'unreachable' as const }));
+    const r = await savePreferencesAction(prefs).catch(unreachable);
     setPending(null);
     if (r.status === 'saved') {
       setPrefs(r.preferences);
       setMessage({ tone: 'ok', text: 'Notification settings saved.' });
-    } else
-      setMessage({
-        tone: 'error',
-        text:
-          r.status === 'denied' ? DENIED : r.status === 'error' ? 'Your settings could not be saved. Try again.' : UNREACHABLE,
-      });
+    } else setMessage(failure(r.status, 'Your settings could not be saved. Try again.'));
   }
 
   async function unmute(event: { slug: string; title: string }) {
@@ -61,7 +51,7 @@ export function NotificationsForm({
     if (!navigator.onLine) return setMuteMessage({ tone: 'error', text: OFFLINE });
     setPending(event.slug);
     setMuteMessage(null);
-    const r = await setMuteAction(event.slug, false).catch(() => ({ status: 'unreachable' as const }));
+    const r = await setMuteAction(event.slug, false).catch(unreachable);
     setPending(null);
     if (r.status === 'saved') {
       setMutedList((l) => l.filter((m) => m.slug !== event.slug));
@@ -113,9 +103,7 @@ export function NotificationsForm({
           <Button type="submit" disabled={pending !== null}>
             {pending === 'prefs' ? 'Saving…' : 'Save notification settings'}
           </Button>
-          <p role="status" className={`mt-2 min-h-6 ${message?.tone === 'error' ? 'font-semibold text-danger' : ''}`}>
-            {message?.text}
-          </p>
+          <Status message={message} className="mt-2" />
         </div>
       </form>
 
@@ -140,9 +128,7 @@ export function NotificationsForm({
             ))}
           </ul>
         )}
-        <p role="status" className={`mt-2 min-h-6 ${muteMessage?.tone === 'error' ? 'font-semibold text-danger' : ''}`}>
-          {muteMessage?.text}
-        </p>
+        <Status message={muteMessage} className="mt-2" />
       </section>
     </>
   );

@@ -1,7 +1,9 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { ErrorSummary, type FieldError } from './error-summary';
+import { Status, type Message } from './form-status';
 import { Button, TextField } from './primitives';
 
 type Reply = { status: number; code?: string; message?: string; retryAfter: number } | 'offline';
@@ -31,7 +33,14 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const OFFLINE = 'You appear to be offline. Check your connection, then try again. Nothing was lost.';
 const wait = (s: number) => `Please wait ${s} second${s === 1 ? '' : 's'} before asking for another code.`;
 
-export interface EmailCodeFormProps {
+export function EmailCodeForm({
+  signInFields,
+  codeMinutes,
+  emailLabel = 'Email address',
+  submitLabel,
+  next,
+  onNotInvited,
+}: {
   /**
    * Added to the sign-in request: the invitation link it names, or the explicit choice to create an account. Neither
    * (AUTH-009 recovery) proves the address only: an unscoped guest session, or the existing account.
@@ -41,27 +50,19 @@ export interface EmailCodeFormProps {
   codeMinutes: number;
   emailLabel?: ReactNode;
   submitLabel: string;
-  /** Called after the server set the session cookie. */
-  onVerified: () => void;
+  /** Where to go once the server set the session cookie; without it the current page reloads its data. */
+  next?: string;
   /** Called when the address verified but holds no invitation for this link. */
   onNotInvited?: (email: string) => void;
-}
-
-export function EmailCodeForm({
-  signInFields,
-  codeMinutes,
-  emailLabel = 'Email address',
-  submitLabel,
-  onVerified,
-  onNotInvited,
-}: EmailCodeFormProps) {
+}) {
+  const router = useRouter();
   const id = useId();
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [pending, setPending] = useState(false);
   const [fieldError, setFieldError] = useState<FieldError | null>(null);
-  const [notice, setNotice] = useState<{ tone: 'error' | 'info'; text: string } | null>(null);
+  const [notice, setNotice] = useState<Message>(null);
   const [attempt, setAttempt] = useState(0);
   const emailId = `${id}-email`;
   const codeId = `${id}-code`;
@@ -79,7 +80,7 @@ export function EmailCodeForm({
       setStep('code');
       setCode('');
       return setNotice({
-        tone: 'info',
+        tone: 'ok',
         text: `We sent a 6-digit code to ${address}. It expires in ${codeMinutes} minute${codeMinutes === 1 ? '' : 's'}.`,
       });
     }
@@ -106,8 +107,9 @@ export function EmailCodeForm({
     setPending(false);
     if (r === 'offline') return setNotice({ tone: 'error', text: OFFLINE });
     if (r.status === 200) {
-      setNotice({ tone: 'info', text: 'Email confirmed.' });
-      return onVerified();
+      setNotice({ tone: 'ok', text: 'Email confirmed.' });
+      if (next) router.push(next);
+      return router.refresh();
     }
     if (r.code === 'TOO_MANY_ATTEMPTS') return fail(codeId, 'Too many tries for this code. Ask for a new code below.');
     // Only the server's NO_INVITATION code means "not on the list"; any other refusal (a foreign origin, say) is an error.
@@ -154,9 +156,7 @@ export function EmailCodeForm({
           error={fieldError?.fieldId === codeId ? fieldError.message : undefined}
         />
       )}
-      <p role="status" className={`min-h-6 ${notice?.tone === 'error' ? 'font-semibold text-danger' : ''}`}>
-        {notice?.text}
-      </p>
+      <Status message={notice} />
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={pending}>
           {pending ? (step === 'email' ? 'Sending code…' : 'Checking…') : step === 'email' ? 'Email me a code' : submitLabel}

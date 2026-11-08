@@ -1,7 +1,7 @@
 import 'server-only';
 import { headers } from 'next/headers';
-import { authHttp } from '@opengather/adapters';
-import { resolveSession, type Actor } from '@opengather/domain';
+import { authHttp } from '@cool-events/adapters';
+import { resolveSession, type Actor } from '@cool-events/domain';
 import { runtime } from './runtime';
 
 /** Better Auth's HTTP endpoints, mounted at /api/auth. Its own hooks enforce the endpoint allowlist (ADR-024). */

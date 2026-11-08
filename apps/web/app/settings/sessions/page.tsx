@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import { mySessions } from '@/server/settings';
-import { Denied, deniedOr } from '../denied';
+import { unlessForbidden } from '@/server/guard';
+import { Denied } from '../denied';
 import { SessionsPanel } from './sessions-panel';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Signed-in devices', robots: { index: false } };
 
 export default async function SessionsPage() {
-  const sessions = await deniedOr(mySessions());
+  const sessions = await unlessForbidden(mySessions());
   if (!sessions) return <Denied />;
   return (
     <>

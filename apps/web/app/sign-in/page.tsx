@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { codeLifetimeMinutes } from '@/server/auth';
 import { viewerKind } from '@/server/invitations';
-import { SignInForm } from './sign-in-form';
+import { EmailCodeForm } from '@/ui/email-code-form';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Sign in', robots: { index: false } };
@@ -21,7 +21,12 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         Enter your email and we will send a 6-digit code. If you do not have an account yet, this creates one. Invitations you
         answered as a guest with the same email stay with you; nothing from other addresses is added.
       </p>
-      <SignInForm codeMinutes={codeLifetimeMinutes()} next={next} />
+      <EmailCodeForm
+        signInFields={{ createAccount: true }}
+        codeMinutes={codeLifetimeMinutes()}
+        submitLabel="Sign in"
+        next={next}
+      />
       <p className="mt-8 text-text-muted">
         Lost the link to an invitation? <Link href="/recover">Find your invitations</Link> by confirming your email again.
       </p>

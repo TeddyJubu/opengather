@@ -1,4 +1,4 @@
-import { deleteOtherUserSessions, deleteSession, deleteUserSession, listUserSessions } from '@opengather/db';
+import { deleteOtherUserSessions, deleteSession, deleteUserSession, listUserSessions } from '@cool-events/db';
 import { ANONYMOUS, sessionActor, type Actor } from './actor.ts';
 import { requireAccount } from './policy.ts';
 import type { SystemDeps } from './system.ts';
@@ -31,31 +31,28 @@ export async function resolveSession(
   return { actor, sessionId: s.session.id };
 }
 
+// First match wins: Edge and Chrome user agents also name Chrome and Safari.
+const BROWSERS: [RegExp, string][] = [
+  [/Edg\//, 'Edge'],
+  [/Firefox\//, 'Firefox'],
+  [/Chrome\//, 'Chrome'],
+  [/Safari\//, 'Safari'],
+];
+const SYSTEMS: [RegExp, string][] = [
+  [/iPhone/, 'iPhone'],
+  [/iPad/, 'iPad'],
+  [/Android/, 'Android'],
+  [/Windows/, 'Windows'],
+  [/Mac OS X/, 'Mac'],
+  [/Linux/, 'Linux'],
+];
+
 // ponytail: a coarse label from the user agent, enough to tell your own devices apart. No UA parsing library.
 export function describeDevice(userAgent: string | null): string {
   const ua = userAgent ?? '';
-  const browser = /Edg\//.test(ua)
-    ? 'Edge'
-    : /Firefox\//.test(ua)
-      ? 'Firefox'
-      : /Chrome\//.test(ua)
-        ? 'Chrome'
-        : /Safari\//.test(ua)
-          ? 'Safari'
-          : null;
-  const os = /iPhone/.test(ua)
-    ? 'iPhone'
-    : /iPad/.test(ua)
-      ? 'iPad'
-      : /Android/.test(ua)
-        ? 'Android'
-        : /Windows/.test(ua)
-          ? 'Windows'
-          : /Mac OS X/.test(ua)
-            ? 'Mac'
-            : /Linux/.test(ua)
-              ? 'Linux'
-              : null;
+  const first = (list: [RegExp, string][]) => list.find(([re]) => re.test(ua))?.[1];
+  const browser = first(BROWSERS);
+  const os = first(SYSTEMS);
   if (!browser) return 'Unknown browser';
   return os ? `${browser} on ${os}` : browser;
 }

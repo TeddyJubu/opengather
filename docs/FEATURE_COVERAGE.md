@@ -32,7 +32,7 @@ A screen or control named in this paragraph is not complete until its mapped mod
 
 ## Intentional product differences
 
-| Topic | OpenGather decision |
+| Topic | Cool Events decision |
 |---|---|
 | Monetization | Self-hosted features are not subscription-gated. Optional managed hosting economics are outside this build program. |
 | Feature quotas | Operator-configurable anti-abuse/storage/delivery limits, visibly explained. Do not hard-code another product's 10-message or monthly-preview business rules. |
