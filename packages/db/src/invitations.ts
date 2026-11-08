@@ -1,11 +1,9 @@
 import { and, asc, desc, eq, gt, isNull, lt, ne, sql } from 'drizzle-orm';
-import type { Db, Tx } from './client.ts';
+import type { Db, Q, Tx } from './client.ts';
 import { authCodeRequests, authUsers, eventCapacity, events, invitations, participations } from './schema.ts';
 
-type Q = Db | Tx;
 export type EventRow = typeof events.$inferSelect;
 export type ParticipationRow = typeof participations.$inferSelect;
-export type CapacityRow = typeof eventCapacity.$inferSelect;
 
 /** Same rule as Better Auth: the whole address lowercased, nothing else rewritten (no dot or plus-tag stripping). */
 export const normalizeEmail = (email: string) => email.trim().toLowerCase();
@@ -78,7 +76,7 @@ export async function hasActiveInvitation(db: Q, eventId: string, email: string)
 
 // ---- Participation, under the STATE_MACHINES §3 lock order: capacity row, then participation. ----
 
-export async function lockCapacity(tx: Tx, eventId: string): Promise<CapacityRow> {
+export async function lockCapacity(tx: Tx, eventId: string): Promise<typeof eventCapacity.$inferSelect> {
   const [row] = await tx.select().from(eventCapacity).where(eq(eventCapacity.eventId, eventId)).for('update');
   if (!row) throw new Error(`Event ${eventId} has no capacity row`);
   return row;

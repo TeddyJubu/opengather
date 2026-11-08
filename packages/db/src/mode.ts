@@ -1,6 +1,6 @@
 // The one deployment-mode rule, shared by loadConfig (web, worker) and the migrate CLI. It lives in the lowest package
 // because @opengather/domain and @opengather/adapters both depend on @opengather/db.
-export type Mode = 'development' | 'test' | 'production';
+type Mode = 'development' | 'test' | 'production';
 const MODES: readonly string[] = ['development', 'test', 'production'];
 
 export function resolveMode(env: Record<string, string | undefined>): Mode {

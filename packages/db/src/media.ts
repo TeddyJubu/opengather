@@ -1,9 +1,8 @@
 import { and, count, desc, eq, gte, sql } from 'drizzle-orm';
-import type { Db, Tx } from './client.ts';
+import type { Q, Tx } from './client.ts';
 import { mediaAssets, profiles } from './schema.ts';
 
-type Q = Db | Tx;
-export type MediaAssetRow = typeof mediaAssets.$inferSelect;
+type MediaAssetRow = typeof mediaAssets.$inferSelect;
 
 // ---- Avatar media (AUTH-005, ADR-028). Rows are never hard-deleted while their owner exists: state 'deleted'. ----
 // Lock order, on every path: the per-person upload lock, then the profile row, then asset rows. One order means no
@@ -12,6 +11,17 @@ export type MediaAssetRow = typeof mediaAssets.$inferSelect;
 /** Locks the owner's profile row (the second lock in the order above). */
 export async function lockProfileRow(tx: Tx, userId: string): Promise<void> {
   await tx.select({ id: profiles.userId }).from(profiles).where(eq(profiles.userId, userId)).for('update');
+}
+
+/** Locks the owner's profile row and reads its avatar; undefined when there is no profile. */
+async function lockProfileAvatar(tx: Tx, userId: string) {
+  const [profile] = await tx
+    .select({ current: profiles.avatarAssetId })
+    .from(profiles)
+    .where(eq(profiles.userId, userId))
+    .for('update')
+    .limit(1);
+  return profile;
 }
 
 /** Newer by creation time, then by id: the same order `latestAvatarAsset` reports, so ties resolve identically. */
@@ -84,12 +94,7 @@ export async function markMediaDeleted(tx: Tx, id: string, at: Date): Promise<vo
  * this one when it lost; null when nothing is superseded (no previous avatar, or no profile).
  */
 export async function adoptAvatar(tx: Tx, userId: string, assetId: string): Promise<string | null> {
-  const [profile] = await tx
-    .select({ current: profiles.avatarAssetId })
-    .from(profiles)
-    .where(eq(profiles.userId, userId))
-    .for('update')
-    .limit(1);
+  const profile = await lockProfileAvatar(tx, userId);
   if (!profile) return assetId;
   if (profile.current) {
     const current = await findMediaAsset(tx, profile.current);
@@ -115,12 +120,7 @@ export async function cancelPendingAvatars(tx: Tx, userId: string, at: Date): Pr
 
 /** Unsets the owner's avatar and returns the asset that was set, if any. */
 export async function clearAvatar(tx: Tx, userId: string): Promise<string | null> {
-  const [profile] = await tx
-    .select({ current: profiles.avatarAssetId })
-    .from(profiles)
-    .where(eq(profiles.userId, userId))
-    .for('update')
-    .limit(1);
+  const profile = await lockProfileAvatar(tx, userId);
   if (!profile?.current) return null;
   await tx.update(profiles).set({ avatarAssetId: null }).where(eq(profiles.userId, userId));
   return profile.current;
