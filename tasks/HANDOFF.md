@@ -16,6 +16,16 @@ Private GitHub repository `TeddyJubu/opengather`, default branch `main`. CI (`.g
 | P1-T06, P1-T08, P1-T10 (rest of the hosting MVP, ADR-031) | in_progress. Merged to `main` with PR 6. `verify:task -- P1-T06` exit 1: EVT-007 lacks retry-safe creation and event mode, EVT-009 lacks a change-notification preview; EVT-008 covered. P1-T08 lacks EVT-014 archive/delete and full EVT-015 states; P1-T10 lacks mapped unit/authorization coverage for INV-001 and any test that clicks Copy/Share for INV-002 (INV-003 is mapped). Each also waits on its planned dependency (P1-T05, P1-T07, P1-T09). |
 | P0-GATE | done. Every ROADMAP P0 gate item has evidence (`tasks/backlog.json` P0-GATE `gate_items`). Investigations 1, 3 and 4 closed (ADR-025, ADR-024, ADR-023); investigation 5 moved to P1-T05 by owner decision (DECISIONS.md CC-001). Fresh review fixes R1, R2, R4..R7 landed with tests. |
 
+## Live deployment (2026-11-08, owner-approved)
+
+https://events.thewomenscollective.club runs image `cool-events:13ce71e` (built from `Dockerfile`, linux/amd64) on the owner's VPS (`ssh natasa`, 2 CPU / 8 GB, shared with other sites).
+
+- Stack: `/opt/cool-events/compose.yaml` (copy of `infra/compose.prod.yaml`) with `/opt/cool-events/.env` (mode 600; generated `POSTGRES_PASSWORD` and `AUTH_SECRET`, never printed). Services: postgres, migrate (one-shot), web, worker. Volumes `cool-events_pgdata` and `cool-events_media`. No host ports published.
+- Proxy: the shared Caddy container `nbwc-caddy-1` (config `/opt/nbwc/Caddyfile`, a git repo) has an appended `events.thewomenscollective.club` block proxying to `cool-events-web:3210` over the `nbwc_default` network; commit `566e54e` there, backup `/opt/nbwc/backups/Caddyfile.before-cool-events-20261108`. DNS: `events` A record to 72.61.9.27, Cloudflare proxy off.
+- Email: Cloudflare Email Service SMTP (`smtps://api_token:<token>@smtp.mx.cloudflare.net:465`) from `no-reply@thewomenscollective.club`; the domain was already onboarded for sending.
+- Verified: compose `up --wait` exit 0 (all healthy), migrations applied, worker `mode=production`, public HTTPS 200 with a trusted certificate, `/api/v1/health` ok, `/system` 404, existing sites on the same Caddy unchanged (200/303), SMTP login accepted. Not verified: actual delivery of a message (sending to any address needs Cloudflare Workers Paid), backups (none scheduled yet), image digest pinning.
+- Redeploy: build `docker build --platform linux/amd64 -t cool-events:<sha> .`, `docker save ... | gzip | ssh natasa 'gunzip | docker load'`, set `IMAGE` in the server `.env`, `docker compose up -d --wait` in `/opt/cool-events`.
+
 ## Rename and simplification (2026-11-08, branch `cool-events`, not yet merged)
 
 Owner request: rename the app to cool-events and simplify the codebase. No requirement status changed.
