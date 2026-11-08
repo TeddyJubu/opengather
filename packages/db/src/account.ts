@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, isNull, or, sql } from 'drizzle-orm';
-import type { Db, Tx } from './client.ts';
+import type { Q, Tx } from './client.ts';
 import {
   accountDeletions,
   authSessions,
@@ -11,10 +11,8 @@ import {
   participations,
 } from './schema.ts';
 
-type Q = Db | Tx;
-export type DisplayRow = typeof displayPreferences.$inferSelect;
-export type ExportRow = typeof exportJobs.$inferSelect;
-export type DeletionRow = typeof accountDeletions.$inferSelect;
+type DisplayRow = typeof displayPreferences.$inferSelect;
+type ExportRow = typeof exportJobs.$inferSelect;
 
 // ---- Blocks (AUTH-007). Keyed by the blocked address; callers pass it already lowercased. ----
 
@@ -184,7 +182,7 @@ export async function lockIdentity(tx: Tx, userId: string, mode: 'share' | 'upda
   return !!row;
 }
 
-export async function findDeletion(db: Q, id: string): Promise<DeletionRow | null> {
+export async function findDeletion(db: Q, id: string): Promise<typeof accountDeletions.$inferSelect | null> {
   const [row] = await db.select().from(accountDeletions).where(eq(accountDeletions.id, id)).limit(1);
   return row ?? null;
 }

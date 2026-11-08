@@ -3,26 +3,12 @@
 // notification settings persist; a guest session never reaches settings.
 import sharp from 'sharp';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
-import { codeFor, email, seedInvitation } from './auth-fixtures.ts';
+import { email, openInvitation, seedInvitation, signIn } from './auth-fixtures.ts';
 
 test.use({ viewport: { width: 375, height: 812 } });
 const shot = (page: Page, name: string) => page.screenshot({ path: `artifacts/screenshots/p1-t02/${name}.png`, fullPage: true });
 const PHONE_UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
-
-/** Signs in at /sign-in. `nth` is how many codes this address has received so far, this one included. */
-async function signIn(page: Page, address: string, nth = 1) {
-  await page.goto('/sign-in');
-  await page.getByLabel('Email address').fill(address);
-  // The resend delay applies per address and network, and every test browser shares one address: retry until accepted.
-  await expect(async () => {
-    await page.getByRole('button', { name: 'Email me a code' }).click();
-    await expect(page.getByLabel('6-digit code')).toBeVisible({ timeout: 1_000 });
-  }).toPass({ timeout: 30_000 });
-  await page.getByLabel('6-digit code').fill(await codeFor(address, nth));
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/account$/);
-}
 
 /**
  * A second device: another browser on another network (a documentation-range address, sent as the single
@@ -231,11 +217,7 @@ test('notification choices persist, and one event can be muted and unmuted', asy
 test('a guest confirmed for one invitation can mute it but cannot open settings', async ({ page }) => {
   const guest = email('guest-settings');
   const slug = await seedInvitation({ title: 'Courtyard concert', invite: [guest] });
-  await page.goto(`/e/${slug}`);
-  await page.getByLabel('The email address this invitation was sent to').fill(guest);
-  await page.getByRole('button', { name: 'Email me a code' }).click();
-  await page.getByLabel('6-digit code').fill(await codeFor(guest));
-  await page.getByRole('button', { name: 'Confirm and open invitation' }).click();
+  await openInvitation(page, slug, guest);
   await page.getByRole('button', { name: 'Mute this event' }).click();
   await expect(page.getByRole('button', { name: 'Mute this event', pressed: true })).toBeVisible();
 

@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { Status, type Message } from '@/ui/form-status';
 import { saveRsvp, type RsvpState } from './actions';
 
 const CHOICES = [
@@ -29,7 +30,7 @@ export function RsvpForm({ slug, current }: { slug: string; current: Choice | nu
   const router = useRouter();
   const [chosen, setChosen] = useState<Choice | null>(current);
   const [pending, setPending] = useState<Choice | null>(null);
-  const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+  const [message, setMessage] = useState<Message>(null);
 
   async function choose(intent: Choice) {
     if (pending) return;
@@ -40,12 +41,7 @@ export function RsvpForm({ slug, current }: { slug: string; current: Choice | nu
       });
     setPending(intent);
     setMessage(null);
-    let r: RsvpState;
-    try {
-      r = await saveRsvp(slug, intent);
-    } catch {
-      r = { status: 'error' };
-    }
+    const r = await saveRsvp(slug, intent).catch((): RsvpState => ({ status: 'error' }));
     setPending(null);
     // Seats are allocated by the server; the choice shows as made only once it confirms (no optimistic UI).
     if (r.status === 'saved') {
@@ -73,9 +69,7 @@ export function RsvpForm({ slug, current }: { slug: string; current: Choice | nu
           </button>
         ))}
       </div>
-      <p role="status" className={`min-h-6 ${message?.tone === 'error' ? 'font-semibold text-danger' : ''}`}>
-        {message?.text}
-      </p>
+      <Status message={message} />
     </fieldset>
   );
 }

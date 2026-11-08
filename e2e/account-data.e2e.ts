@@ -3,23 +3,10 @@
 // built by the worker and downloads; deletion refuses a wrong address, then signs out; a lost invitation is found again
 // only after the address is confirmed with a code.
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { codeFor, email, seedInvitation } from './auth-fixtures.ts';
+import { codeFor, email, seedInvitation, signIn } from './auth-fixtures.ts';
 
 test.use({ viewport: { width: 375, height: 812 } });
 const shot = (page: Page, name: string) => page.screenshot({ path: `artifacts/screenshots/p1-t03/${name}.png`, fullPage: true });
-
-/** `nth` is how many codes this address has received so far, this one included. */
-async function signIn(page: Page, address: string, nth = 1) {
-  await page.goto('/sign-in');
-  await page.getByLabel('Email address').fill(address);
-  await expect(async () => {
-    await page.getByRole('button', { name: 'Email me a code' }).click();
-    await expect(page.getByLabel('6-digit code')).toBeVisible({ timeout: 1_000 });
-  }).toPass({ timeout: 30_000 });
-  await page.getByLabel('6-digit code').fill(await codeFor(address, nth));
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/account$/);
-}
 
 /** Another device on another network, so the per-network resend delay does not apply. */
 const otherDevice = (browser: Browser) =>

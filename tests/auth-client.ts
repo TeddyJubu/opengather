@@ -3,9 +3,10 @@
 import { randomInt } from 'node:crypto';
 import { authHttp, createRuntime, loadConfig, type Runtime } from '@opengather/adapters';
 import { insertEvent, insertInvitation } from '@opengather/db';
+import { resolveSession, type Actor } from '@opengather/domain';
 import { TEST_DATABASE_URL } from './env.ts';
 
-export const BASE_URL = 'http://127.0.0.1:3210';
+const BASE_URL = 'http://127.0.0.1:3210';
 export const SESSION_COOKIE = 'better-auth.session_token';
 
 export function testRuntime(env: Record<string, string> = {}): Runtime {
@@ -20,6 +21,15 @@ let n = 0;
 /** A unique address per call, so tests never share a resend delay or hourly budget by accident. */
 export const uniqueEmail = (name: string) => `${name}-${process.pid}-${++n}@example.test`;
 export const uniqueSlug = (name: string) => `${name}-${process.pid}-${++n}`;
+
+export const userId = (a: Actor) => (a.kind === 'account' || a.kind === 'guest' ? a.userId : '');
+
+/** The PostgreSQL constraint that refused a query (Drizzle wraps the driver error in `cause`). */
+export const refusedBy = (query: Promise<unknown>) =>
+  query.then(
+    () => null,
+    (err: { cause?: { constraint?: string } }) => err.cause?.constraint ?? 'unknown',
+  );
 
 export async function seedEvent(rt: Runtime, opts: { title?: string; capacity?: number | null; invite?: string[] } = {}) {
   const slug = uniqueSlug('event');
@@ -84,11 +94,15 @@ export function client(rt: Runtime, ip = `10.${randomInt(256)}.${randomInt(256)}
     } | null;
   }
 
+  /** What every server entry point does with a cookie: the library session, then our lifetime rule. */
+  const resolve = async (cookie: string) =>
+    resolveSession(rt.deps, await rt.auth.api.getSession({ headers: new Headers({ cookie }) }));
+
   /** Moves the deployment clock forward (the resend delay and budgets read deps.now()), like a ManualClock. */
   function advance(seconds: number) {
     const before = rt.deps.now;
     rt.deps.now = () => new Date(before().getTime() + seconds * 1000);
   }
 
-  return { call, sendCode, currentCode, signIn, cookieOf, verify, session, advance };
+  return { call, sendCode, currentCode, signIn, cookieOf, verify, session, resolve, advance };
 }

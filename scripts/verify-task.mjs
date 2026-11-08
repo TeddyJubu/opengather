@@ -26,7 +26,6 @@ if (!task) {
   process.exit(2);
 }
 
-// Runner groups, in execution order. Browser suites need a fresh production build first.
 mkdirSync('artifacts/verify', { recursive: true });
 const jsonOut = (name) => `artifacts/verify/${taskId}-${name}.json`;
 
@@ -68,29 +67,16 @@ const playwrightCounts = (r) => {
   for (const suite of r.suites ?? []) walk(suite, suite.file);
   return files;
 };
+// Runner groups, in execution order. Browser suites need a fresh production build first.
+const browserPre = [
+  ['pnpm', 'infra:up'],
+  ['pnpm', 'build'],
+];
 const RUNNERS = [
   { name: 'unit', match: /\.unit\.test\.ts$/, cmd: vitest, counts: vitestCounts },
   { name: 'integration', match: /\.int\.test\.ts$/, pre: [['pnpm', 'infra:up']], cmd: vitest, counts: vitestCounts },
-  {
-    name: 'e2e',
-    match: /\.e2e\.ts$/,
-    pre: [
-      ['pnpm', 'infra:up'],
-      ['pnpm', 'build'],
-    ],
-    cmd: playwright,
-    counts: playwrightCounts,
-  },
-  {
-    name: 'a11y',
-    match: /\.a11y\.ts$/,
-    pre: [
-      ['pnpm', 'infra:up'],
-      ['pnpm', 'build'],
-    ],
-    cmd: playwright,
-    counts: playwrightCounts,
-  },
+  { name: 'e2e', match: /\.e2e\.ts$/, pre: browserPre, cmd: playwright, counts: playwrightCounts },
+  { name: 'a11y', match: /\.a11y\.ts$/, pre: browserPre, cmd: playwright, counts: playwrightCounts },
 ];
 
 const run = (argv, env = {}) => {
@@ -141,7 +127,7 @@ for (const c of mapped) {
 }
 
 const groups = {};
-const builtOnce = new Set();
+const preDone = new Set();
 if (problems.length === 0) {
   for (const runner of RUNNERS) {
     const files = [...new Set(mapped.flatMap((c) => c.implemented_test_paths).filter((p) => runner.match.test(p)))];
@@ -149,8 +135,8 @@ if (problems.length === 0) {
     let status = 0;
     for (const pre of runner.pre ?? []) {
       const key = pre.join(' ');
-      if (builtOnce.has(key)) continue;
-      builtOnce.add(key);
+      if (preDone.has(key)) continue;
+      preDone.add(key);
       status ||= run(pre);
     }
     rmSync(jsonOut(runner.name), { force: true });

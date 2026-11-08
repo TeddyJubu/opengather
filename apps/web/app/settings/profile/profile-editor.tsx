@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import type { ProfileErrors, ProfileField, ProfileForm, ProfileRules, PublicProfile } from '@/server/settings';
 import { ErrorSummary } from '@/ui/error-summary';
-import { Button, TextField } from '@/ui/primitives';
+import { Status, unreachable, type Message } from '@/ui/form-status';
+import { Button, ErrorText, Hint, INPUT, TextField } from '@/ui/primitives';
 import { saveProfileAction } from '../actions';
 
 const MONTHS = [
@@ -27,18 +28,6 @@ const FIELD_ID: Record<ProfileField, string> = {
   birthday: 'profile-birthday-month',
   socialLinks: 'profile-link-0',
 };
-const FIELD_CLASS =
-  'min-h-11 w-full rounded-sm border border-border-strong bg-surface px-3 text-text aria-invalid:border-2 aria-invalid:border-danger';
-
-function FieldError({ id, message }: { id: string; message?: string }) {
-  if (!message) return null;
-  return (
-    <p id={id} className="text-sm font-semibold text-danger">
-      <span className="sr-only">Error: </span>
-      {message}
-    </p>
-  );
-}
 
 function Preview({ p }: { p: PublicProfile | null }) {
   if (!p)
@@ -100,7 +89,7 @@ export function ProfileEditor({
   const [preview, setPreview] = useState(initialPreview);
   const [pending, setPending] = useState(false);
   const [submits, setSubmits] = useState(0);
-  const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+  const [message, setMessage] = useState<Message>(null);
   const set = <K extends keyof ProfileForm>(k: K, v: ProfileForm[K]) => setF((x) => ({ ...x, [k]: v }));
 
   async function submit(e: FormEvent) {
@@ -114,7 +103,7 @@ export function ProfileEditor({
       });
     setPending(true);
     setMessage(null);
-    const r = await saveProfileAction(f).catch(() => ({ status: 'unreachable' as const }));
+    const r = await saveProfileAction(f).catch(unreachable);
     setPending(false);
     if (r.status === 'saved') {
       setErrors({});
@@ -161,10 +150,8 @@ export function ProfileEditor({
           <label htmlFor="profile-bio" className="font-semibold">
             Short bio <span className="font-normal text-text-muted">(optional)</span>
           </label>
-          <p id="profile-bio-hint" className="text-sm text-text-muted">
-            Up to {LIMITS.bio} characters. Plain text only.
-          </p>
-          <FieldError id="profile-bio-error" message={errors.bio} />
+          <Hint id="profile-bio-hint">Up to {LIMITS.bio} characters. Plain text only.</Hint>
+          <ErrorText id="profile-bio-error" message={errors.bio} />
           <textarea
             id="profile-bio"
             rows={3}
@@ -172,7 +159,7 @@ export function ProfileEditor({
             aria-invalid={errors.bio ? true : undefined}
             aria-describedby={`profile-bio-hint${errors.bio ? ' profile-bio-error' : ''}`}
             onChange={(e) => set('bio', e.target.value)}
-            className={`${FIELD_CLASS} py-2`}
+            className={`${INPUT} py-2`}
           />
         </div>
 
@@ -180,10 +167,8 @@ export function ProfileEditor({
           <legend className="font-semibold">
             Birthday <span className="font-normal text-text-muted">(optional)</span>
           </legend>
-          <p id="profile-birthday-hint" className="text-sm text-text-muted">
-            Month and day only. We never ask for the year.
-          </p>
-          <FieldError id="profile-birthday-error" message={errors.birthday} />
+          <Hint id="profile-birthday-hint">Month and day only. We never ask for the year.</Hint>
+          <ErrorText id="profile-birthday-error" message={errors.birthday} />
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-1.5">
               <label htmlFor="profile-birthday-month">Month</label>
@@ -193,7 +178,7 @@ export function ProfileEditor({
                 aria-invalid={errors.birthday ? true : undefined}
                 aria-describedby={`profile-birthday-hint${errors.birthday ? ' profile-birthday-error' : ''}`}
                 onChange={(e) => set('birthdayMonth', e.target.value)}
-                className={FIELD_CLASS}
+                className={INPUT}
               >
                 <option value="">Not set</option>
                 {MONTHS.map((m, i) => (
@@ -211,7 +196,7 @@ export function ProfileEditor({
                 aria-invalid={errors.birthday ? true : undefined}
                 aria-describedby={errors.birthday ? 'profile-birthday-error' : undefined}
                 onChange={(e) => set('birthdayDay', e.target.value)}
-                className={FIELD_CLASS}
+                className={INPUT}
               >
                 <option value="">Not set</option>
                 {days.map((d) => (
@@ -237,10 +222,10 @@ export function ProfileEditor({
           <legend className="font-semibold">
             Links <span className="font-normal text-text-muted">(optional)</span>
           </legend>
-          <p id="profile-links-hint" className="text-sm text-text-muted">
+          <Hint id="profile-links-hint">
             Up to {LIMITS.links} https:// links to your profiles on {hosts.join(', ')}.
-          </p>
-          <FieldError id="profile-links-error" message={errors.socialLinks} />
+          </Hint>
+          <ErrorText id="profile-links-error" message={errors.socialLinks} />
           {f.socialLinks.map((link, i) => (
             <div key={i} className="grid gap-1.5">
               <label htmlFor={`profile-link-${i}`}>Link {i + 1}</label>
@@ -258,7 +243,7 @@ export function ProfileEditor({
                     f.socialLinks.map((l, j) => (j === i ? e.target.value : l)),
                   )
                 }
-                className={FIELD_CLASS}
+                className={INPUT}
               />
             </div>
           ))}
@@ -268,9 +253,7 @@ export function ProfileEditor({
           <Button type="submit" disabled={pending}>
             {pending ? 'Saving…' : 'Save profile'}
           </Button>
-          <p role="status" className={`mt-2 min-h-6 ${message?.tone === 'error' ? 'font-semibold text-danger' : ''}`}>
-            {message?.text}
-          </p>
+          <Status message={message} className="mt-2" />
         </div>
       </form>
 

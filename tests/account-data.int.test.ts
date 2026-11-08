@@ -33,7 +33,7 @@ import {
   type Actor,
   type Display,
 } from '@opengather/domain';
-import { client, seedEvent, testRuntime, uniqueEmail } from './auth-client.ts';
+import { client, seedEvent, testRuntime, uniqueEmail, userId } from './auth-client.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'opengather-account-data-test-'));
 const rt = testRuntime({ STORAGE_ROOT: root });
@@ -52,7 +52,6 @@ async function signIn(email: string, extra: object): Promise<Signed> {
   return { actor: sessionActor(s), cookie: cookie!, sessionId: (s!.session as unknown as { id: string }).id, email };
 }
 const account = (email = uniqueEmail('acct')) => signIn(email, { createAccount: true });
-const userId = (a: Actor) => (a.kind === 'account' || a.kind === 'guest' ? a.userId : '');
 const one = async (q: ReturnType<typeof sql>) => (await rt.deps.db.execute(q)).rows[0];
 const files = (dir: string) => {
   try {

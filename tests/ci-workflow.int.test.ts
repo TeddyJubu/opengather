@@ -5,16 +5,9 @@ import { expect, it } from 'vitest';
 
 const root = join(import.meta.dirname, '..');
 const ACTIONLINT = 'rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667';
-const actionlint = (args: string[], input?: string) =>
-  // --quiet: a first pull on a fresh runner writes progress to stderr, which is not actionlint output.
-  spawnSync(
-    'docker',
-    ['run', '--rm', '--quiet', '-i', '-v', `${root}:/repo:ro`, '-w', '/repo', ACTIONLINT, '-no-color', ...args],
-    {
-      input,
-      encoding: 'utf8',
-    },
-  );
+// --quiet: a first pull on a fresh runner writes progress to stderr, which is not actionlint output.
+const DOCKER = ['run', '--rm', '--quiet', '-i', '-v', `${root}:/repo:ro`, '-w', '/repo', ACTIONLINT, '-no-color'];
+const actionlint = (args: string[], input?: string) => spawnSync('docker', [...DOCKER, ...args], { input, encoding: 'utf8' });
 
 it('passes actionlint, including its script-injection and expression checks', () => {
   const result = actionlint([]);

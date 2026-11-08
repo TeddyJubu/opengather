@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import { myBlocks } from '@/server/settings';
-import { Denied, deniedOr } from '../denied';
+import { unlessForbidden } from '@/server/guard';
+import { Denied } from '../denied';
 import { BlocksForm } from './blocks-form';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Blocked people', robots: { index: false } };
 
 export default async function BlocksPage() {
-  const blocks = await deniedOr(myBlocks());
+  const blocks = await unlessForbidden(myBlocks());
   if (!blocks) return <Denied />;
   return (
     <>

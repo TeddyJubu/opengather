@@ -1,20 +1,9 @@
 // Hosting visual accessibility: axe WCAG 2.2 AA on the dashboard, the event form and its errors, a draft, a published
 // event with the invitation preview and a guest list, and the guest's preview, light and dark, phone and desktop.
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
-import { codeFor, email } from './auth-fixtures.ts';
+import { expect, test } from '@playwright/test';
+import { A11Y_VIEWPORTS, codeFor, email, noViolations } from './auth-fixtures.ts';
 
-async function noViolations(page: Page, state: string) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(violations.map((v) => `${state} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
-}
-
-for (const viewport of [
-  { width: 375, height: 812 },
-  { width: 1440, height: 1000 },
-]) {
+for (const viewport of A11Y_VIEWPORTS) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`hosting screens pass axe (${colorScheme}, ${viewport.width} px)`, async ({ page, browser }) => {
       await page.setViewportSize(viewport);

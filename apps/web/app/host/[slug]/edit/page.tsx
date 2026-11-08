@@ -1,20 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { ForbiddenError, hostEvent } from '@/server/hosting';
 import { EventForm } from '../../event-form';
-import { requireHost } from '../../require-account';
+import { requireHostEvent } from '../../require-account';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Edit event', robots: { index: false } };
 
 export default async function EditEventPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  await requireHost(`/host/${slug}/edit`);
-  const view = await hostEvent(slug).catch((err: unknown) => {
-    if (err instanceof ForbiddenError) notFound();
-    throw err;
-  });
+  const view = await requireHostEvent(slug, `/host/${slug}/edit`);
   if (view.event.status === 'canceled')
     return (
       <>

@@ -51,21 +51,8 @@ describe('schema drift', () => {
     try {
       cpSync(join(dbPackage, 'migrations'), out, { recursive: true });
       // drizzle-kit prefixes "./" to --out, so it must be relative to the package.
-      execFileSync(
-        'pnpm',
-        [
-          'exec',
-          'drizzle-kit',
-          'generate',
-          '--dialect=postgresql',
-          '--schema=./src/schema.ts',
-          `--out=${relative(dbPackage, out)}`,
-        ],
-        {
-          cwd: dbPackage,
-          stdio: 'pipe',
-        },
-      );
+      const args = ['--dialect=postgresql', '--schema=./src/schema.ts', `--out=${relative(dbPackage, out)}`];
+      execFileSync('pnpm', ['exec', 'drizzle-kit', 'generate', ...args], { cwd: dbPackage, stdio: 'pipe' });
       expect(readdirSync(out).filter((f) => f.endsWith('.sql'))).toHaveLength(journal.entries.length);
     } finally {
       rmSync(out, { recursive: true, force: true });

@@ -1,13 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import {
-  ForbiddenError,
-  WORKER_STALE_AFTER_MS,
-  loadSystemStatus,
-  mailCaptureUrl,
-  type ServiceState,
-  type SystemStatus,
-} from '@/server/system';
+import { unlessForbidden } from '@/server/guard';
+import { WORKER_STALE_AFTER_MS, loadSystemStatus, mailCaptureUrl, type ServiceState, type SystemStatus } from '@/server/system';
 import { DiagnosticEmailForm } from './diagnostic-email-form';
 
 export const dynamic = 'force-dynamic';
@@ -33,13 +27,7 @@ function workerDetail({ worker, checkedAt }: SystemStatus): string {
 }
 
 export default async function SystemPage() {
-  let status: SystemStatus;
-  try {
-    status = await loadSystemStatus();
-  } catch (err) {
-    if (err instanceof ForbiddenError) notFound();
-    throw err;
-  }
+  const status = (await unlessForbidden(loadSystemStatus())) ?? notFound();
 
   const services: { name: string; state: ServiceState | 'unknown'; detail: string }[] = [
     { name: 'Web app', state: 'ok', detail: 'Serving this page.' },

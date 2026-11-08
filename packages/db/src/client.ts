@@ -4,6 +4,8 @@ import * as schema from './schema.ts';
 
 export type Db = NodePgDatabase<typeof schema>;
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+/** A query runner: the pool, or a caller's transaction. */
+export type Q = Db | Tx;
 
 export function createDb(connectionString: string, max = 10): { db: Db; pool: pg.Pool } {
   // Bounded connect time, so a database that drops packets makes health checks fail fast instead of hanging.

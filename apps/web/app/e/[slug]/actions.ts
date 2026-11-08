@@ -1,5 +1,6 @@
 'use server';
 
+import { logFailure } from '@/server/guard';
 import { ForbiddenError, INTENTS, respond, rsvpLabel, type Intent } from '@/server/invitations';
 
 export type RsvpState =
@@ -13,12 +14,7 @@ export async function saveRsvp(slug: string, intent: Intent): Promise<RsvpState>
     return { status: 'saved', label: rsvpLabel(r.participation) };
   } catch (err) {
     if (err instanceof ForbiddenError) return { status: 'denied' };
-    // Only the error class and code: a driver error can quote private values in its message.
-    console.error(
-      '[rsvp] response could not be saved',
-      err instanceof Error ? err.name : 'unknown',
-      (err as { code?: unknown }).code ?? '',
-    );
+    logFailure('[rsvp] response could not be saved', err);
     return { status: 'error' };
   }
 }

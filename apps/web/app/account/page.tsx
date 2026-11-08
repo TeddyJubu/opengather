@@ -2,16 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { myInvitations, viewerKind } from '@/server/invitations';
+import { formatWhen } from '@/ui/when';
 import { SignOutButton } from './sign-out-button';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Your events', robots: { index: false } };
-
-// Shown in the event's own zone and labelled with it, like the invitation page, so a reader elsewhere is not misled.
-const day = (d: Date | null, timeZone: string) =>
-  d
-    ? `${new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone }).format(d)} (${timeZone.replaceAll('_', ' ')} time)`
-    : 'Date to be announced';
 
 export default async function AccountPage() {
   const kind = await viewerKind();
@@ -44,7 +39,7 @@ export default async function AccountPage() {
               <Link href={`/e/${i.slug}`} className="font-semibold break-words">
                 {i.title}
               </Link>
-              <span className="text-[0.9375rem] text-text-muted">{day(i.startsAt, i.timeZone)}</span>
+              <span className="text-[0.9375rem] text-text-muted">{formatWhen(i.startsAt, i.timeZone, null, 'medium')}</span>
               <span className="text-[0.9375rem] font-semibold">Your response: {i.label}</span>
             </li>
           ))}

@@ -1,29 +1,9 @@
 // AT-AUTH-007..010 visual accessibility: axe WCAG 2.2 AA on blocks, display, data, deletion and recovery pages and their
 // states, light and dark, at a 375 px phone width and on desktop, plus the saved more-contrast override.
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
-import { codeFor, email, seedInvitation } from './auth-fixtures.ts';
+import { expect, test } from '@playwright/test';
+import { A11Y_VIEWPORTS, codeFor, email, noViolations, seedInvitation, signIn } from './auth-fixtures.ts';
 
-async function noViolations(page: Page, state: string) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(violations.map((v) => `${state} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
-}
-
-async function signIn(page: Page, address: string) {
-  await page.goto('/sign-in');
-  await page.getByLabel('Email address').fill(address);
-  await page.getByRole('button', { name: 'Email me a code' }).click();
-  await page.getByLabel('6-digit code').fill(await codeFor(address));
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/account$/);
-}
-
-for (const viewport of [
-  { width: 375, height: 812 },
-  { width: 1440, height: 1000 },
-]) {
+for (const viewport of A11Y_VIEWPORTS) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`blocks, display, data and deletion pass axe (${colorScheme}, ${viewport.width} px)`, async ({ page }) => {
       await page.setViewportSize(viewport);

@@ -1,5 +1,5 @@
 import { hostname } from 'node:os';
-import { PgBoss, fromDrizzle } from 'pg-boss';
+import { PgBoss, fromDrizzle, type SendOptions } from 'pg-boss';
 import { createDb, sql, type Tx } from '@opengather/db';
 import {
   ACCOUNT_DELETE_JOB,
@@ -63,15 +63,15 @@ export function createRuntime(config: Config, role: 'web' | 'worker'): Runtime {
       throw err;
     }));
 
+  const send = async (name: string, data: object, options?: SendOptions) => {
+    const id = await boss.send(name, data, options);
+    if (!id) throw new Error(`Job was not enqueued: ${name}`);
+    return id;
+  };
+
   const transaction: Runtime['transaction'] = async (fn) => {
     await ready();
-    return db.transaction((tx) =>
-      fn(tx, async (name, data) => {
-        const id = await boss.send(name, data, { db: fromDrizzle(tx, sql) });
-        if (!id) throw new Error(`Job was not enqueued: ${name}`);
-        return id;
-      }),
-    );
+    return db.transaction((tx) => fn(tx, (name, data) => send(name, data, { db: fromDrizzle(tx, sql) })));
   };
 
   // eslint-disable-next-line prefer-const -- deps and auth refer to each other; auth is assigned right after deps.
@@ -95,9 +95,7 @@ export function createRuntime(config: Config, role: 'web' | 'worker'): Runtime {
     jobs: {
       async enqueue(name, data) {
         await ready();
-        const id = await boss.send(name, data);
-        if (!id) throw new Error(`Job was not enqueued: ${name}`);
-        return id;
+        return send(name, data);
       },
     },
   };

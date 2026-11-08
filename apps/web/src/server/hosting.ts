@@ -2,8 +2,6 @@ import 'server-only';
 import {
   cancelEvent,
   createEvent,
-  EVENT_LIMITS,
-  ForbiddenError,
   listHostedEvents,
   loadHostEvent,
   previewInvitations,
@@ -11,7 +9,6 @@ import {
   removeGuest,
   sendInvitations,
   updateEvent,
-  VISIBILITIES,
   type Ambiguity,
   type EventField,
   type EventInput,
@@ -22,7 +19,6 @@ import {
 import { currentActor } from './auth';
 import { runtime } from './runtime';
 
-export { EVENT_LIMITS, ForbiddenError, VISIBILITIES };
 export type { Ambiguity, EventField, EventInput, InviteResult, PublishResult, SaveResult };
 
 const deps = () => runtime().deps;

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { codeLifetimeMinutes } from '@/server/auth';
-import { ForbiddenError, myRecoverableInvitations } from '@/server/settings';
-import { RecoverForm, RecoverList } from './recover-flow';
+import { unlessForbidden } from '@/server/guard';
+import { myRecoverableInvitations } from '@/server/settings';
+import { EmailCodeForm } from '@/ui/email-code-form';
+import { RecoverList } from './recover-list';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Find your invitations', robots: { index: false } };
@@ -9,10 +11,7 @@ export const metadata: Metadata = { title: 'Find your invitations', robots: { in
 export default async function RecoverPage() {
   // Only a session that just proved its address with a code (an unscoped one) may list invitations. A link-scoped guest
   // session or a visitor sees the code form; a forwarded invite link never opens this list.
-  const invitations = await myRecoverableInvitations().catch((err: unknown) => {
-    if (err instanceof ForbiddenError) return null;
-    throw err;
-  });
+  const invitations = await unlessForbidden(myRecoverableInvitations());
   return (
     <>
       <h1 className="text-3xl font-semibold">Find your invitations</h1>
@@ -24,7 +23,7 @@ export default async function RecoverPage() {
             Lost the link to an invitation? Confirm your email with a 6-digit code and we will list every event that address is
             invited to. A forwarded link is not enough on its own.
           </p>
-          <RecoverForm codeMinutes={codeLifetimeMinutes()} />
+          <EmailCodeForm signInFields={{}} codeMinutes={codeLifetimeMinutes()} submitLabel="Confirm email" />
         </>
       )}
     </>

@@ -30,7 +30,7 @@ const tooSoon = (wait: number) =>
     { 'X-Retry-After': String(wait) },
   );
 
-export function authOptions(config: Config, deps: SystemDeps, db: Db) {
+function authOptions(config: Config, deps: SystemDeps, db: Db) {
   const limits = config.authLimits;
   // The code budgets count per (address, network), so the client address is resolved exactly as the library's own
   // limiter resolves it (trusted proxies included), then keyed with the auth secret so no raw IP is stored.

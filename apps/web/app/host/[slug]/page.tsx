@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { ForbiddenError, hostEvent, publicUrl } from '@/server/hosting';
+import { publicUrl } from '@/server/hosting';
 import { Button } from '@/ui/primitives';
 import { RichText } from '@/ui/rich-text';
 import { formatWhen } from '@/ui/when';
-import { requireHost } from '../require-account';
+import { requireHostEvent } from '../require-account';
 import { CancelEvent, InvitePanel, PublishButton, RemoveGuest, ShareLink } from './manage';
 
 export const dynamic = 'force-dynamic';
@@ -21,13 +20,7 @@ const DELIVERY = { queued: 'Email queued', sent: 'Email handed to the mail serve
 
 export default async function ManageEventPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  await requireHost(`/host/${slug}`);
-  const view = await hostEvent(slug).catch((err: unknown) => {
-    // Someone else's event and a missing one look the same.
-    if (err instanceof ForbiddenError) notFound();
-    throw err;
-  });
-  const { event, venue, capacity, guests, hostName } = view;
+  const { event, venue, capacity, guests, hostName } = await requireHostEvent(slug, `/host/${slug}`);
   const url = new URL(`/e/${slug}`, publicUrl()).toString();
   const active = guests.filter((g) => g.status !== 'Removed');
   const count = (s: string) => active.filter((g) => g.status === s).length;
