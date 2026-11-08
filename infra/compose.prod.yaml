@@ -1,0 +1,75 @@
+# Production stack behind an existing reverse proxy (docs/OPERATIONS.md). Run from a directory holding this file as
+# compose.yaml and a .env with the production values from .env.example plus POSTGRES_PASSWORD, IMAGE and EDGE_NETWORK.
+name: cool-events
+
+x-app: &app
+  image: ${IMAGE:?set IMAGE to the built cool-events image}
+  env_file: .env
+  environment:
+    COOL_EVENTS_MODE: production
+    DATABASE_URL: postgres://cool_events:${POSTGRES_PASSWORD}@postgres:5432/cool_events
+    STORAGE_ROOT: /var/lib/cool-events/media
+  volumes:
+    - media:/var/lib/cool-events/media
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:18.6-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5
+    environment:
+      POSTGRES_USER: cool_events
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: cool_events
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U cool_events -d cool_events']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 512m
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    command: ['node', '/app/packages/db/src/migrate-cli.ts']
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+
+  web:
+    <<: *app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    # Only the reverse proxy's network reaches the app; no host port is published.
+    networks:
+      default:
+      edge:
+        aliases: [cool-events-web]
+    healthcheck:
+      test:
+        ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3210/api/v1/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    mem_limit: 768m
+
+  worker:
+    <<: *app
+    command: ['node', '/app/apps/worker/src/main.ts']
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    mem_limit: 512m
+
+volumes:
+  pgdata:
+  media:
+
+networks:
+  edge:
+    external: true
+    name: ${EDGE_NETWORK:?set EDGE_NETWORK to the reverse proxy's Docker network}
