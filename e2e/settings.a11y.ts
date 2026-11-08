@@ -1,30 +1,10 @@
 // AT-AUTH-004..006 visual accessibility: axe WCAG 2.2 AA on every settings page and its states (empty, validation,
 // saved, confirmation, muted, guest refusal), light and dark, at a 375 px phone width and on desktop.
-import AxeBuilder from '@axe-core/playwright';
 import sharp from 'sharp';
-import { expect, test, type Page } from '@playwright/test';
-import { codeFor, email, seedInvitation } from './auth-fixtures.ts';
+import { expect, test } from '@playwright/test';
+import { A11Y_VIEWPORTS, email, noViolations, openInvitation, seedInvitation, signIn } from './auth-fixtures.ts';
 
-async function noViolations(page: Page, state: string) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(violations.map((v) => `${state} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
-}
-
-async function signIn(page: Page, address: string) {
-  await page.goto('/sign-in');
-  await page.getByLabel('Email address').fill(address);
-  await page.getByRole('button', { name: 'Email me a code' }).click();
-  await page.getByLabel('6-digit code').fill(await codeFor(address));
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/account$/);
-}
-
-for (const viewport of [
-  { width: 375, height: 812 },
-  { width: 1440, height: 1000 },
-]) {
+for (const viewport of A11Y_VIEWPORTS) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`settings pages and their states pass axe (${colorScheme}, ${viewport.width} px)`, async ({ page }) => {
       await page.setViewportSize(viewport);
@@ -87,11 +67,7 @@ for (const viewport of [
       await page.emulateMedia({ colorScheme });
       const guest = email('a11y-settings-guest');
       const slug = await seedInvitation({ title: 'Guest only', invite: [guest] });
-      await page.goto(`/e/${slug}`);
-      await page.getByLabel('The email address this invitation was sent to').fill(guest);
-      await page.getByRole('button', { name: 'Email me a code' }).click();
-      await page.getByLabel('6-digit code').fill(await codeFor(guest));
-      await page.getByRole('button', { name: 'Confirm and open invitation' }).click();
+      await openInvitation(page, slug, guest);
       await expect(page.getByRole('button', { name: 'Mute this event' })).toBeVisible();
       await page.goto('/settings/profile');
       await expect(page.getByRole('heading', { level: 1, name: 'Settings need an account' })).toBeVisible();
