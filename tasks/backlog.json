@@ -271,9 +271,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-10-31T21:51:13Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 1",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 1",
           "summary": "FND-005 provider evidence: hosted pull-request run succeeded. Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, 6 e2e, 4 axe, dependency audit). Dependency review (OSV-Scanner lockfile diff) reported no new vulnerabilities, 2 unchanged from main.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41245339700",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41245339700",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41245339700",
           "exit_code": 0,
           "commit": "35109b4"
@@ -460,7 +460,7 @@
           "recorded_at": "2026-11-01T18:30:00Z",
           "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker 29.8.2 (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Chromium 156",
           "summary": "Automated pull request review (cubic) on PR 2: 7 P2 comments. Fixed with tests: ManualClock rejects rolled-over calendar dates, TextField keeps error-derived ARIA authoritative and merges caller descriptions, ErrorSummary refocuses on content or submit change rather than array identity, asset scans include .ts/.mjs, ASSETS.md states the scanner's exact scope. Two declined with reasons in their threads (gitignored verify artifact per ADR-021 precedent; e2e browser suites as integration coverage per AT-FND-001 precedent).",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/pull/2",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/pull/2",
           "command": "automated review comments on pull request 2",
           "exit_code": 0,
           "commit": "Working tree on top of b42c3a8 (P0-T03); committed together with this evidence."
@@ -468,9 +468,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-01T16:13:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 2",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 2",
           "summary": "Hosted pull-request run succeeded at 01de150. Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review (OSV-Scanner lockfile diff) passed with the new Tailwind, Radix Slot and Fontsource dependencies.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41324881321",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41324881321",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41324881321",
           "exit_code": 0,
           "commit": "01de150"
@@ -632,10 +632,10 @@
         {
           "kind": "command",
           "recorded_at": "2026-11-01T18:10:50Z",
-          "environment": "gh CLI against private repository TeddyJubu/cool-events; local git",
+          "environment": "gh CLI against private repository TeddyJubu/opengather; local git",
           "summary": "Every commit cited in P0-T01..T03 evidence exists, and CI runs 41245339700, 41324881321 and 41333938065 (push to main at ad348dc) concluded success at the cited heads. main has no branch protection.",
           "artifact_path": "artifacts/p0-gate/cited-evidence.log",
-          "command": "git cat-file -t <sha>; gh run view <id> -R TeddyJubu/cool-events",
+          "command": "git cat-file -t <sha>; gh run view <id> -R TeddyJubu/opengather",
           "exit_code": 0,
           "commit": "ad348dc"
         },
@@ -1123,9 +1123,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-02T17:30:10Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 4",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 4",
           "summary": "Hosted pull-request run succeeded at 5b69866, the final PR 4 head (after the review fixes). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review (OSV-Scanner lockfile diff) passed with the Better Auth dependencies and the better-auth>drizzle-kit override.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41407215496",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41407215496",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41407215496",
           "exit_code": 0,
           "commit": "5b69866"
@@ -1133,9 +1133,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-02T17:30:10Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/cool-events (merge of pull request 4)",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 4)",
           "summary": "Hosted push run on main succeeded at merge commit dbeef1f (PR 4 merged 2026-11-02T10:10:34Z). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41426655787",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41426655787",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41426655787",
           "exit_code": 0,
           "commit": "dbeef1f"
@@ -1330,9 +1330,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-02T22:56:02Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on TeddyJubu/cool-events pull request 5",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on TeddyJubu/opengather pull request 5",
           "summary": "Hosted Quality check failed at b5424e1: 2 sign-in mail waits in tests/auth-code.int.test.ts (delivery jobs created, never fetched within 20 s). Root cause and fix recorded in the quality:check evidence above; the next hosted run on the fixed head is recorded after the merge.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41540889137",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41540889137",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41540889137",
           "exit_code": 1,
           "commit": "b5424e1"
@@ -1340,9 +1340,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-03T13:27:42Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 5",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 5",
           "summary": "Hosted pull-request run succeeded at 2dc4771, the final PR 5 head (sign-in delivery backlog fix and the 18 review fixes). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review (OSV-Scanner lockfile diff) passed with sharp 0.35.5.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41546067371",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41546067371",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41546067371",
           "exit_code": 0,
           "commit": "2dc4771"
@@ -1350,9 +1350,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-03T13:27:42Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/cool-events (merge of pull request 5)",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 5)",
           "summary": "Hosted push run on main succeeded at merge commit 47a27d6 (PR 5 merged 2026-11-03T13:21:12Z). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41643584484",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41643584484",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41643584484",
           "exit_code": 0,
           "commit": "47a27d6"
@@ -1513,9 +1513,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 6",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
           "summary": "Hosted pull-request run succeeded at 6bc9c51, the first PR 6 head (P1-T03, hosting MVP, first review fixes). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41783857478",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41783857478",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41783857478",
           "exit_code": 0,
           "commit": "6bc9c51"
@@ -1523,9 +1523,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 6",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
           "summary": "Hosted pull-request run failed at 0927c77 (fixes for the 22 cubic review findings): 232 unit, 193 integration and 53 e2e passed; 1 of 36 axe runs failed on a strict-mode locator in e2e/auth.a11y.ts (getByRole('alert') also matched Next's empty route announcer). The test now filters by the refusal text (fc5b1d1); no application change.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41786677519",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41786677519",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41786677519",
           "exit_code": 1,
           "commit": "0927c77"
@@ -1533,9 +1533,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 6",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
           "summary": "Hosted pull-request run succeeded at fc5b1d1, the final PR 6 head. Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41788504822",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41788504822",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41788504822",
           "exit_code": 0,
           "commit": "fc5b1d1"
@@ -1543,9 +1543,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/cool-events (merge of pull request 6)",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 6)",
           "summary": "Hosted push run on main succeeded at merge commit ffbdfc4 (PR 6 merged 2026-11-04T07:21:53Z). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41791754662",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41791754662",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41791754662",
           "exit_code": 0,
           "commit": "ffbdfc4"
@@ -1661,7 +1661,7 @@
           "kind": "command",
           "recorded_at": "2026-11-04T06:35:16Z",
           "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 30 from other applications",
-          "commit": "6bc9c51 plus working-tree fixes for the 22 automated review findings on PR TeddyJubu/cool-events#6",
+          "commit": "6bc9c51 plus working-tree fixes for the 22 automated review findings on PR TeddyJubu/opengather#6",
           "command": "pnpm quality:check",
           "exit_code": 1,
           "artifact_path": "artifacts/hosting/quality-check-5.log; artifacts/hosting/quality-check-6.log",
@@ -1670,9 +1670,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 6",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
           "summary": "Hosted pull-request run succeeded at 6bc9c51, the first PR 6 head (P1-T03, hosting MVP, first review fixes). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41783857478",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41783857478",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41783857478",
           "exit_code": 0,
           "commit": "6bc9c51"
@@ -1680,9 +1680,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 6",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
           "summary": "Hosted pull-request run failed at 0927c77 (fixes for the 22 cubic review findings): 232 unit, 193 integration and 53 e2e passed; 1 of 36 axe runs failed on a strict-mode locator in e2e/auth.a11y.ts (getByRole('alert') also matched Next's empty route announcer). The test now filters by the refusal text (fc5b1d1); no application change. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41786677519",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41786677519",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41786677519",
           "exit_code": 1,
           "commit": "0927c77"
@@ -1690,9 +1690,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 6",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
           "summary": "Hosted pull-request run succeeded at fc5b1d1, the final PR 6 head. Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41788504822",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41788504822",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41788504822",
           "exit_code": 0,
           "commit": "fc5b1d1"
@@ -1700,9 +1700,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/cool-events (merge of pull request 6)",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 6)",
           "summary": "Hosted push run on main succeeded at merge commit ffbdfc4 (PR 6 merged 2026-11-04T07:21:53Z). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41791754662",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41791754662",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41791754662",
           "exit_code": 0,
           "commit": "ffbdfc4"
@@ -1730,9 +1730,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-05T15:51:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 7",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 7",
           "summary": "Hosted pull-request run at 54aee71, the first PR 7 head, was cancelled when 1ae0793 was pushed (review fix to HANDOFF.md); it did not finish and proves nothing.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41816972437",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41816972437",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41816972437",
           "exit_code": 1,
           "commit": "54aee71"
@@ -1740,9 +1740,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-05T15:51:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 7",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 7",
           "summary": "Hosted pull-request run succeeded at 1ae0793, the final PR 7 head (P1-T04 tests, repeated-hour crash fix, tracker). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41817303622",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41817303622",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41817303622",
           "exit_code": 0,
           "commit": "1ae0793"
@@ -1750,9 +1750,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-05T15:51:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/cool-events (merge of pull request 7)",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 7)",
           "summary": "Hosted push run on main succeeded at merge commit 1da45e3 (PR 7 merged; tree identical to 1ae0793). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/42057590418",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/42057590418",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 42057590418",
           "exit_code": 0,
           "commit": "1da45e3"
@@ -1936,7 +1936,7 @@
         {
           "kind": "command",
           "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 30 from other applications",
-          "commit": "6bc9c51 plus working-tree fixes for the 22 automated review findings on PR TeddyJubu/cool-events#6",
+          "commit": "6bc9c51 plus working-tree fixes for the 22 automated review findings on PR TeddyJubu/opengather#6",
           "command": "pnpm quality:check",
           "exit_code": 1,
           "artifact_path": "artifacts/hosting/quality-check-5.log; artifacts/hosting/quality-check-6.log",
@@ -1945,9 +1945,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 6",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
           "summary": "Hosted pull-request run succeeded at 6bc9c51, the first PR 6 head (P1-T03, hosting MVP, first review fixes). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41783857478",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41783857478",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41783857478",
           "exit_code": 0,
           "commit": "6bc9c51"
@@ -1955,9 +1955,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 6",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
           "summary": "Hosted pull-request run failed at 0927c77 (fixes for the 22 cubic review findings): 232 unit, 193 integration and 53 e2e passed; 1 of 36 axe runs failed on a strict-mode locator in e2e/auth.a11y.ts (getByRole('alert') also matched Next's empty route announcer). The test now filters by the refusal text (fc5b1d1); no application change. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41786677519",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41786677519",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41786677519",
           "exit_code": 1,
           "commit": "0927c77"
@@ -1965,9 +1965,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 6",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
           "summary": "Hosted pull-request run succeeded at fc5b1d1, the final PR 6 head. Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41788504822",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41788504822",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41788504822",
           "exit_code": 0,
           "commit": "fc5b1d1"
@@ -1975,9 +1975,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/cool-events (merge of pull request 6)",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 6)",
           "summary": "Hosted push run on main succeeded at merge commit ffbdfc4 (PR 6 merged 2026-11-04T07:21:53Z). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41791754662",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41791754662",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41791754662",
           "exit_code": 0,
           "commit": "ffbdfc4"
@@ -2152,7 +2152,7 @@
         {
           "kind": "command",
           "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 30 from other applications",
-          "commit": "6bc9c51 plus working-tree fixes for the 22 automated review findings on PR TeddyJubu/cool-events#6",
+          "commit": "6bc9c51 plus working-tree fixes for the 22 automated review findings on PR TeddyJubu/opengather#6",
           "command": "pnpm quality:check",
           "exit_code": 1,
           "artifact_path": "artifacts/hosting/quality-check-5.log; artifacts/hosting/quality-check-6.log",
@@ -2161,9 +2161,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 6",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
           "summary": "Hosted pull-request run succeeded at 6bc9c51, the first PR 6 head (P1-T03, hosting MVP, first review fixes). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41783857478",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41783857478",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41783857478",
           "exit_code": 0,
           "commit": "6bc9c51"
@@ -2171,9 +2171,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 6",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
           "summary": "Hosted pull-request run failed at 0927c77 (fixes for the 22 cubic review findings): 232 unit, 193 integration and 53 e2e passed; 1 of 36 axe runs failed on a strict-mode locator in e2e/auth.a11y.ts (getByRole('alert') also matched Next's empty route announcer). The test now filters by the refusal text (fc5b1d1); no application change. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41786677519",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41786677519",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41786677519",
           "exit_code": 1,
           "commit": "0927c77"
@@ -2181,9 +2181,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 6",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
           "summary": "Hosted pull-request run succeeded at fc5b1d1, the final PR 6 head. Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41788504822",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41788504822",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41788504822",
           "exit_code": 0,
           "commit": "fc5b1d1"
@@ -2191,9 +2191,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/cool-events (merge of pull request 6)",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 6)",
           "summary": "Hosted push run on main succeeded at merge commit ffbdfc4 (PR 6 merged 2026-11-04T07:21:53Z). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41791754662",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41791754662",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41791754662",
           "exit_code": 0,
           "commit": "ffbdfc4"
@@ -2346,7 +2346,7 @@
         {
           "kind": "command",
           "environment": "macOS Darwin 27.2 arm64; Node 26.13.0 (pnpm devEngines download); pnpm 10.28.0; Docker (OrbStack); postgres:18.6-alpine; mailpit v1.32.0; Playwright 1.64.1 Chromium; host load average about 30 from other applications",
-          "commit": "6bc9c51 plus working-tree fixes for the 22 automated review findings on PR TeddyJubu/cool-events#6",
+          "commit": "6bc9c51 plus working-tree fixes for the 22 automated review findings on PR TeddyJubu/opengather#6",
           "command": "pnpm quality:check",
           "exit_code": 1,
           "artifact_path": "artifacts/hosting/quality-check-5.log; artifacts/hosting/quality-check-6.log",
@@ -2355,9 +2355,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 6",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
           "summary": "Hosted pull-request run succeeded at 6bc9c51, the first PR 6 head (P1-T03, hosting MVP, first review fixes). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41783857478",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41783857478",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41783857478",
           "exit_code": 0,
           "commit": "6bc9c51"
@@ -2365,9 +2365,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 6",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
           "summary": "Hosted pull-request run failed at 0927c77 (fixes for the 22 cubic review findings): 232 unit, 193 integration and 53 e2e passed; 1 of 36 axe runs failed on a strict-mode locator in e2e/auth.a11y.ts (getByRole('alert') also matched Next's empty route announcer). The test now filters by the refusal text (fc5b1d1); no application change. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41786677519",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41786677519",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41786677519",
           "exit_code": 1,
           "commit": "0927c77"
@@ -2375,9 +2375,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/cool-events, pull request 6",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; pull_request event on private repository TeddyJubu/opengather, pull request 6",
           "summary": "Hosted pull-request run succeeded at fc5b1d1, the final PR 6 head. Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). Dependency review passed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41788504822",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41788504822",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41788504822",
           "exit_code": 0,
           "commit": "fc5b1d1"
@@ -2385,9 +2385,9 @@
         {
           "kind": "ci_run",
           "recorded_at": "2026-11-04T07:40:00Z",
-          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/cool-events (merge of pull request 6)",
+          "environment": "GitHub Actions ubuntu-24.04 hosted runner; push event to main on private repository TeddyJubu/opengather (merge of pull request 6)",
           "summary": "Hosted push run on main succeeded at merge commit ffbdfc4 (PR 6 merged 2026-11-04T07:21:53Z). Quality check ran the full pnpm quality:check (Prettier, spec, lint, typecheck, unit, integration on real PostgreSQL, build, e2e, axe, dependency audit). The Dependency review job is pull-request-only and was skipped on this push, as designed. Hosting tests ran in this suite; the task stays in_progress until verify:task.",
-          "artifact_path": "https://github.com/TeddyJubu/cool-events/actions/runs/41791754662",
+          "artifact_path": "https://github.com/TeddyJubu/opengather/actions/runs/41791754662",
           "command": "GitHub Actions workflow CI (.github/workflows/ci.yml), run 41791754662",
           "exit_code": 0,
           "commit": "ffbdfc4"
