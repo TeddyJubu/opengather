@@ -2,9 +2,9 @@
 
 import { useState, type FormEvent } from 'react';
 import type { Display } from '@/server/settings';
+import { failure, OFFLINE, Status, unreachable, type Message } from '@/ui/form-status';
 import { Button } from '@/ui/primitives';
 import { saveDisplayAction } from '../actions';
-import { DENIED, OFFLINE, UNREACHABLE, unreachable, type Message } from '../form-messages';
 
 const GROUPS = [
   {
@@ -59,10 +59,7 @@ export function DisplayForm({ initial }: { initial: Display }) {
       root.dataset.motion = r.display.motion;
       return setMessage({ tone: 'ok', text: 'Display settings saved.' });
     }
-    setMessage({
-      tone: 'error',
-      text: r.status === 'denied' ? DENIED : r.status === 'error' ? 'Your settings could not be saved. Try again.' : UNREACHABLE,
-    });
+    setMessage(failure(r.status, 'Your settings could not be saved. Try again.'));
   }
 
   return (
@@ -91,9 +88,7 @@ export function DisplayForm({ initial }: { initial: Display }) {
           {pending ? 'Saving…' : 'Save display settings'}
         </Button>
       </div>
-      <p role="status" className={`min-h-6 ${message?.tone === 'error' ? 'font-semibold text-danger' : ''}`}>
-        {message?.text}
-      </p>
+      <Status message={message} />
     </form>
   );
 }

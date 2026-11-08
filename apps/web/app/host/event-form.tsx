@@ -1,15 +1,14 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { Ambiguity, EventField, EventInput } from '@/server/hosting';
 import { ErrorSummary } from '@/ui/error-summary';
-import { Button, TextField } from '@/ui/primitives';
-import { DENIED, OFFLINE, UNREACHABLE, unreachable, type Message } from '../settings/form-messages';
+import { DENIED, OFFLINE, Status, UNREACHABLE, unreachable, type Message } from '@/ui/form-status';
+import { Button, ErrorText, Hint, INPUT, TextField } from '@/ui/primitives';
+import { useBrowser } from '@/ui/use-browser';
 import { createEventAction, saveEventAction, type SaveState } from './actions';
 
-const FIELD =
-  'min-h-11 w-full rounded-sm border border-border-strong bg-surface px-3 text-text aria-invalid:border-2 aria-invalid:border-danger';
 const ID: Record<EventField, string> = {
   title: 'event-title',
   description: 'event-description',
@@ -40,39 +39,14 @@ const VISIBILITY = [
   },
 ] as const;
 
-function Hint({ id, children }: { id: string; children: ReactNode }) {
-  return (
-    <p id={id} className="text-sm text-text-muted">
-      {children}
-    </p>
-  );
-}
-
-function ErrorLine({ id, message }: { id: string; message?: string }) {
-  if (!message) return null;
-  return (
-    <p id={id} className="text-sm font-semibold text-danger">
-      <span className="sr-only">Error: </span>
-      {message}
-    </p>
-  );
-}
-
 // Hour and minute, not timeStyle: Intl throws when timeStyle is combined with timeZoneName. The offset is what tells
 // the two occurrences of a repeated hour apart ("1:30 AM GMT-4" and "1:30 AM GMT-5").
 const instant = (d: Date, timeZone: string) =>
   new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit', timeZone, timeZoneName: 'shortOffset' }).format(d);
 
-const noop = () => () => {};
-
 /** The create form needs the browser's time zone, which the server cannot know: render it in the browser only. */
 export function ClientOnlyEventForm(props: Parameters<typeof EventForm>[0]) {
-  const ready = useSyncExternalStore(
-    noop,
-    () => true,
-    () => false,
-  );
-  return ready ? <EventForm {...props} /> : <p role="status">Loading the form…</p>;
+  return useBrowser() ? <EventForm {...props} /> : <p role="status">Loading the form…</p>;
 }
 
 export function EventForm({
@@ -208,7 +182,7 @@ export function EventForm({
       <TextField
         id={ID.title}
         label="Title"
-        hint={`Up to 120 characters.`}
+        hint="Up to 120 characters."
         value={f.title}
         maxLength={120}
         error={errors.title}
@@ -222,7 +196,7 @@ export function EventForm({
         <Hint id="event-description-hint">
           Plain text. Web links become clickable, and lines starting with “- ” become a list.
         </Hint>
-        <ErrorLine id="event-description-error" message={errors.description} />
+        <ErrorText id="event-description-error" message={errors.description} />
         <textarea
           id={ID.description}
           rows={5}
@@ -230,7 +204,7 @@ export function EventForm({
           aria-invalid={errors.description ? true : undefined}
           aria-describedby={`event-description-hint${errors.description ? ' event-description-error' : ''}`}
           onChange={(e) => set('description', e.target.value)}
-          className={`${FIELD} py-2`}
+          className={`${INPUT} py-2`}
         />
       </div>
 
@@ -246,7 +220,7 @@ export function EventForm({
               <span className="font-semibold" id="event-start-label">
                 Starts
               </span>
-              <ErrorLine id="event-start-error" message={errors.start} />
+              <ErrorText id="event-start-error" message={errors.start} />
               <div className="grid grid-cols-2 gap-2">
                 <input
                   id={ID.start}
@@ -256,7 +230,7 @@ export function EventForm({
                   aria-describedby={errors.start ? 'event-start-error' : undefined}
                   value={f.startDate}
                   onChange={(e) => set('startDate', e.target.value)}
-                  className={FIELD}
+                  className={INPUT}
                 />
                 <input
                   type="time"
@@ -264,7 +238,7 @@ export function EventForm({
                   aria-invalid={errors.start ? true : undefined}
                   value={f.startTime}
                   onChange={(e) => set('startTime', e.target.value)}
-                  className={FIELD}
+                  className={INPUT}
                 />
               </div>
               {choice('start')}
@@ -273,7 +247,7 @@ export function EventForm({
               <span className="font-semibold">
                 Ends <span className="font-normal text-text-muted">(optional)</span>
               </span>
-              <ErrorLine id="event-end-error" message={errors.end} />
+              <ErrorText id="event-end-error" message={errors.end} />
               <div className="grid grid-cols-2 gap-2">
                 <input
                   id={ID.end}
@@ -283,7 +257,7 @@ export function EventForm({
                   aria-describedby={errors.end ? 'event-end-error' : undefined}
                   value={f.endDate}
                   onChange={(e) => set('endDate', e.target.value)}
-                  className={FIELD}
+                  className={INPUT}
                 />
                 <input
                   type="time"
@@ -291,7 +265,7 @@ export function EventForm({
                   aria-invalid={errors.end ? true : undefined}
                   value={f.endTime}
                   onChange={(e) => set('endTime', e.target.value)}
-                  className={FIELD}
+                  className={INPUT}
                 />
               </div>
               {choice('end')}
@@ -303,14 +277,14 @@ export function EventForm({
             Time zone
           </label>
           <Hint id="event-zone-hint">Guests see the time in this zone, labelled with it.</Hint>
-          <ErrorLine id="event-zone-error" message={errors.timeZone} />
+          <ErrorText id="event-zone-error" message={errors.timeZone} />
           <select
             id={ID.timeZone}
             value={f.timeZone}
             aria-describedby={`event-zone-hint${errors.timeZone ? ' event-zone-error' : ''}`}
             aria-invalid={errors.timeZone ? true : undefined}
             onChange={(e) => set('timeZone', e.target.value)}
-            className={FIELD}
+            className={INPUT}
           >
             {(zones.includes(f.timeZone) ? zones : [f.timeZone, ...zones]).map((z) => (
               <option key={z} value={z}>
@@ -367,7 +341,7 @@ export function EventForm({
 
       <fieldset className="grid gap-2">
         <legend className="mb-2 text-lg font-semibold">Who can see it</legend>
-        <ErrorLine id="event-visibility-error" message={errors.visibility} />
+        <ErrorText id="event-visibility-error" message={errors.visibility} />
         {VISIBILITY.map((o) => (
           <label key={o.value} className="flex gap-3 rounded-md border border-border bg-surface p-3">
             <input
@@ -416,9 +390,7 @@ export function EventForm({
           </Button>
         )}
       </div>
-      <p role="status" className={`min-h-6 ${message?.tone === 'error' ? 'font-semibold text-danger' : ''}`}>
-        {message?.text}
-      </p>
+      <Status message={message} />
     </form>
   );
 }

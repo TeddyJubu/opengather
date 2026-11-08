@@ -45,45 +45,42 @@ export default async function InvitationPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const view = await invitationView(slug);
 
-  if (view.state === 'verify' && view.preview)
-    return (
-      <>
-        <EventCard event={view.preview} label="You’re invited" />
-        {view.preview.status !== 'canceled' && (
-          <section className="mt-6" aria-labelledby="respond-heading">
-            <h2 id="respond-heading" className="text-xl font-semibold">
-              Respond
-            </h2>
-            <p className="mt-2 mb-6">
-              Confirm your email address to respond. You do not need an app or a password. The host sees your answer and your
-              email address.
-            </p>
-            {view.signedInElsewhere && (
-              <p className="mb-6 rounded-md border border-border bg-surface p-4">
-                This browser is confirmed for a different invitation. Confirming here switches it to this one.
-              </p>
-            )}
-            <VerifyInvitation slug={slug} codeMinutes={codeLifetimeMinutes()} open />
-          </section>
-        )}
-      </>
+  if (view.state === 'verify') {
+    const switching = view.signedInElsewhere && (
+      <p className="mb-6 rounded-md border border-border bg-surface p-4">
+        This browser is confirmed for a different invitation. Confirming here switches it to this one.
+      </p>
     );
-
-  if (view.state === 'verify')
+    if (view.preview)
+      return (
+        <>
+          <EventCard event={view.preview} label="You’re invited" />
+          {view.preview.status !== 'canceled' && (
+            <section className="mt-6" aria-labelledby="respond-heading">
+              <h2 id="respond-heading" className="text-xl font-semibold">
+                Respond
+              </h2>
+              <p className="mt-2 mb-6">
+                Confirm your email address to respond. You do not need an app or a password. The host sees your answer and your
+                email address.
+              </p>
+              {switching}
+              <VerifyInvitation slug={slug} codeMinutes={codeLifetimeMinutes()} open />
+            </section>
+          )}
+        </>
+      );
     return (
       <>
         <h1 className="font-display text-4xl leading-tight font-semibold">You’re invited</h1>
         <p className="mt-4 mb-6 text-lg">
           To see this invitation and respond, confirm the email address it was sent to. You do not need an app or a password.
         </p>
-        {view.signedInElsewhere && (
-          <p className="mb-6 rounded-md border border-border bg-surface p-4">
-            This browser is confirmed for a different invitation. Confirming here switches it to this one.
-          </p>
-        )}
+        {switching}
         <VerifyInvitation slug={slug} codeMinutes={codeLifetimeMinutes()} />
       </>
     );
+  }
 
   if (view.state === 'denied')
     return (

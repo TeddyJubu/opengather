@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import { myNotificationSettings } from '@/server/settings';
-import { Denied, deniedOr } from '../denied';
+import { unlessForbidden } from '@/server/guard';
+import { Denied } from '../denied';
 import { NotificationsForm } from './notifications-form';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Notifications', robots: { index: false } };
 
 export default async function NotificationsPage() {
-  const settings = await deniedOr(myNotificationSettings());
+  const settings = await unlessForbidden(myNotificationSettings());
   if (!settings) return <Denied />;
   const { preferences, muted } = settings;
   return (

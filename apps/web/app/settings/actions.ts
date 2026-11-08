@@ -1,6 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import { guardFor, isString, type Failure } from '@/server/guard';
 import {
   addBlock,
   DISPLAY_OPTIONS,
@@ -12,7 +13,6 @@ import {
   type Display,
   endOtherSessions,
   endSession,
-  ForbiddenError,
   setMute,
   updateNotificationPreferences,
   updateProfile,
@@ -21,25 +21,7 @@ import {
   type SaveProfileResult,
 } from '@/server/settings';
 
-type Failure = { status: 'denied' | 'error' };
-
-// A server action is a public POST endpoint: its arguments are checked here, whatever the TypeScript types claim.
-const isString = (v: unknown): v is string => typeof v === 'string';
-
-async function guarded<T>(label: string, fn: () => Promise<T>): Promise<T | Failure> {
-  try {
-    return await fn();
-  } catch (err) {
-    if (err instanceof ForbiddenError) return { status: 'denied' };
-    // Only the error class and code: a driver error can quote private values in its message.
-    console.error(
-      `[settings] ${label} failed`,
-      err instanceof Error ? err.name : 'unknown',
-      (err as { code?: unknown }).code ?? '',
-    );
-    return { status: 'error' };
-  }
-}
+const guarded = guardFor('settings');
 
 export type SaveProfileState = SaveProfileResult | Failure;
 

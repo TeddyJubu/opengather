@@ -1,9 +1,9 @@
 'use client';
 
 import { useId, useState, type FormEvent } from 'react';
+import { failure, OFFLINE, Status, unreachable, type Message } from '@/ui/form-status';
 import { Button, TextField } from '@/ui/primitives';
 import { deleteAccountAction } from '../../actions';
-import { DENIED, OFFLINE, UNREACHABLE, unreachable, type Message } from '../../form-messages';
 
 export function DeleteForm() {
   const id = useId();
@@ -23,10 +23,7 @@ export function DeleteForm() {
     setPending(false);
     setMessage(null);
     if (r.status === 'mismatch') return setError('That is not the email address of this account. Nothing was deleted.');
-    setMessage({
-      tone: 'error',
-      text: r.status === 'denied' ? DENIED : r.status === 'error' ? 'Nothing was deleted. Try again.' : UNREACHABLE,
-    });
+    setMessage(failure(r.status, 'Nothing was deleted. Try again.'));
   }
 
   return (
@@ -52,9 +49,7 @@ export function DeleteForm() {
           {pending ? 'Deleting…' : 'Delete my account'}
         </Button>
       </div>
-      <p role="status" className={`min-h-6 ${message?.tone === 'error' ? 'font-semibold text-danger' : ''}`}>
-        {message?.text}
-      </p>
+      <Status message={message} />
     </form>
   );
 }

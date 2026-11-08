@@ -3,7 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { AvatarStatus } from '@/server/settings';
-import { Button } from '@/ui/primitives';
+import { Status, type Message } from '@/ui/form-status';
+import { Button, Hint } from '@/ui/primitives';
 
 const FAILED: Record<NonNullable<AvatarStatus['failed']>, string> = {
   undecodable: 'We could not read that file as a photo, so it was not used.',
@@ -24,8 +25,6 @@ const UPLOAD: Record<string, string> = {
 const POLL_MS = 2000;
 const POLL_TIMES = 15;
 const SLOW_POLL_MS = 10_000;
-
-type Message = { tone: 'ok' | 'error'; text: string } | null;
 
 export function AvatarEditor({ status, maxBytes }: { status: AvatarStatus | null; maxBytes: number }) {
   const router = useRouter();
@@ -145,9 +144,9 @@ export function AvatarEditor({ status, maxBytes }: { status: AvatarStatus | null
           <label htmlFor="avatar-file" className="font-semibold">
             {status.current ? 'Choose a new photo' : 'Choose a photo'}
           </label>
-          <p id="avatar-file-hint" className="text-sm text-text-muted">
+          <Hint id="avatar-file-hint">
             JPEG, PNG or WebP, up to 15 MB. We crop it to a square and remove location and camera details.
-          </p>
+          </Hint>
           <input
             ref={input}
             id="avatar-file"
@@ -168,9 +167,11 @@ export function AvatarEditor({ status, maxBytes }: { status: AvatarStatus | null
           )}
         </div>
       </form>
-      <p role="status" className={`min-h-6 ${message?.tone === 'error' ? 'font-semibold text-danger' : ''}`}>
-        {message?.tone !== 'error' && uploaded && status.current === uploaded ? 'Photo updated.' : message?.text}
-      </p>
+      <Status
+        message={
+          message?.tone !== 'error' && uploaded && status.current === uploaded ? { tone: 'ok', text: 'Photo updated.' } : message
+        }
+      />
     </div>
   );
 }

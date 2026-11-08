@@ -9,7 +9,7 @@ const BUTTON = {
   secondary: 'border border-border-strong bg-surface text-text hover:bg-surface-sunken hover:text-text',
 };
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary';
   /** Render the single child (for example a link) with button styling instead of a <button>. */
   asChild?: boolean;
@@ -21,7 +21,30 @@ export function Button({ variant = 'primary', asChild, className, type, ...props
   return <button type={type ?? 'button'} className={classes} {...props} />;
 }
 
-export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
+/** The box shared by text inputs, selects and textareas. */
+export const INPUT =
+  'min-h-11 w-full rounded-sm border border-border-strong bg-surface px-3 text-text aria-invalid:border-2 aria-invalid:border-danger';
+
+export function Hint({ id, children }: { id?: string; children: ReactNode }) {
+  return (
+    <p id={id} className="text-sm text-text-muted">
+      {children}
+    </p>
+  );
+}
+
+/** A field's error under its label; the field's aria-describedby points at `id`. Renders nothing without a message. */
+export function ErrorText({ id, message }: { id?: string; message?: string }) {
+  if (!message) return null;
+  return (
+    <p id={id} className="text-sm font-semibold text-danger">
+      <span className="sr-only">Error: </span>
+      {message}
+    </p>
+  );
+}
+
+interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   id: string;
   label: ReactNode;
   hint?: ReactNode;
@@ -46,24 +69,15 @@ export function TextField({
       <label htmlFor={id} className="font-semibold">
         {label}
       </label>
-      {hint && (
-        <p id={hintId} className="text-sm text-text-muted">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={errorId} className="text-sm font-semibold text-danger">
-          <span className="sr-only">Error: </span>
-          {error}
-        </p>
-      )}
+      {hint && <Hint id={hintId}>{hint}</Hint>}
+      <ErrorText id={errorId} message={error} />
       {/* Props first, so `error` stays authoritative for aria-invalid and a caller's description is merged, not lost. */}
       <input
         {...input}
         id={id}
         aria-invalid={error ? true : invalid}
         aria-describedby={[describedBy, hintId, errorId].filter(Boolean).join(' ') || undefined}
-        className="min-h-11 w-full rounded-sm border border-border-strong bg-surface px-3 text-text aria-invalid:border-2 aria-invalid:border-danger"
+        className={INPUT}
       />
     </div>
   );

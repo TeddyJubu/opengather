@@ -2,17 +2,9 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { viewerKind } from '@/server/invitations';
+import { SECTIONS } from './sections';
 
 export const dynamic = 'force-dynamic';
-
-const SECTIONS = [
-  { href: '/settings/profile', label: 'Profile' },
-  { href: '/settings/sessions', label: 'Signed-in devices' },
-  { href: '/settings/notifications', label: 'Notifications' },
-  { href: '/settings/display', label: 'Display' },
-  { href: '/settings/blocks', label: 'Blocked people' },
-  { href: '/settings/data', label: 'Your data' },
-];
 
 // The experience only: layouts render in parallel with their page, so every page's data call is authorized itself.
 export default async function SettingsLayout({ children }: { children: ReactNode }) {

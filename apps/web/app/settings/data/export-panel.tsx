@@ -2,9 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { failure, OFFLINE, Status, unreachable, type Message } from '@/ui/form-status';
 import { Button } from '@/ui/primitives';
 import { requestExportAction } from '../actions';
-import { DENIED, OFFLINE, UNREACHABLE, unreachable, type Message } from '../form-messages';
 
 type Status =
   { state: 'none' | 'queued' | 'failed' | 'expired' } | { state: 'ready'; id: string; byteSize: number; expiresAt: string };
@@ -31,10 +31,7 @@ export function ExportPanel({ status }: { status: Status }) {
       setMessage({ tone: 'ok', text: 'Your file is being prepared.' });
       return router.refresh();
     }
-    setMessage({
-      tone: 'error',
-      text: r.status === 'denied' ? DENIED : r.status === 'error' ? 'Nothing was requested. Try again.' : UNREACHABLE,
-    });
+    setMessage(failure(r.status, 'Nothing was requested. Try again.'));
   }
 
   return (
@@ -64,9 +61,7 @@ export function ExportPanel({ status }: { status: Status }) {
           </Button>
         )}
       </div>
-      <p role="status" className={`min-h-6 ${message?.tone === 'error' ? 'font-semibold text-danger' : ''}`}>
-        {message?.text}
-      </p>
+      <Status message={message} />
     </div>
   );
 }

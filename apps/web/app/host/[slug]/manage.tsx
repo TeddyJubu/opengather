@@ -1,9 +1,10 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState, useSyncExternalStore } from 'react';
-import { Button } from '@/ui/primitives';
-import { DENIED, OFFLINE, UNREACHABLE, unreachable, type Message } from '../../settings/form-messages';
+import { useState } from 'react';
+import { failureText, OFFLINE, Status, unreachable, type Message } from '@/ui/form-status';
+import { Button, Hint } from '@/ui/primitives';
+import { useBrowser } from '@/ui/use-browser';
 import {
   cancelAction,
   previewInvitesAction,
@@ -13,24 +14,9 @@ import {
   type PreviewState,
 } from '../actions';
 
-function Status({ message }: { message: Message }) {
-  return (
-    <p role="status" className={`min-h-6 ${message?.tone === 'error' ? 'font-semibold text-danger' : ''}`}>
-      {message?.text}
-    </p>
-  );
-}
-
-const failure = (status: string) =>
-  status === 'denied'
-    ? DENIED
-    : status === 'unreachable'
-      ? UNREACHABLE
-      : 'Something went wrong, so nothing was changed. Try again.';
+const failure = (status: string) => failureText(status, 'Something went wrong, so nothing was changed. Try again.');
 
 /** INV-002: copy, or the device's own share sheet where the browser has one. Neither sends anything by itself. */
-const noSubscribe = () => () => {};
-
 export function ShareLink({ url }: { url: string }) {
   const [message, setMessage] = useState<Message>(null);
   async function copy() {
@@ -41,12 +27,7 @@ export function ShareLink({ url }: { url: string }) {
       setMessage({ tone: 'error', text: 'Your browser did not allow copying. Select the link above and copy it yourself.' });
     }
   }
-  // false on the server and during hydration, the real answer after it: no mismatch between the two renders.
-  const canShare = useSyncExternalStore(
-    noSubscribe,
-    () => 'share' in navigator,
-    () => false,
-  );
+  const canShare = useBrowser(() => 'share' in navigator);
   async function share() {
     try {
       await navigator.share({ url });
@@ -213,9 +194,7 @@ export function InvitePanel({ slug, sample }: { slug: string; sample: { subject:
             <label htmlFor="invite-emails" className="font-semibold">
               Email addresses
             </label>
-            <p id="invite-emails-hint" className="text-sm text-text-muted">
-              One per line, or separated by commas. Up to 200 at a time.
-            </p>
+            <Hint id="invite-emails-hint">One per line, or separated by commas. Up to 200 at a time.</Hint>
             <textarea
               id="invite-emails"
               rows={4}
