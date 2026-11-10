@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { Q, Tx } from './client.ts';
 import { normalizeEmail, type EventRow } from './invitations.ts';
 import { authUsers, eventCapacity, events, eventVenues, invitations, participations, profiles } from './schema.ts';
@@ -60,22 +60,24 @@ export async function setCapacityTotal(tx: Tx, eventId: string, total: number | 
   await tx.update(eventCapacity).set({ total }).where(eq(eventCapacity.eventId, eventId));
 }
 
-/** Idempotent: only a draft becomes published, and only once. */
-export async function markPublished(tx: Tx, id: string, at: Date): Promise<boolean> {
+/**
+ * Both moves take the states they may start from, supplied by the domain's event machine, so the row can only move as
+ * the table says. False means the move did not happen: the caller decides whether that is idempotence or a conflict.
+ */
+export async function markPublished(tx: Tx, id: string, at: Date, from: readonly string[]): Promise<boolean> {
   const rows = await tx
     .update(events)
     .set({ status: 'published', publishedAt: at, updatedAt: at, version: sql`${events.version} + 1` })
-    .where(and(eq(events.id, id), eq(events.status, 'draft')))
+    .where(and(eq(events.id, id), inArray(events.status, from)))
     .returning({ id: events.id });
   return rows.length === 1;
 }
 
-/** Idempotent: only a published event becomes canceled, and only once. */
-export async function markCanceled(tx: Tx, id: string, at: Date): Promise<boolean> {
+export async function markCanceled(tx: Tx, id: string, at: Date, from: readonly string[]): Promise<boolean> {
   const rows = await tx
     .update(events)
     .set({ status: 'canceled', canceledAt: at, updatedAt: at, version: sql`${events.version} + 1` })
-    .where(and(eq(events.id, id), eq(events.status, 'published')))
+    .where(and(eq(events.id, id), inArray(events.status, from)))
     .returning({ id: events.id });
   return rows.length === 1;
 }
@@ -198,11 +200,23 @@ export async function addLinkInvitation(tx: Tx, eventId: string, email: string, 
     .onConflictDoNothing();
 }
 
+/**
+ * queued -> sent (domain deliveryMachine): only an invitation that was requested, is not revoked and has not already
+ * been handed to the transport records a send. There is no state column, so the guard reads the three timestamps the
+ * phase is derived from; a withdrawal between send and this write must not stamp a revoked invitation as sent.
+ */
 export async function markInvitationEmailed(db: Q, id: string, at: Date): Promise<void> {
   await db
     .update(invitations)
     .set({ emailedAt: at })
-    .where(and(eq(invitations.id, id), isNull(invitations.emailedAt)));
+    .where(
+      and(
+        eq(invitations.id, id),
+        isNotNull(invitations.emailRequestedAt),
+        isNull(invitations.emailedAt),
+        isNull(invitations.revokedAt),
+      ),
+    );
 }
 
 /** Who to tell when an event is canceled: active invitations whose identity answered Going or Maybe. */

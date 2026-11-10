@@ -25,6 +25,7 @@ export function ExportPanel({ status }: { status: Status }) {
     if (pending) return;
     if (!navigator.onLine) return setMessage({ tone: 'error', text: OFFLINE });
     setPending(true);
+    setMessage(null);
     const r = await requestExportAction().catch(unreachable);
     setPending(false);
     if (r.status === 'queued') {
@@ -33,6 +34,11 @@ export function ExportPanel({ status }: { status: Status }) {
     }
     setMessage(failure(r.status, 'Nothing was requested. Try again.'));
   }
+
+  // The server state is the authority on the export's lifecycle. The optimistic "being prepared" note is announced only
+  // while no authoritative text exists yet (state none); once the refresh lands on queued/ready/expired/failed, that text
+  // speaks, so the note is suppressed instead of duplicating it or lingering beside the download link. Errors always show.
+  const shown = message?.tone === 'ok' && status.state !== 'none' ? null : message;
 
   return (
     <div className="grid gap-3" aria-busy={pending}>
@@ -61,7 +67,7 @@ export function ExportPanel({ status }: { status: Status }) {
           </Button>
         )}
       </div>
-      <Status message={message} />
+      <Status message={shown} />
     </div>
   );
 }

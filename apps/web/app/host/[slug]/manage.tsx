@@ -162,7 +162,9 @@ export function InvitePanel({ slug, sample }: { slug: string; sample: { subject:
   }
 
   async function send() {
-    if (!preview || !navigator.onLine) return setMessage({ tone: 'error', text: OFFLINE });
+    // The send control only exists once a preview is loaded; a missing one is a guard, not the user being offline.
+    if (!preview) return;
+    if (!navigator.onLine) return setMessage({ tone: 'error', text: OFFLINE });
     setPending(true);
     const r = await sendInvitesAction(slug, preview.valid).catch(unreachable);
     setPending(false);

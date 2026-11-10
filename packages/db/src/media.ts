@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gte, inArray, sql } from 'drizzle-orm';
 import type { Q, Tx } from './client.ts';
 import { mediaAssets, profiles } from './schema.ts';
 
@@ -68,24 +68,33 @@ export async function latestAvatarAsset(db: Q, userId: string): Promise<MediaAss
   return row ?? null;
 }
 
+// Every writer below takes the states its move may start from, supplied by the domain's media machine. The guard is
+// the transition: a photo the owner removed can never be marked ready by an upload that finishes afterwards.
 export async function markMediaReady(
   tx: Tx,
   id: string,
   v: { width: number; height: number; byteSize: number },
   at: Date,
+  from: readonly string[],
 ): Promise<void> {
   await tx
     .update(mediaAssets)
     .set({ state: 'ready', width: v.width, height: v.height, byteSize: v.byteSize, updatedAt: at })
-    .where(eq(mediaAssets.id, id));
+    .where(and(eq(mediaAssets.id, id), inArray(mediaAssets.state, from)));
 }
 
-export async function markMediaRejected(tx: Tx, id: string, errorCode: string, at: Date): Promise<void> {
-  await tx.update(mediaAssets).set({ state: 'rejected', errorCode, updatedAt: at }).where(eq(mediaAssets.id, id));
+export async function markMediaRejected(tx: Tx, id: string, errorCode: string, at: Date, from: readonly string[]): Promise<void> {
+  await tx
+    .update(mediaAssets)
+    .set({ state: 'rejected', errorCode, updatedAt: at })
+    .where(and(eq(mediaAssets.id, id), inArray(mediaAssets.state, from)));
 }
 
-export async function markMediaDeleted(tx: Tx, id: string, at: Date): Promise<void> {
-  await tx.update(mediaAssets).set({ state: 'deleted', updatedAt: at }).where(eq(mediaAssets.id, id));
+export async function markMediaDeleted(tx: Tx, id: string, at: Date, from: readonly string[]): Promise<void> {
+  await tx
+    .update(mediaAssets)
+    .set({ state: 'deleted', updatedAt: at })
+    .where(and(eq(mediaAssets.id, id), inArray(mediaAssets.state, from)));
 }
 
 /**

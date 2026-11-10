@@ -91,6 +91,9 @@ export function EventForm({
   const [message, setMessage] = useState<Message>(null);
   const [attempt, setAttempt] = useState(0);
   const dirty = useRef(false);
+  // A conflict means a newer version exists than the one this tab opened. Autosave must stop firing doomed retries
+  // until the host reloads (EVT-009); silently adopting the newer version would defeat the concurrency check.
+  const stale = useRef(false);
 
   const set = <K extends keyof EventInput>(k: K, value: EventInput[K]) => {
     dirty.current = true;
@@ -129,6 +132,7 @@ export function EventForm({
       return setMessage(quiet ? null : { tone: 'error', text: 'Nothing was saved. Fix the problems listed above.' });
     }
     if (r.status === 'confirm') return setConfirm(r.affected);
+    if (r.status === 'conflict') stale.current = true;
     setMessage({
       tone: 'error',
       text:
@@ -146,7 +150,7 @@ export function EventForm({
 
   // EVT-001: a draft saves itself a moment after the host stops typing. A published event saves only on purpose.
   useEffect(() => {
-    if (mode !== 'edit' || !isDraft || !dirty.current) return;
+    if (mode !== 'edit' || !isDraft || !dirty.current || stale.current) return;
     const t = setTimeout(() => void save(false, true), 1500);
     return () => clearTimeout(t);
     // pending: edits made while a save was in flight are still dirty when it settles, so they get their own save.

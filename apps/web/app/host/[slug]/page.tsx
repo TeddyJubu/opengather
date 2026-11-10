@@ -20,11 +20,8 @@ const DELIVERY = { queued: 'Email queued', sent: 'Email handed to the mail serve
 
 export default async function ManageEventPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { event, venue, capacity, guests, hostName } = await requireHostEvent(slug, `/host/${slug}`);
+  const { event, venue, capacity, guests, hostName, tally } = await requireHostEvent(slug, `/host/${slug}`);
   const url = new URL(`/e/${slug}`, publicUrl()).toString();
-  const active = guests.filter((g) => g.status !== 'Removed');
-  const count = (s: string) => active.filter((g) => g.status === s).length;
-  const seats = active.filter((g) => g.status === 'Going').reduce((n, g) => n + g.partySize, 0);
 
   return (
     <>
@@ -112,8 +109,9 @@ export default async function ManageEventPage({ params }: { params: Promise<{ sl
             Guests
           </h2>
           <p className="mt-2">
-            {seats} going{capacity.total !== null ? ` (${capacity.total - capacity.taken} of ${capacity.total} places left)` : ''}
-            , {count('Maybe')} maybe, {count("Can't go")} can’t go, {count('No answer yet')} not answered yet.
+            {capacity.taken} going
+            {capacity.total !== null ? ` (${capacity.total - capacity.taken} of ${capacity.total} places left)` : ''},{' '}
+            {tally.maybe} maybe, {tally.declined} can’t go, {tally.unanswered} not answered yet.
           </p>
           {guests.length === 0 ? (
             <p className="mt-4 text-text-muted">Nobody yet. Invite people above or share the link.</p>
@@ -127,13 +125,13 @@ export default async function ManageEventPage({ params }: { params: Promise<{ sl
                   </span>
                   <span className="text-[0.9375rem]">
                     <strong>{g.status}</strong>
-                    {g.status === 'Going' && g.partySize > 1 ? ` (party of ${g.partySize})` : ''}
+                    {g.phase === 'confirmed' && g.partySize > 1 ? ` (party of ${g.partySize})` : ''}
                     <span className="text-text-muted">
                       {' · '}
                       {g.source === 'link' ? 'Joined with the link' : g.delivery ? DELIVERY[g.delivery] : 'Invited'}
                     </span>
                   </span>
-                  {g.status !== 'Removed' && event.status === 'published' && <RemoveGuest slug={slug} email={g.email} />}
+                  {g.phase !== 'removed' && event.status === 'published' && <RemoveGuest slug={slug} email={g.email} />}
                 </li>
               ))}
             </ul>

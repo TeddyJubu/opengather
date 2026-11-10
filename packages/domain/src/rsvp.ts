@@ -18,6 +18,14 @@ import {
   type ParticipationRow,
 } from '@cool-events/db';
 import type { Actor } from './actor.ts';
+import {
+  ADMITTED_MODERATIONS,
+  allows,
+  hasConfirmedPlace,
+  participationPhase,
+  type ParticipationLike,
+  type ParticipationPhase,
+} from './machines.ts';
 import { authorize, can, ForbiddenError } from './policy.ts';
 import type { SystemDeps } from './system.ts';
 
@@ -25,8 +33,6 @@ export const INTENTS = ['going', 'maybe', 'declined'] as const;
 export type Intent = (typeof INTENTS)[number];
 type Allocation = ParticipationRow['allocation'];
 export type ParticipationState = Pick<ParticipationRow, 'intent' | 'moderation' | 'allocation'>;
-/** Moderation states that may hold a seat. */
-const ADMITTED: readonly string[] = ['not_required', 'approved'];
 
 export type RsvpPlan =
   | { ok: true; intent: Intent; allocation: Allocation; seatDelta: number }
@@ -44,7 +50,7 @@ export function planRsvp(
   if (current.moderation === 'removed') return { ok: false, reason: 'removed' };
   const seated = current.allocation === 'confirmed';
   // Deny by default: only an unmoderated or approved participant may take a seat (pending/rejected arrive in P2).
-  if (intent === 'going' && !ADMITTED.includes(current.moderation)) return { ok: false, reason: 'not_admitted' };
+  if (intent === 'going' && !ADMITTED_MODERATIONS.includes(current.moderation)) return { ok: false, reason: 'not_admitted' };
   if (intent !== 'going')
     return { ok: true, intent, allocation: seated ? 'released' : current.allocation, seatDelta: seated ? -current.partySize : 0 };
   if (seated) return { ok: true, intent, allocation: 'confirmed', seatDelta: 0 };
@@ -53,13 +59,23 @@ export function planRsvp(
   return { ok: true, intent, allocation: 'confirmed', seatDelta: current.partySize };
 }
 
-/** The guest-facing label. Only an admitted guest going with a confirmed seat reads as Confirmed (STATE_MACHINES §2). */
-export function rsvpLabel(p: ParticipationState | null): 'Confirmed' | 'Maybe' | "Can't go" | 'Not answered' {
-  if (!p) return 'Not answered';
-  if (p.intent === 'going' && p.allocation === 'confirmed' && ADMITTED.includes(p.moderation)) return 'Confirmed';
-  if (p.intent === 'maybe') return 'Maybe';
-  if (p.intent === 'declined') return "Can't go";
-  return 'Not answered';
+/**
+ * The guest's own words for each phase (STATE_MACHINES §2). Exhaustive, so a new phase cannot be left unlabelled, and
+ * the label is an output only: nothing reads it back to make a decision. A removed guest is told nothing here — the
+ * invitation view refuses them before any label is built.
+ */
+const GUEST_LABEL = {
+  no_answer: 'Not answered',
+  confirmed: 'Confirmed',
+  maybe: 'Maybe',
+  declined: "Can't go",
+  removed: 'Not answered',
+  awaiting: 'Not answered',
+} as const satisfies Record<ParticipationPhase, string>;
+export type RsvpLabel = (typeof GUEST_LABEL)[keyof typeof GUEST_LABEL];
+
+export function rsvpLabel(p: ParticipationLike | null): RsvpLabel {
+  return GUEST_LABEL[participationPhase(p)];
 }
 
 /** What anyone allowed to view the event may see. Never the exact venue: that is admission-only (PERMISSIONS). */
@@ -88,7 +104,7 @@ export type InvitationView =
       muted: boolean;
     };
 
-const byLink = (e: EventRow) => e.status !== 'draft' && e.visibility !== 'invite_only';
+const byLink = (e: EventRow) => allows('view', e.status) && e.visibility !== 'invite_only';
 
 async function preview(deps: SystemDeps, e: EventRow): Promise<EventPreview> {
   const { title, description, startsAt, endsAt, timeZone, locationArea, status, visibility } = e;
@@ -109,7 +125,7 @@ export async function loadInvitation(deps: SystemDeps, actor: Actor, slug: strin
   const found = await findEventBySlug(deps.db, slug);
   const isHost = actor.kind === 'account' && found?.ownerId === actor.userId;
   // A draft exists for its host only; to everyone else it is an unknown link.
-  const event = found && (found.status !== 'draft' || isHost) ? found : null;
+  const event = found && (allows('view', found.status) || isHost) ? found : null;
   const open = event && byLink(event) ? await preview(deps, event) : null;
   if (actor.kind !== 'account' && actor.kind !== 'guest') return { state: 'verify', signedInElsewhere: false, preview: open };
   // A guest verified for another event (or none) must verify again here; it learns nothing it could not see anyway.
@@ -123,7 +139,8 @@ export async function loadInvitation(deps: SystemDeps, actor: Actor, slug: strin
   if (!isHost && p?.moderation === 'removed') return { state: 'denied', email: actor.email, reason: 'removed' };
   if (!isHost && (invitation?.revokedAt || (!open && !invitation)))
     return { state: 'denied', email: actor.email, reason: 'not_invited' };
-  const admitted = rsvpLabel(p) === 'Confirmed';
+  // The exact place is admission-only, so the phase decides it — never the words a label happens to use (PERMISSIONS).
+  const admitted = hasConfirmedPlace(p);
   return {
     state: 'invited',
     email: actor.email,
@@ -151,13 +168,13 @@ export async function respondToInvitation(deps: SystemDeps, actor: Actor, slug: 
     // event (shared, so a cancel waits for this answer or this answer sees the cancel), capacity, participation.
     if (!(await lockIdentity(tx, userId, 'share'))) throw new ForbiddenError('event.respond');
     const locked = await shareLockEvent(tx, event.id);
-    if (!locked || locked.status === 'draft') throw new ForbiddenError('event.respond');
+    if (!locked || !allows('view', locked.status)) throw new ForbiddenError('event.respond');
     // Admission is rechecked inside the transaction: a revoked invitation stops a session that was scoped before it.
     // It comes before "closed", so someone who may not see the event cannot tell it exists (ADR-031).
     const invited = await hasActiveInvitation(tx, event.id, email);
     // An unlisted or public event admits anyone verified at its link, unless the host removed them.
     if (!invited && (!byLink(locked) || (await findInvitation(tx, event.id, email)))) throw new ForbiddenError('event.respond');
-    if (locked.status !== 'published') return { status: 'closed' };
+    if (!allows('respond', locked.status)) return { status: 'closed' };
     const capacity = await lockCapacity(tx, event.id);
     if (!invited) await addLinkInvitation(tx, event.id, email, deps.now());
     const current = await lockOrCreateParticipation(tx, event.id, userId);
@@ -181,9 +198,6 @@ export async function listMyInvitations(deps: SystemDeps, actor: Actor) {
   const rows = await invitationsForIdentity(deps.db, actor.userId, actor.email);
   return rows.map(({ intent, allocation, moderation, status, ...e }) => ({
     ...e,
-    label:
-      status === 'canceled'
-        ? ('Canceled' as const)
-        : rsvpLabel(intent && allocation && moderation ? { intent, allocation, moderation } : null),
+    label: status === 'canceled' ? ('Canceled' as const) : rsvpLabel({ intent, allocation, moderation }),
   }));
 }

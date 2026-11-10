@@ -33,6 +33,7 @@ import {
 import { mayContact } from './account.ts';
 import type { Actor } from './actor.ts';
 import { PRODUCT_NAME } from './brand.ts';
+import { allows, deliveryState, eventMachine, eventState, guestRowPhase, type ParticipationPhase } from './machines.ts';
 import { authorize, ForbiddenError } from './policy.ts';
 import type { SystemDeps } from './system.ts';
 import { resolveLocal, toLocal, type LocalDateTime } from './zoned.ts';
@@ -249,7 +250,7 @@ export async function updateEvent(
     // Lock order everywhere: event, then capacity, then participation.
     const event = await lockOwned(tx, actor, slug);
     const capacity = await lockCapacity(tx, event.id);
-    if (event.status === 'canceled') return { status: 'canceled' } as const;
+    if (!allows('edit', event.status)) return { status: 'canceled' } as const;
     if (event.version !== expectedVersion) return { status: 'conflict' } as const;
     const taken = capacity.confirmedSeats + capacity.heldSeats;
     if (v.capacity !== null && v.capacity < taken)
@@ -261,7 +262,7 @@ export async function updateEvent(
     const venue = await findVenue(tx, event.id);
     if (event.status === 'published' && !confirmed && material(event, venue, v.fields, v.venue)) {
       const affected = (await listGuests(tx, event.id)).filter(
-        (g) => !g.revokedAt && (g.intent === 'going' || g.intent === 'maybe'),
+        (g) => guestRowPhase(g) !== 'removed' && (g.intent === 'going' || g.intent === 'maybe'),
       ).length;
       if (affected > 0) return { status: 'confirm', affected } as const;
     }
@@ -279,11 +280,13 @@ export async function publishEvent(deps: SystemDeps, actor: Actor, slug: string)
   await ownedEvent(deps, actor, slug);
   return deps.db.transaction(async (tx) => {
     const event = await lockOwned(tx, actor, slug);
-    if (event.status === 'canceled') return { status: 'canceled' } as const;
-    if (event.status === 'published') return { status: 'published' } as const;
+    const state = eventState(event.status);
+    if (!state || !allows('publish', state)) return { status: 'canceled' } as const;
+    // A move onto the state it is already in is the idempotent success the spec asks for: nothing to write.
+    if (eventMachine.next(state, 'publish') === state) return { status: 'published' } as const;
     const problems = publishProblems(event, deps.now());
     if (problems.length) return { status: 'invalid', problems } as const;
-    await markPublished(tx, event.id, deps.now());
+    await markPublished(tx, event.id, deps.now(), eventMachine.writesFrom('publish'));
     return { status: 'published' } as const;
   });
 }
@@ -299,11 +302,12 @@ export async function cancelEvent(deps: SystemDeps, actor: Actor, slug: string):
   await ownedEvent(deps, actor, slug);
   return deps.transaction(async (tx, enqueue) => {
     const event = await lockOwned(tx, actor, slug);
+    // A draft has no cancel move in the table: the row is removed instead, and nobody was invited to tell.
     if (event.status === 'draft') {
       await deleteDraft(tx, event.id);
       return { status: 'deleted' } as const;
     }
-    if (await markCanceled(tx, event.id, deps.now()))
+    if (await markCanceled(tx, event.id, deps.now(), eventMachine.writesFrom('cancel')))
       for (const { id } of await listInvitationsToNotify(tx, event.id))
         await enqueue(EVENT_EMAIL_JOB, { invitationId: id, kind: 'canceled' satisfies EventEmailKind });
     return { status: 'canceled' } as const;
@@ -338,18 +342,26 @@ export function parseRecipients(raw: string, alreadyInvited: ReadonlySet<string>
   return { valid, invalid, skipped };
 }
 
-const guestLabel = (g: {
-  intent: string | null;
-  allocation: string | null;
-  moderation: string | null;
-  revokedAt: Date | null;
-}) => {
-  if (g.revokedAt || g.moderation === 'removed') return 'Removed';
-  if (g.intent === 'going' && g.allocation === 'confirmed') return 'Going';
-  if (g.intent === 'maybe') return 'Maybe';
-  if (g.intent === 'declined') return "Can't go";
-  return 'No answer yet';
-};
+/**
+ * The host's words for each phase, exhaustive over the same phases the guest's table uses (rsvp.ts). `Going` and
+ * `Confirmed` are one phase in two vocabularies, so the two views can no longer disagree about who is admitted.
+ */
+const HOST_LABEL = {
+  no_answer: 'No answer yet',
+  confirmed: 'Going',
+  maybe: 'Maybe',
+  declined: "Can't go",
+  removed: 'Removed',
+  awaiting: 'No answer yet',
+} as const satisfies Record<ParticipationPhase, string>;
+export type GuestStatus = (typeof HOST_LABEL)[keyof typeof HOST_LABEL];
+
+/** How many people answered each way. Seats are not counted here: the capacity row is their only authority. */
+export function tallyGuests(guests: readonly { phase: ParticipationPhase }[]) {
+  const active = guests.filter((g) => g.phase !== 'removed');
+  const count = (phase: ParticipationPhase) => active.filter((g) => g.phase === phase).length;
+  return { maybe: count('maybe'), declined: count('declined'), unanswered: count('no_answer') };
+}
 
 /** The host's management view: the event, its private venue, capacity and every guest. */
 export async function loadHostEvent(deps: SystemDeps, actor: Actor, slug: string) {
@@ -360,20 +372,28 @@ export async function loadHostEvent(deps: SystemDeps, actor: Actor, slug: string
     listGuests(deps.db, event.id),
     findHostName(deps.db, event.ownerId),
   ]);
+  const taken = (capacity?.confirmedSeats ?? 0) + (capacity?.heldSeats ?? 0);
+  const rows = guests.map((g) => {
+    const phase = guestRowPhase(g);
+    const delivery = deliveryState(g);
+    return {
+      email: g.email,
+      name: g.name,
+      source: g.source as 'host' | 'link',
+      phase,
+      status: HOST_LABEL[phase],
+      partySize: g.partySize ?? 1,
+      // INV-005 (partial): handed to the mail transport is the strongest claim available; it is not "delivered".
+      delivery: delivery === 'queued' || delivery === 'sent' ? delivery : null,
+    };
+  });
   return {
     event,
     venue,
     hostName,
-    capacity: { total: capacity?.total ?? null, taken: (capacity?.confirmedSeats ?? 0) + (capacity?.heldSeats ?? 0) },
-    guests: guests.map((g) => ({
-      email: g.email,
-      name: g.name,
-      source: g.source as 'host' | 'link',
-      status: guestLabel(g),
-      partySize: g.partySize ?? 1,
-      // INV-005 (partial): handed to the mail transport is the strongest claim available; it is not "delivered".
-      delivery: g.revokedAt ? null : g.emailedAt ? 'sent' : g.emailRequestedAt ? 'queued' : null,
-    })),
+    capacity: { total: capacity?.total ?? null, taken },
+    guests: rows,
+    tally: tallyGuests(rows),
     input: eventToInput(event, venue, capacity?.total ?? null),
   };
 }
@@ -388,7 +408,9 @@ export async function previewInvitations(deps: SystemDeps, actor: Actor, slug: s
   const event = await ownedEvent(deps, actor, slug);
   // Already invited, or removed by the host: a removed guest cannot answer again, so they are never re-invited.
   const active = new Set(
-    (await listGuests(deps.db, event.id)).filter((g) => !g.revokedAt || g.moderation === 'removed').map((g) => g.email),
+    (await listGuests(deps.db, event.id))
+      .filter((g) => deliveryState(g) !== 'revoked' || g.moderation === 'removed')
+      .map((g) => g.email),
   );
   const r = parseRecipients(String(raw), active, (actor as { email: string }).email);
   return { ...r, tooMany: r.valid.length > MAX_INVITES_PER_REQUEST };
@@ -407,7 +429,7 @@ export async function sendInvitations(deps: SystemDeps, actor: Actor, slug: stri
   if (list.length > MAX_INVITES_PER_REQUEST) return { status: 'too_many' };
   return deps.transaction(async (tx, enqueue) => {
     const event = await lockOwned(tx, actor, slug);
-    if (event.status !== 'published') return { status: 'not_published' } as const;
+    if (!allows('invite', event.status)) return { status: 'not_published' } as const;
     let count = 0;
     for (const e of list) {
       // Lock order: event (held), then participation; no capacity is touched here.
@@ -460,7 +482,7 @@ export async function deliverEventEmail(
   const inv = await findInvitationById(deps.db, invitationId);
   if (!inv || inv.revokedAt) return 'skipped';
   const event = await findEventById(deps.db, inv.eventId);
-  if (!event || event.status !== (kind === 'invitation' ? 'published' : 'canceled')) return 'skipped';
+  if (!event || !allows(kind === 'invitation' ? 'sendInvitation' : 'sendCancellation', event.status)) return 'skipped';
   const owner = event.ownerId ? await findUser(deps.db, event.ownerId) : null;
   if (owner && !(await mayContact(deps, owner.email, inv.recipientEmail))) return 'skipped';
   if (kind === 'invitation' && inv.emailedAt) return 'skipped';

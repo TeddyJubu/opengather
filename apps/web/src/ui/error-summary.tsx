@@ -8,7 +8,7 @@ export interface FieldError {
 }
 
 /**
- * Submit-time error summary: takes focus whenever a new list of errors arrives, and each link moves focus to its field.
+ * Submit-time error summary: takes focus when a submit's errors are shown, and each link moves focus to its field.
  * Pair it with the same message on each TextField so the error is announced both at the top and at the input.
  */
 export function ErrorSummary({
@@ -23,11 +23,31 @@ export function ErrorSummary({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const lastKey = useRef(focusKey);
+  const mounted = useRef(false);
+  const armed = useRef(false);
   // Keyed on content, not array identity, so a re-render with the same errors never steals focus from a field.
   const signature = errors.map((e) => `${e.fieldId}\u0000${e.message}`).join('\u0001');
+  // Focus follows a submit, never the error content alone. A submit arms the summary; it takes focus when its errors
+  // are actually shown. Those can be different renders: a caller may bump focusKey before the action resolves and set
+  // the errors afterwards, or mount this summary only once errors exist. A quiet autosave revises the list under the
+  // same focusKey without arming, so it cannot yank focus out of the field the person is typing in.
   useEffect(() => {
-    if (signature) ref.current?.focus();
-  }, [signature, focusKey]);
+    const first = !mounted.current;
+    mounted.current = true;
+    const submitted = focusKey !== lastKey.current;
+    lastKey.current = focusKey;
+    if (submitted || (first && signature)) armed.current = true;
+    if (!signature) {
+      // A submit that resolved with no errors (a later render, same key) drops the arm, so a later quiet save stays quiet.
+      if (!submitted && !first) armed.current = false;
+      return;
+    }
+    if (armed.current) {
+      armed.current = false;
+      ref.current?.focus();
+    }
+  }, [focusKey, signature]);
   if (!errors.length) return null;
 
   const focusField = (e: MouseEvent<HTMLAnchorElement>, fieldId: string) => {

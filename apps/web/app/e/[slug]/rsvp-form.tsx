@@ -19,12 +19,16 @@ const MESSAGE: Record<Exclude<RsvpState['status'], 'saved'>, string> = {
   error: 'Your email is confirmed, but your response was not saved. Try again.',
 };
 
-const CONFIRMATION = {
-  Confirmed: 'You are going. Your place is confirmed.',
-  Maybe: 'Saved: maybe. You can change this any time.',
-  "Can't go": 'Saved: you can’t go. You can change this any time.',
-  'Not answered': 'Saved.',
-} as const;
+// Keyed on the phase the server reached, never on a display label. Exhaustive: a new phase forces a copy decision.
+type SavedPhase = Extract<RsvpState, { status: 'saved' }>['phase'];
+const CONFIRMATION: Record<SavedPhase, string> = {
+  confirmed: 'You are going. Your place is confirmed.',
+  maybe: 'Saved: maybe. You can change this any time.',
+  declined: 'Saved: you can’t go. You can change this any time.',
+  no_answer: 'Saved.',
+  awaiting: 'Saved.',
+  removed: 'Saved.',
+};
 
 export function RsvpForm({ slug, current }: { slug: string; current: Choice | null }) {
   const router = useRouter();
@@ -46,7 +50,7 @@ export function RsvpForm({ slug, current }: { slug: string; current: Choice | nu
     // Seats are allocated by the server; the choice shows as made only once it confirms (no optimistic UI).
     if (r.status === 'saved') {
       setChosen(intent);
-      setMessage({ tone: 'ok', text: CONFIRMATION[r.label] });
+      setMessage({ tone: 'ok', text: CONFIRMATION[r.phase] });
       router.refresh();
     } else setMessage({ tone: 'error', text: MESSAGE[r.status] });
   }

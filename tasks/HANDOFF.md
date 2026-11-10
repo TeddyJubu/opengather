@@ -36,6 +36,28 @@ Owner request: rename the app to cool-events and simplify the codebase. No requi
 - Simplification: net about -330 lines across domain, db/adapters/worker, web and tests/scripts. No schema, migration, test title or assertion change. New shared modules: `apps/web/src/server/guard.ts` (server-action guard, `unlessForbidden`), `apps/web/src/ui/form-status.tsx`, `apps/web/app/settings/sections.ts`; shared e2e helpers in `e2e/auth-fixtures.ts`, Mailpit polling in `tests/mailpit.ts`.
 - Verification (local, 2026-11-08): format, spec, lint, typecheck exit 0; 247 unit, 194 integration, 54 e2e, 36 a11y passed; `pnpm build` exit 0; `pnpm audit:deps` exit 0 (2 moderate dev-only advisories, below the high threshold; the lockfile changed only in workspace names). Hosted CI not run for this branch.
 
+## State-machine unification (2026-11-10, branch `cool-events`, uncommitted)
+
+Owner request: find every implicit state machine and make one decision that lifts UX, DX and AX without breaking anything. Delivered as ADR-032.
+
+- Inventory: event `status`, media/avatar, export, deletion, invitation delivery (three timestamps), participation (intent × moderation × allocation × revoked) and the avatar editor phase. Each was re-derived from status strings or flags at several call sites, so illegal combinations were representable.
+- Mechanism: pure kernel `packages/domain/src/machine.ts` (`defineMachine`, `definePhase`, `machineMap`) plus the registry `machines.ts` (`stateMap()` as plain JSON). `writesFrom(on)` feeds the db writers' `from: readonly string[]` SQL guard, so the model and the guard cannot drift; the media writers gained a state guard they previously lacked. A self-move (publish→publish, cancel→cancel) is an idempotent no-op.
+- Boundary: total, fail-closed projections turn the plain-`text` columns into declared unions; an unknown stored value reads as the closed/safe state. Labels are exhaustive projections and never decision inputs (venue via `hasConfirmedPlace`, host summary via the domain `tally`/`capacity.taken`, RSVP confirmation copy via the server-reached `phase`).
+- Client: no shared action hook (the avatar editor already carries an explicit union and a server-derived phase; the manage/form flows are bespoke). Three surgical UX fixes: the error summary arms on submit and takes focus when the errors actually render; the export panel suppresses its optimistic note once authoritative server text exists; draft autosave stops doomed retries after a version conflict.
+- No migration, no new dependency; lock order (identity → event → capacity → participation), transactions and the outbox unchanged.
+
+Verification (actually run, local):
+
+| Command | Exit | Artifact |
+|---|---|---|
+| `pnpm quality:check` final | 0 (300 unit, 194 integration, 54 e2e, 36 a11y; build/lint/typecheck/format/spec clean; audit no production vulnerabilities) | artifacts/quality-check-2.log |
+| `pnpm quality:check` first | 1 (3 e2e: two focus regressions introduced by the error-summary change, since fixed; one pre-existing export race) | artifacts/quality-check.log |
+| focused re-run of the three failing e2e files | 0 (21 passed) | terminal output |
+
+Screenshots inspected: `artifacts/screenshots/p1-t01/02-invite-validation.png`, `p1-t01/05-invite-confirmed.png`, `p1-t03/08-data-queued.png`, `p1-t03/09-data-ready.png`.
+
+Known limit carried: the export "queued" paint in `e2e/account-data.e2e.ts` is load-sensitive (under heavy parallel load the worker can finish before the first refresh lands, skipping the transient state). It passed in isolation and in the final full run; the test was not weakened.
+
 ## Last verification (actually run, P1-T04 / PR 7)
 
 | Command | Exit | Artifact |

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNull, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { Q, Tx } from './client.ts';
 import {
   accountDeletions,
@@ -116,20 +116,27 @@ export async function findExport(db: Q, id: string): Promise<ExportRow | null> {
 }
 
 /** Marks a queued export ready. False when it is gone (its owner was deleted meanwhile) or already finished. */
-export async function markExportReady(db: Q, id: string, byteSize: number, readyAt: Date, expiresAt: Date): Promise<boolean> {
+export async function markExportReady(
+  db: Q,
+  id: string,
+  byteSize: number,
+  readyAt: Date,
+  expiresAt: Date,
+  from: readonly string[],
+): Promise<boolean> {
   const rows = await db
     .update(exportJobs)
     .set({ state: 'ready', byteSize, readyAt, expiresAt })
-    .where(and(eq(exportJobs.id, id), eq(exportJobs.state, 'queued')))
+    .where(and(eq(exportJobs.id, id), inArray(exportJobs.state, from)))
     .returning({ id: exportJobs.id });
   return rows.length > 0;
 }
 
-export async function markExportExpired(db: Q, id: string): Promise<void> {
+export async function markExportExpired(db: Q, id: string, from: readonly string[]): Promise<void> {
   await db
     .update(exportJobs)
     .set({ state: 'expired' })
-    .where(and(eq(exportJobs.id, id), eq(exportJobs.state, 'ready')));
+    .where(and(eq(exportJobs.id, id), inArray(exportJobs.state, from)));
 }
 
 // ---- Deletion (AUTH-008). ----
@@ -202,9 +209,12 @@ export async function lockFileRows(tx: Tx, userId: string): Promise<{ media: str
 }
 
 /** Deletes the identity (every owned row cascades) and closes the ledger entry, together. */
-export async function finishDeletion(tx: Tx, id: string, userId: string, at: Date): Promise<void> {
+export async function finishDeletion(tx: Tx, id: string, userId: string, at: Date, from: readonly string[]): Promise<void> {
   await tx.delete(authUsers).where(eq(authUsers.id, userId));
-  await tx.update(accountDeletions).set({ state: 'completed', completedAt: at }).where(eq(accountDeletions.id, id));
+  await tx
+    .update(accountDeletions)
+    .set({ state: 'completed', completedAt: at })
+    .where(and(eq(accountDeletions.id, id), inArray(accountDeletions.state, from)));
 }
 
 // ---- Recovery (AUTH-009). ----

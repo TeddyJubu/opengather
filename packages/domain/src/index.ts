@@ -1,4 +1,6 @@
 export * from './brand.ts';
+export * from './machine.ts';
+export * from './machines.ts';
 export * from './actor.ts';
 export * from './policy.ts';
 export * from './ports.ts';

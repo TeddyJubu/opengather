@@ -15,6 +15,7 @@ import {
   markMediaRejected,
 } from '@cool-events/db';
 import type { Actor } from './actor.ts';
+import { avatarPhase, mediaMachine } from './machines.ts';
 import { authorize, requireAccount } from './policy.ts';
 import type { SystemDeps } from './system.ts';
 
@@ -120,12 +121,18 @@ export async function processAvatar(deps: SystemDeps, actor: Actor, assetId: str
     if (!locked || locked.state === 'deleted') return { state: 'skipped' as const, superseded: null, orphan: true };
     if (locked.state !== 'quarantined') return { state: 'skipped' as const, superseded: null, orphan: false };
     if (!out.ok) {
-      await markMediaRejected(tx, assetId, out.reason, now);
+      await markMediaRejected(tx, assetId, out.reason, now, mediaMachine.writesFrom('reject'));
       return { state: 'rejected' as const, superseded: null, orphan: false };
     }
-    await markMediaReady(tx, assetId, { width: out.width, height: out.height, byteSize: out.bytes.byteLength }, now);
+    await markMediaReady(
+      tx,
+      assetId,
+      { width: out.width, height: out.height, byteSize: out.bytes.byteLength },
+      now,
+      mediaMachine.writesFrom('accept'),
+    );
     const superseded = await adoptAvatar(tx, locked.ownerUserId, assetId);
-    if (superseded) await markMediaDeleted(tx, superseded, now);
+    if (superseded) await markMediaDeleted(tx, superseded, now, mediaMachine.writesFrom('discard'));
     return { state: 'ready' as const, superseded, orphan: false };
   });
   if (outcome.state !== 'skipped' || outcome.orphan) await deps.storage.remove(originalKey(assetId));
@@ -150,7 +157,7 @@ export async function removeAvatar(deps: SystemDeps, actor: Actor): Promise<{ re
     // later; then the profile and asset rows, in the shared order.
     await lockAvatarUploads(tx, userId);
     const current = await clearAvatar(tx, userId);
-    if (current) await markMediaDeleted(tx, current, now);
+    if (current) await markMediaDeleted(tx, current, now, mediaMachine.writesFrom('discard'));
     return { removed: current, cancelled: await cancelPendingAvatars(tx, userId, now) };
   });
   if (removed) await deps.storage.remove(avatarKey(removed));
@@ -166,16 +173,24 @@ export type AvatarStatus = {
   failed: AvatarRejection | 'stalled' | null;
 };
 
+const REJECTIONS = ['undecodable', 'too_many_pixels', 'unsupported_format'] as const;
+/** The column is text: only a code this app writes is a rejection, and anything else reads as the generic one. */
+const rejection = (code: string | null): AvatarRejection => REJECTIONS.find((r) => r === code) ?? 'undecodable';
+
+/**
+ * The three fields are one phase (machines.ts) written out for the editor. The switch is exhaustive, so `pending` and
+ * `failed` cannot both be set: the illegal combination the old flags allowed is no longer constructible.
+ */
 export async function avatarStatus(deps: SystemDeps, userId: string, current: string | null): Promise<AvatarStatus> {
   const latest = await latestAvatarAsset(deps.db, userId);
-  const stale = latest?.state === 'quarantined' && deps.now().getTime() - latest.createdAt.getTime() > AVATAR_LIMITS.staleAfterMs;
-  return {
-    current,
-    pending: latest?.state === 'quarantined' && !stale,
-    failed: stale
-      ? 'stalled'
-      : latest?.state === 'rejected'
-        ? ((latest.errorCode as AvatarRejection | null) ?? 'undecodable')
-        : null,
-  };
+  switch (avatarPhase(latest, current, deps.now(), AVATAR_LIMITS.staleAfterMs)) {
+    case 'processing':
+      return { current, pending: true, failed: null };
+    case 'failed':
+      return { current, pending: false, failed: latest?.state === 'rejected' ? rejection(latest.errorCode) : 'stalled' };
+    case 'ready':
+      return { current, pending: false, failed: null };
+    case 'none':
+      return { current: null, pending: false, failed: null };
+  }
 }

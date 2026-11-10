@@ -37,6 +37,7 @@ import {
 } from '@cool-events/db';
 import type { Actor } from './actor.ts';
 import { EVENT_EMAIL_JOB } from './hosting.ts';
+import { deletionMachine, eventMachine, exportMachine } from './machines.ts';
 import { authorize, ForbiddenError, requireAccount } from './policy.ts';
 import type { SystemDeps } from './system.ts';
 
@@ -134,9 +135,13 @@ export async function requestExport(deps: SystemDeps, actor: Actor): Promise<{ i
 export async function exportStatus(deps: SystemDeps, actor: Actor): Promise<ExportStatus> {
   const row = await latestExport(deps.db, requireAccount(actor, deps.mode).userId);
   if (!row) return { state: 'none' };
-  if (row.state !== 'ready') return { state: row.state as 'queued' | 'failed' | 'expired' };
-  if (row.expiresAt! <= deps.now()) return { state: 'expired' };
-  return { state: 'ready', id: row.id, byteSize: row.byteSize!, expiresAt: row.expiresAt! };
+  // The column is text: a declared non-ready state is reported as itself, and anything else reads as failed.
+  if (row.state === 'queued' || row.state === 'expired' || row.state === 'failed') return { state: row.state };
+  if (row.state !== 'ready') return { state: 'failed' };
+  // A ready row with no payload or no expiry is a failed export, never a download link built from null assertions.
+  if (row.byteSize === null || row.expiresAt === null) return { state: 'failed' };
+  if (row.expiresAt <= deps.now()) return { state: 'expired' };
+  return { state: 'ready', id: row.id, byteSize: row.byteSize, expiresAt: row.expiresAt };
 }
 
 /**
@@ -204,7 +209,14 @@ export async function processExport(deps: SystemDeps, actor: Actor, exportId: st
   const bytes = new TextEncoder().encode(JSON.stringify(doc, null, 2));
   await deps.storage.put(exportKey(exportId), bytes);
   const now = deps.now();
-  const marked = await markExportReady(deps.db, exportId, bytes.byteLength, now, new Date(now.getTime() + EXPORT_TTL_MS));
+  const marked = await markExportReady(
+    deps.db,
+    exportId,
+    bytes.byteLength,
+    now,
+    new Date(now.getTime() + EXPORT_TTL_MS),
+    exportMachine.writesFrom('accept'),
+  );
   if (marked) return 'ready';
   // Another run of this job may have marked the same key ready: its file is the one now served, so it stays.
   if ((await findExport(deps.db, exportId))?.state !== 'ready') await deps.storage.remove(exportKey(exportId));
@@ -216,9 +228,9 @@ export async function readExport(deps: SystemDeps, actor: Actor, exportId: strin
   if (actor.kind !== 'account' || !UUID.test(exportId)) return null;
   const row = await findExport(deps.db, exportId);
   if (!row || row.userId !== actor.userId || row.state !== 'ready') return null;
-  if (row.expiresAt! <= deps.now()) {
+  if (row.expiresAt === null || row.expiresAt <= deps.now()) {
     // ponytail: expired files are removed when next read or at deletion; add a sweep job if storage use matters.
-    await markExportExpired(deps.db, exportId);
+    await markExportExpired(deps.db, exportId, exportMachine.writesFrom('expire'));
     await deps.storage.remove(exportKey(exportId));
     return null;
   }
@@ -267,7 +279,7 @@ export async function processDeletion(deps: SystemDeps, actor: Actor, deletionId
     await lockIdentity(tx, row.userId, 'update');
     for (const event of await lockLiveOwnedEvents(tx, row.userId)) {
       if (event.status === 'draft') await deleteDraft(tx, event.id);
-      else if (await markCanceled(tx, event.id, deps.now()))
+      else if (await markCanceled(tx, event.id, deps.now(), eventMachine.writesFrom('cancel')))
         for (const { id } of await listInvitationsToNotify(tx, event.id))
           await enqueue(EVENT_EMAIL_JOB, { invitationId: id, kind: 'canceled' });
     }
@@ -283,7 +295,7 @@ export async function processDeletion(deps: SystemDeps, actor: Actor, deletionId
     const files = await lockFileRows(tx, row.userId);
     for (const id of files.media) for (const key of avatarKeys(id)) await deps.storage.remove(key);
     for (const id of files.exports) await deps.storage.remove(exportKey(id));
-    await finishDeletion(tx, deletionId, row.userId, deps.now());
+    await finishDeletion(tx, deletionId, row.userId, deps.now(), deletionMachine.writesFrom('complete'));
   });
   return 'completed';
 }
