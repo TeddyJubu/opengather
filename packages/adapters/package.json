@@ -11,7 +11,7 @@
   "dependencies": {
     "@cool-events/db": "workspace:*",
     "@cool-events/domain": "workspace:*",
-    "better-auth": "1.7.13",
+    "better-auth": "1.7.16",
     "nodemailer": "10.2.1",
     "pg-boss": "12.38.0",
     "sharp": "0.35.5",
